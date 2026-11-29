@@ -92,3 +92,25 @@ Edge for each starter against False Hustle's lineup. Their lineup vs LHP is abou
   - Long men with stamina 45+: Plank 104, Hershiser 100 and Hernandez 67.
   - Two catchers (Moreno, Boone) and two shortstops (Seager, De Vries).
   - Backups: Brett and Pujols at 1B; De Vries at 2B and 3B; Granderson, Andruw and Soto across the outfield.
+
+## Update: L.J.'s actual 26 and their park (1967 KC Municipal Stadium)
+
+- **The 26 differs from the guess above.**
+  - **Arms:** Mason Miller (PT Elite 2, 104, #87587), Grant Taylor (103, #87592) and Detmers are on; Hershiser, Plank, Britton and Varland are off.
+  - **Bats:** Elly De La Cruz is on; Pujols is off.
+- **Rotation:** Sheets, Brown, Sale, Bumgarner, 4-man.
+- **Park:**
+  - Hits ×1.06 for LHB and ×1.04 for RHB.
+  - Home runs ×0.84 and ×0.85.
+  - Doubles ×1.07 and triples ×1.22.
+- **The staff check matched the names to the older cards:** Mason Miller 100 and Grant Taylor 96. Re-run with ids. M. Miller 104: RP +0.37 per 9, +0.87 vs RHB over 247 IP. Taylor 103: RP +0.11, −0.25 vs LHB, +0.40 vs RHB.
+- **Lineups at 1967 KC Municipal (HD model, blended):**
+  - **vs RHP: his lineup +89.4, best +99.5.**
+    - C. Smith RF for Soto: +9.0.
+    - Utley 2B for De Vries: +1.1.
+    - Order: Brett, Reggie, C. Smith, A-Rod, Seager, Andruw CF, Utley, Granderson LF, Moreno.
+  - **vs LHP: his lineup +79.5, best +90.0.**
+    - Elly SS for De Vries: +7.0. Elly's ZR is 0.0 against De Vries's −0.4, so the glove doesn't argue against it.
+    - C. Smith RF for Soto: +3.5.
+    - Order: Edgar, Utley, Andruw, Delahanty, Brett, A-Rod, C. Smith, Elly, Boone VAR.
+  - **Soto sits both ways on the model.** His season worth over this pool is 0. Over a 5-game series the edges are tenths of a run, not runs.
