@@ -165,3 +165,41 @@ test("the All-Star Hardware slot split parses with Default RE", () => {
   assert.ok(r.notes.includes("default RE"));
 });
 
+
+test("12-07 refresh wording parses (delta post, 2026-12-04)", () => {
+  // years
+  assert.deepEqual([parseRestrictions("Daily Iron 1970-Present").yearMin, parseRestrictions("Daily Iron 1970-Present").yearMax], [1970, null]);
+  assert.deepEqual([parseRestrictions("Daily Iron Up to 1969").yearMin, parseRestrictions("Daily Iron Up to 1969").yearMax], [1800, 1969]);
+  assert.equal(parseRestrictions("Daily Diamond 1970-99").yearMax, 1999);
+  assert.equal(parseRestrictions("Daily 1920-69").yearMin, 1920);
+  assert.equal(parseRestrictions("Max Rebirth Era (1945) cards, 1919 RE").yearMax, 1945);
+  const wonky = parseRestrictions("Diamond and below between 1940-79, Slots: 13 Diamond, 2 Gold, 7 Silver, 4 Bronze, 1920 RE, DH off, 1992 Oriole Park at Camden Yards");
+  assert.deepEqual([wonky.yearMin, wonky.yearMax, wonky.valueMax, wonky.reYear], [1940, 1979, 99, 1920]);
+  assert.deepEqual(wonky.slots, { D: 13, G: 2, S: 7, B: 4 });
+  assert.equal(wonky.park, "1992 Oriole Park at Camden Yards");
+  assert.deepEqual([parseRestrictions("Low Diamond Analytics Era to Live-Plus (2015-26), 1716 cap").yearMin, parseRestrictions("(2015-26)").yearMax], [2015, 2026]);
+  // value windows and caps
+  const night = parseRestrictions("Bronze Floor to 101 cards, 2055 cap, Default RE, Variant Cap 11, 2026 Constellation Field (Sugar Land)");
+  assert.deepEqual([night.valueMin, night.valueMax, night.teamCap, night.variantCap], [60, 101, 2055, 11]);
+  const k100 = parseRestrictions("Daily Keeping it 100 Cap, Cards up to 100 overall, 1818 cap");
+  assert.deepEqual([k100.valueMax, k100.teamCap], [100, 1818], "100 Cap in the name is not the cap");
+  const c95 = parseRestrictions("Daily 95-101 Cap, 2539 cap, 1996 RE");
+  assert.deepEqual([c95.valueMin, c95.valueMax, c95.teamCap], [95, 101, 2539]);
+  assert.equal(parseRestrictions("Daily 95-101 Cap").teamCap, null);
+  assert.equal(parseRestrictions("Gold and below, Cards from 1980-Present").valueMax, 89);
+  // card sets
+  assert.deepEqual(parseRestrictions("All-Star and Negro League cards only, 1938 RE").cardTypes, ["All-Star", "Negro League"]);
+  assert.deepEqual(parseRestrictions("Daily Diamond Star-Spangled Negro Leagues, All-Star and Negro League cards only").cardTypes?.includes("Daily Diamond Star-Spangled Negro Leagues"), false);
+  assert.deepEqual(parseRestrictions("Rookie Sensations-All-Stars-Hardware Heroes cards only, 2022 RE").cardTypes, ["Rookie Sensations", "All-Stars", "Hardware Heroes"]);
+  assert.deepEqual(parseRestrictions("Gold and below, Cards from 1980-Present, Only Rookie Sensations-All-Stars-Snapshots cards, Default RE").cardTypes, ["Rookie Sensations", "All-Stars", "Snapshots"]);
+  assert.deepEqual(parseRestrictions("Unsung Heroes, Snapshots, Rookie Sensations cards, Slots: 14 Diamond, 6 Gold, 3 Silver, 3 Bronze").cardTypes, ["Unsung Heroes", "Snapshots", "Rookie Sensations"]);
+  assert.deepEqual(parseRestrictions("including Live cards, 1983 RE, 1984 Olympic Stadium").cardTypes, [], "including Live lifts the set rule");
+  for (const t of ["All-Star and Negro League cards only", "Rookie Sensations-All-Stars-Snapshots", "Unsung Heroes, Snapshots, Rookie Sensations"]) {
+    assert.ok(parseCardTypeRule(t), `${t} reads as card sets`);
+  }
+  // LE and parks
+  assert.equal(parseRestrictions("LE off, 2000 RE, DH on, 1999 Jacobs Field").noLimitedEdition, true);
+  assert.equal(parseRestrictions("2026 Rogers Centre").park, "2026 Rogers Centre");
+  assert.equal(parseRestrictions("1933 Baker Bowl").park, "1933 Baker Bowl");
+  assert.equal(parseRestrictions("1971 RE, 2026 Las Vegas Ballpark").park, "2026 Las Vegas Ballpark");
+});

@@ -61,7 +61,8 @@ async function main() {
   }
   console.log(`\n  "line now" is the 128th-place total through day ${N} of ${p.periodDays} (${p.binding.reach}), so it is small by`);
   console.log(`  construction. The multiplier is how much that same line grew from day ${N} over the rest of PTCS 5`);
-  console.log(`  (the same 28-day shape) averaged with PTCS 6 rescaled to ${p.periodDays} days.`);
+  console.log(`  (28 days) averaged with PTCS 6 rescaled to ${p.periodDays} days. A period already over by day ${N}`);
+  console.log(`  shows ×0.00 and is left out: it has no growth past day ${N} to measure.`);
   console.log(!cwhit ? `  No cwhit board transcribed under reference/cwhit/.\n`
     : cwStale ? `  * cwhit's board (${cwhit.file}) is stale for ${PERIOD.name}: ${cwStale}. Shown, but left out of safe at.\n`
     : `  cwhit is his projected cutoff (${cwhit.file}), shown for comparison.\n`);

@@ -88,6 +88,13 @@ const PARK_ALIAS: Record<string, string> = {
   "Minue Maid Park": "Minute Maid Park",
   // The factor table's spelling; until 2026-10-18 Daily Early Years Cap (1890 Exposition Park) ran neutral.
   "Exposition Park": "Expostition Park III",
+  // The 12-07 refresh post's spellings (Danksville, Diamond Cap, Living Deadball would have run neutral).
+  "RingCentral Coliseum": "Ring Central Stadium",
+  "LA Wrigley Field": "LA Wrigley Field 1961",
+  "Union Grounds": "Union Ground (Brooklyn)",
+  // Both are in the table: the Braves' park (1959) and the Brewers' (1970, "County Stadium").
+  // The year picks the nearer, so "1970 Milwaukee County Stadium" (Daily 1920-69, PTCS 9 Open) is the Brewers'.
+  "Milwaukee County Stadium": "County Stadium",
 };
 
 /**

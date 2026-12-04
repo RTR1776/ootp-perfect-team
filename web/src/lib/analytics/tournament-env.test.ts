@@ -36,3 +36,11 @@ test("the CLI's park lookup accepts the same spellings", async () => {
   assert.equal(parkRow("Minute Maid Park", 2005)?.hrR, 1.12);
   assert.equal(parkRow("Minute Maid Park", 2026)?.hrR, parkRow("Daikin Park", 2026)?.hrR, "the CLI agrees with /build");
 });
+
+test("12-07 refresh park spellings find their factors; the year picks the Milwaukee park", () => {
+  assert.equal(parkFor("2024 RingCentral Coliseum").name, "Ring Central Stadium");
+  assert.equal(parkFor("1961 LA Wrigley Field").name, "LA Wrigley Field 1961");
+  assert.equal(parkFor("1871 Union Grounds").name, "Union Ground (Brooklyn)");
+  assert.equal(parkFor("1970 Milwaukee County Stadium").name, "County Stadium");
+  assert.equal(parkFor("1959 Milwaukee County Stadium").name, "Milwaukee County Stadium");
+});

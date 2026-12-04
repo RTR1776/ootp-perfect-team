@@ -9,7 +9,8 @@
  * in means nothing on its own. PTCS 5 is the structural twin of PTCS 7 — both
  * 28 days — so its own growth from day N to the finish is the multiplier, read
  * off the same dumps rather than assumed. PTCS 6 (35 days) is rescaled to this
- * period's length and averaged in.
+ * period's length and averaged in. A past period that had already ended by day
+ * N is left out (it shows no growth past N, not "no growth to come").
  *
  * N IS NOT A CONSTANT. It is how far into the period the newest dump actually
  * reaches, and the SAME N has to cut PTCS 5 and PTCS 6 as cuts PTCS 7 — the
@@ -175,6 +176,15 @@ export function projectFromDumps(opts: ProjectOpts & {
   /** Growth from day N to the end of a `fromLen`-day period, restated over this one. */
   const rescale = (g: number, fromLen: number) =>
     fromLen === P7LEN || N >= fromLen ? g : 1 + (g - 1) * (P7LEN - N) / (fromLen - N);
+  /**
+   * A past period that was already over by day N has no growth left to measure
+   * (its line at N IS its end, so g = 1). Rescaling cannot stretch "no growth"
+   * over the days this period still has, so that period is left out rather than
+   * averaged in as ×1.00. Found 2026-11-30: PTCS 9 day 28 against 28-day PTCS 5
+   * read every line ~10% low (Bronze 128 against PTCS 6's 141). If every past
+   * period ended by N, this period is over too and ×1 is right.
+   */
+  const usable = (fromLen: number) => N < fromLen || N >= P7LEN;
 
   const lines: ProjectedLine[] = [];
   for (const c of PROJECTION_CATS) {
@@ -182,8 +192,8 @@ export function projectFromDumps(opts: ProjectOpts & {
     if (!now) continue;
     const a5 = p5dN[c]?.lines.l128 ?? 0, b5 = p5end[c]?.lines.l128 ?? 0;
     const a6 = p6dN[c]?.lines.l128 ?? 0, b6 = p6end[c]?.lines.l128 ?? 0;
-    const m5 = a5 > 0 ? rescale(b5 / a5, P5LEN) : 0;
-    const m6 = a6 > 0 ? rescale(b6 / a6, P6LEN) : 0;
+    const m5 = a5 > 0 && usable(P5LEN) ? rescale(b5 / a5, P5LEN) : 0;
+    const m6 = a6 > 0 && usable(P6LEN) ? rescale(b6 / a6, P6LEN) : 0;
     const mult = m5 > 0 && m6 > 0 ? (m5 + m6) / 2 : (m5 || m6);
     lines.push({
       category: c, now: now.lines.l128 || 0, you: now.pts, rank: now.rank ?? null,

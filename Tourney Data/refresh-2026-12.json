@@ -1,0 +1,602 @@
+{
+ "capturedOn": "2026-12-03",
+ "source": "Tournament Refresh Work in Progress (Updated Dec. 2), Nicolino Di Benedetto (PT Director of Product Management), forums.ootpdevelopments.com showpost.php?p=5290984 - saved by L.J. to Downloads 2026-12-03",
+ "note": "Keyed by 3-digit OOTP slot. THIS POST LISTS DELTAS ('X is now <changes>'): anything an entry does not state is unchanged, and \"delta\": true makes import-refresh merge each entry over the event's row (2026-12-04). `text` is the post's words after 'is now', so a new name and the rules it carries (years, tier) are in it. A renamed slot is a new tournament with its own `slug` (the old slug's exports are the old event's play); `sameEvent` marks a weekly whose name changed but which is the same event. `rules` sets what the parser can't read from the wording, with a `ruleNote` saying why. Apply on 12-06 night with --as-of 2026-12-07.",
+ "effective": "2026-12-07",
+ "delta": true,
+ "quick": {
+  "108": {
+   "old": "Low Gold Quick",
+   "new": "Diamond Analytics Era to Live-Plus Quick",
+   "text": "Diamond Analytics Era to Live-Plus Quick, cards from 2015-26, 2015 RE, Variants on, Heinsohn Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "diamondanalyticsquick",
+   "rules": {
+    "teams": 16,
+    "bestOf": 5
+   },
+   "ruleNote": "Not in the post: all 501 slot-108 runs in the 11-30 quick dump had 16 teams, and the quick titles say Bo5-T16. Confirm on screen."
+  }
+ },
+ "iron": {
+  "181": {
+   "old": "Daily PTCS 2 Iron Replay",
+   "new": "Daily Iron Up to 1969",
+   "text": "Daily Iron Up to 1969, 1968 RE, DH off, Variant Cap 8, 1967 KC Municipal Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "ironupto1969"
+  },
+  "111": {
+   "old": "Daily Iron Lunch",
+   "new": null,
+   "text": "Default RE",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "112": {
+   "old": "Daily Late Iron",
+   "new": null,
+   "text": "2026 Progressive Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "113": {
+   "old": "Daily Iron Strikes Back",
+   "new": "Daily Iron 1970-Present",
+   "text": "Daily Iron 1970-Present, 2019 RE, DH on, 2026 Coors Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "iron1970present"
+  },
+  "114": {
+   "old": "Daily Dank",
+   "new": null,
+   "text": "1991 RE, DH on, 1991 Cleveland Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "115": {
+   "old": "Daily Iron Cap",
+   "new": null,
+   "text": "1250 cap, 1950 RE, DH on, Variant Cap 9, 1949 Rickwood Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "116": {
+   "old": "Daily Live Iron",
+   "new": null,
+   "text": "2026 Rate Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "163": {
+   "old": "Daily Iron Dreamland",
+   "new": null,
+   "text": "1988 RE, 1987 Shea Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "188": {
+   "old": "Daily Iron & Friends OOTP Era Slots",
+   "new": null,
+   "text": "2013 RE, 2013 Fenway Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  }
+ },
+ "bronze": {
+  "117": {
+   "old": "Daily Early Bronze",
+   "new": null,
+   "text": "LE off, 2000 RE, DH on, 1999 Jacobs Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "118": {
+   "old": "Daily Bronze Only Curiosities",
+   "new": "Daily Bronze Up to 1945 (PTCS 8 Replay)",
+   "text": "Daily Bronze Up to 1945 (PTCS 8 Replay), Max Rebirth Era (1945) cards, 1919 RE, DH off, Variants on, 1903 South Side Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "bronzeupto1945"
+  },
+  "119": {
+   "old": "Daily Late Bronze",
+   "new": null,
+   "text": "1942 RE, 1948 Briggs Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "120": {
+   "old": "Daily Bronze Only Cap",
+   "new": "Daily Bronze Cap",
+   "text": "Daily Bronze Cap, 1280 cap, 1999 RE, DH on, Variant Cap 10, 1998 Cinergy Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "bronzecapdaily2"
+  },
+  "121": {
+   "old": "Daily Live Bronze",
+   "new": null,
+   "text": "2026 LoanDepot Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "122": {
+   "old": "Daily Low Bronze Only",
+   "new": null,
+   "text": "1996 RE, DH on, 1990 Metrodome",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "164": {
+   "old": "Daily Bronze 1910-59",
+   "new": "Daily Bronze 1946-2025",
+   "text": "Daily Bronze 1946-2025, 1984 RE, 1984 Busch Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "bronze1946to2025"
+  },
+  "182": {
+   "old": "Daily Bronze OOTP Era",
+   "new": "Daily Bronze Heart",
+   "text": "Daily Bronze Heart, cards from 1930-89, 1966 RE, DH off, 1966 Memorial Stadium (Baltimore)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "bronzeheart2"
+  },
+  "189": {
+   "old": "Daily Bronze PTCS 3 Replay Slots",
+   "new": "Daily Low Bronze Cap",
+   "text": "Daily Low Bronze Cap, 1355 cap, Default RE, DH on, Variants on, 2026 Oriole Park at Camden Yards",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "lowbronzecap"
+  }
+ },
+ "silver": {
+  "123": {
+   "old": "Daily Early Silver",
+   "new": null,
+   "text": "LE off, 2026 Cheney Stadium (Tacoma Rainiers)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "124": {
+   "old": "Daily Late Silver",
+   "new": null,
+   "text": "1977 RE, 1977 Oakland Coliseum",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "125": {
+   "old": "Daily Silver Only Cap",
+   "new": "Daily Silver Cap",
+   "text": "Daily Silver Cap, Best of 7, 1470 cap, 1983 RE, Variant Cap 9, 1984 Jack Murphy Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "silvercapdaily2"
+  },
+  "126": {
+   "old": "Daily Live Silver",
+   "new": null,
+   "text": "2026 Globe Life Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "127": {
+   "old": "Daily Silver Slots",
+   "new": null,
+   "text": "cards from 1961-2014 (Baseball Boom Era to Moneyball Years), Default RE, DH on, Variant Cap 11, 1987 Yankee Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "165": {
+   "old": "Daily Silver Snapshots",
+   "new": null,
+   "text": "2000 RE, 2016 Turner Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "183": {
+   "old": "Daily Roaring Silvers",
+   "new": null,
+   "text": "1922 RE, 1921 Baker Bowl",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "190": {
+   "old": "Daily Silver & Friends Slots",
+   "new": "Daily Silver Analytics Era to Live-Plus",
+   "text": "Daily Silver Analytics Era to Live-Plus, cards from 2015-26, 2019 RE, DH on, Variants on, 2024 Tropicana Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "silveranalytics"
+  },
+  "197": {
+   "old": "Daily Low Silver Only",
+   "new": null,
+   "text": "1988 RE, 1983 Exhibition Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  }
+ },
+ "gold": {
+  "128": {
+   "old": "Daily Low Gold Only",
+   "new": null,
+   "text": "1948 RE, DH off, 1945 Fenway Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "129": {
+   "old": "Daily Goldfather II",
+   "new": null,
+   "text": "1990 RE, DH on, 2008 Yankee Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "130": {
+   "old": "Daily Gold Cap",
+   "new": null,
+   "text": "1589 cap, 1933 RE, DH off, 1930 Hamtramck Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "131": {
+   "old": "Daily Live Gold",
+   "new": null,
+   "text": "Petco Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "132": {
+   "old": "Daily Gold Slots",
+   "new": null,
+   "text": "Slots (15 Gold, 6 Silver, 5 Bronze), cards from 2015-2026, Default RE, 2026 Busch Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "166": {
+   "old": "Daily Golden Age",
+   "new": null,
+   "text": "1919 RE, 1911 Polo Grounds",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "184": {
+   "old": "Daily Golden Heart",
+   "new": null,
+   "text": "1989 RE, 1983 Comiskey Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "191": {
+   "old": "Daily Low Gold Cap",
+   "new": null,
+   "text": "Default RE, 1962 Colt Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "198": {
+   "old": "Daily Gold Standard",
+   "new": null,
+   "text": "1999 RE, 2026 CHS Field (St. Paul Saints)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  }
+ },
+ "diamond": {
+  "133": {
+   "old": "Daily Diamond",
+   "new": null,
+   "text": "Default RE, 2026 Oracle Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "134": {
+   "old": "Daily Low Diamond Only",
+   "new": null,
+   "text": "1988 RE, DH off, 1980 Astrodome",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "135": {
+   "old": "Daily Diamond Cap",
+   "new": null,
+   "text": "1800 cap, Default RE, DH on, 1961 LA Wrigley Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "136": {
+   "old": "Daily Live Diamond",
+   "new": null,
+   "text": "2026 Rogers Centre",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "180": {
+   "old": "Daily Diamond Jumble Slots",
+   "new": null,
+   "text": "Unsung Heroes, Snapshots, Rookie Sensations cards, Slots: 14 Diamond, 6 Gold, 3 Silver, 3 Bronze, 1993 RE, 1994 Mile High Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "167": {
+   "old": "Daily Diamonds are Forever",
+   "new": null,
+   "text": "1971 RE, 2026 Las Vegas Ballpark",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "185": {
+   "old": "Daily Diamond Up to 1969",
+   "new": "Daily Diamond 1970-99",
+   "text": "Daily Diamond 1970-99, 1998 RE, DH on, 1998 Wrigley Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "diamond1970to99"
+  },
+  "199": {
+   "old": "Daily Diamond 1990 Onward",
+   "new": "Daily Diamond Star-Spangled Negro Leagues",
+   "text": "Daily Diamond Star-Spangled Negro Leagues, All-Star and Negro League cards only, 1938 RE, DH off, 1927 Bacharach Park (Atlantic City)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "diamondstarspangled"
+  }
+ },
+ "open": {
+  "137": {
+   "old": "Daily Live Open",
+   "new": null,
+   "text": "2023 RE, 2026 Chase Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "138": {
+   "old": "Daily Early Years Cap",
+   "new": "Daily Keeping it 100 Cap",
+   "text": "Daily Keeping it 100 Cap, Cards up to 100 overall, 1818 cap, Default RE, DH on, Variants on, 2026 American Family Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "keepingit100cap",
+   "rules": {
+    "teams": 32
+   },
+   "ruleNote": "Not in the post: Daily Early Years Cap ran 70 of its 75 runs at 32 teams (5 at 16) in the 11-30 dump; the catalogue's 64 was wrong. Confirm on screen."
+  },
+  "139": {
+   "old": "Daily All-Star Hardware Slots",
+   "new": "Daily 95-101 Cap",
+   "text": "Daily 95-101 Cap, 2539 cap, 1996 RE, DH on, 2000 Coors Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "cap95to101"
+  },
+  "140": {
+   "old": "Daily Wide Open",
+   "new": null,
+   "text": "1933 Baker Bowl",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "141": {
+   "old": "Daily Open Slots",
+   "new": null,
+   "text": "1929 RE, DH off, 1940 Forbes Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "186": {
+   "old": "Daily Live Plus",
+   "new": "Daily 1920-69",
+   "text": "Daily 1920-69, 1969 RE, DH on, 1970 Milwaukee County Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "open1920to69"
+  },
+  "193": {
+   "old": "Dr. Dynastic's Daily Time Travelers Slots",
+   "new": null,
+   "text": "1987 RE, 1987 Yankee Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "note": "the post says '12987 RE': read as 1987, the park's year; confirm on screen"
+  },
+  "194": {
+   "old": "Daily Late 1900s",
+   "new": "Daily 1970-Present",
+   "text": "Daily 1970-Present, Default RE, DH on, 1992 SkyDome",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "open1970present"
+  }
+ },
+ "weekly": {
+  "142": {
+   "old": "Monday Up And At Them Bronze",
+   "new": null,
+   "text": "Default RE, 2007 RFK Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "143": {
+   "old": "Monday Wonky Historical Slots",
+   "new": null,
+   "text": "Diamond and below between 1940-79, Slots: 13 Diamond, 2 Gold, 7 Silver, 4 Bronze, 1920 RE, DH off, 1992 Oriole Park at Camden Yards",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "144": {
+   "old": "Monday Now We're into the Dregs",
+   "new": null,
+   "text": "Default RE, 1985 Veterans Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "145": {
+   "old": "Tuesday Dead Silver Walking",
+   "new": "Tuesday Silver Childhood",
+   "text": "Tuesday Silver Childhood, Silver and below cards between 1980-99, 1999 RE, DH on, 2004 Fenway Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "silverchildhoodweekly"
+  },
+  "146": {
+   "old": "Tuesday Live",
+   "new": null,
+   "text": "2006 RE, 2026 PNC Field (Scranton)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "147": {
+   "old": "Tuesday Sporer's Sandlot",
+   "new": null,
+   "text": "Gold and below, Cards from 1980-Present, Only Rookie Sensations-All-Stars-Snapshots cards, Default RE, 2026 Comerica Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "148": {
+   "old": "Wednesday 1950 to Now",
+   "new": "Wednesday Rookie Hardware",
+   "text": "Wednesday Rookie Hardware, Rookie Sensations and Hardware Heroes cards only, Default RE, 1995 Coors Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "rookiehardwareweekly"
+  },
+  "149": {
+   "old": "Wednesday Ice to See You",
+   "new": null,
+   "text": "1968 RE, 1968 Connie Mack Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "150": {
+   "old": "Wednesday Night of the Living Deadball",
+   "new": null,
+   "text": "1871 Union Grounds (Brooklyn)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "151": {
+   "old": "Thursday Splendid Silver Only Spectacular",
+   "new": "Thursday Splendid Silver Spectacular",
+   "text": "Thursday Splendid Silver Spectacular, Default RE, 1958 Tiger Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "note": "'Only' dropped from the name: the value window may now take Silver and below; confirm on screen",
+   "sameEvent": "the Thursday Silver weekly with 'Only' dropped from its name (silverweekly)"
+  },
+  "187": {
+   "old": "Thursday CWhit's Say My Name Cap",
+   "new": null,
+   "text": "Low Diamond Analytics Era to Live-Plus (2015-26), 1716 cap, 2017 RE, DH on, Variant Cap 10, 2026 Kauffman Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "rules": {
+    "valueMax": 94
+   },
+   "ruleNote": "'Low Diamond Analytics Era to Live-Plus (2015-26)': read as Low Diamond and below (40-94), the window tierWindowFromName gives 'Low Diamond'; the parser reads only the years. Confirm on screen."
+  },
+  "153": {
+   "old": "Thursday Night Gold Rush",
+   "new": null,
+   "text": "including Live cards, 1983 RE, 1984 Olympic Stadium",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "154": {
+   "old": "Friday Nightmare Cap",
+   "new": null,
+   "text": "Bronze Floor to 101 cards, 2055 cap, Default RE, Variant Cap 11, 2026 Constellation Field (Sugar Land)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "155": {
+   "old": "Friday Danksville",
+   "new": null,
+   "text": "1980 RE, 2024 RingCentral Coliseum (Oakland)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "156": {
+   "old": "Friday Night Live Slots",
+   "new": null,
+   "text": "1965 Astrodome",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "195": {
+   "old": "Saturday Negro Leagues Slots",
+   "new": null,
+   "text": "1944 RE, 1946 Ruppert Stadium (Newark)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "157": {
+   "old": "Saturday Iron Warriors",
+   "new": null,
+   "text": "Default RE, 2026 Durham Bulls Athletic Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "158": {
+   "old": "Saturday Bronze Cap",
+   "new": "Saturday Bronze Rookie All-Stars Heroes Cap",
+   "text": "Saturday Bronze Rookie All-Stars Heroes Cap, Rookie Sensations-All-Stars-Hardware Heroes cards only, 2022 RE, 2026 Coors Field",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet.",
+   "slug": "bronzerookieallstarscap"
+  },
+  "159": {
+   "old": "Saturday Diamond Variety",
+   "new": null,
+   "text": "cards up to 1945 (Deadball to Rebirth Era), 1940 RE, 1939 Polo Grounds",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "160": {
+   "old": "Sunday Silver and Gold Cap",
+   "new": null,
+   "text": "Unsung Heroes and Snapshots cards only, 2027 cap (Happy New Year!), 2026 Innovative Field (Rochester)",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "161": {
+   "old": "Sunday Open Slots",
+   "new": null,
+   "text": "Slots: 4 Perfect, 4 Diamond, 4 Gold, 4 Silver, 4 Bronze, 6 Iron, 1987 RE, DH on, 1877 Louisville Baseball Park",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  },
+  "162": {
+   "old": "Sunday Open Main Event",
+   "new": null,
+   "text": "1982 Kingdome",
+   "effective": "2026-12-07",
+   "deferred": "effective 2026-12-07: the post (updated Dec. 2) says the changes do not go into effect until Monday, Dec. 7, so this PTCS period can finish. Not applied yet."
+  }
+ },
+ "newTournaments": [
+  {
+   "slot": 200,
+   "tier": "quick",
+   "name": "Deadball Quick Slots",
+   "text": "Deadball cards only with Slots (5 Gold, 5 Silver, 8 Bronze, 8 Iron), Best of 5, 16 teams, 1918 RE, Variants on, Heinsohn Park",
+   "effective": "2026-12-07",
+   "slug": "deadballquickslots",
+   "rules": {
+    "yearMin": 1800,
+    "yearMax": 1920,
+    "cardTypes": null
+   },
+   "ruleNote": "'Deadball cards only' is an era, not a card set: cards up to 1920, as Wednesday Night of the Living Deadball (551, 1800-1920, confirmed) has it. Confirm on screen."
+  }
+ ],
+ "stillNeeded": [
+  "PTCS 9 tournament formats (the post says they come after the weeklies)"
+ ]
+}

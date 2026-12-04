@@ -1,0 +1,83 @@
+{
+ "series": "PTCS 9 Championship",
+ "playedOn": "2026-12-12",
+ "capturedOn": "2026-12-04",
+ "source": "PTCS 9 Formats Announced (L.J.'s screenshot of the PT post, 2026-12-04). All Best of 9, all times first sim ET.",
+ "note": "Several formats reuse events from the 12-07 tournament refresh (Tourney Data/refresh-2026-12.json): Iron = slot 113 Daily Iron 1970-Present, Bronze = 158 Saturday Bronze Rookie All-Stars Heroes Cap, Silver = 190 Daily Silver Analytics Era to Live-Plus, Gold = 147 Tuesday Sporer's Sandlot, Diamond = 199 Daily Diamond Star-Spangled Negro Leagues, Open = 186 Daily 1920-69, Live = 193 Dr. Dynastic's Daily Time Travelers Slots, Cap = 154 Friday Nightmare Cap. The tier window of a tier-named event comes from its name (tierWindowFromName), as in PTCS 6-8. `rules` sets what parseRestrictions misses: years written '1970-Present' and '1920-69', card-type lists that follow a name, 'Bronze Floor to 101', and County Stadium (the 1970 Brewers row, as on Nightmare Cap). Live's DH is not stated; set on, as its twin (193) is on file, to confirm on the event screen. Draft round lists are not announced; the 21 cards follow the two Modified Perfectly drafts on file (Iron 8P+13I, Bronze 7P+14B) and are an assumption.",
+ "events": [
+  {
+   "category": "Iron",
+   "name": "PTCS 9 Championship - Iron",
+   "firstSimEt": "11:30",
+   "text": "Best of 9, Cards 1970-Present, 2019 RE, DH on, Variants on, 2026 Coors Field",
+   "rules": { "bestOf": 9, "yearMin": 1970, "variantsAllowed": true }
+  },
+  {
+   "category": "Bronze",
+   "name": "PTCS 9 Championship - Bronze",
+   "firstSimEt": "11:00",
+   "text": "Best of 9, Rookie Sensations-All-Stars-Hardware Heroes cards only, 1386 cap, 2022 RE, DH on, Variants on, 2026 Coors Field",
+   "rules": { "bestOf": 9, "cardTypes": ["Rookie Sensations", "All-Stars", "Hardware Heroes"], "teamCap": 1386, "variantsAllowed": true }
+  },
+  {
+   "category": "Silver",
+   "name": "PTCS 9 Championship - Silver",
+   "firstSimEt": "11:00",
+   "text": "Best of 9, Cards from 2015-26, 2019 RE, DH on, Variants on, 2024 Tropicana Field",
+   "rules": { "bestOf": 9, "yearMin": 2015, "yearMax": 2026, "variantsAllowed": true }
+  },
+  {
+   "category": "Gold",
+   "name": "PTCS 9 Championship - Gold",
+   "firstSimEt": "11:30",
+   "text": "Best of 9, Cards from 1980-Present, Only Rookie Sensations-All-Stars-Snapshots cards, Default RE, DH on, Variant Cap 12, 2026 Comerica Park",
+   "rules": { "bestOf": 9, "yearMin": 1980, "cardTypes": ["Rookie Sensations", "All-Stars", "Snapshots"], "variantCap": 12, "variantsAllowed": true }
+  },
+  {
+   "category": "Diamond",
+   "name": "PTCS 9 Championship - Diamond",
+   "firstSimEt": "11:30",
+   "text": "Best of 9, All-Star and Negro League cards only, 1938 RE, DH off, Variants on, 1927 Bacharach Park (Atlantic City)",
+   "rules": { "bestOf": 9, "cardTypes": ["All-Stars", "Negro Leagues"], "variantsAllowed": true }
+  },
+  {
+   "category": "Open",
+   "name": "PTCS 9 Championship - Open",
+   "firstSimEt": "11:50",
+   "text": "Best of 9, Cards from 1920-69, 1969 RE, DH on, Variants on, 1970 Milwaukee County Stadium",
+   "rules": { "bestOf": 9, "yearMin": 1920, "yearMax": 1969, "variantsAllowed": true, "park": "1970 County Stadium" }
+  },
+  {
+   "category": "Live",
+   "name": "PTCS 9 Championship - Live",
+   "firstSimEt": "11:00",
+   "text": "Best of 9, Live cards only, Slots (8 Perfect, 8 Diamond, 4 Gold, 4 Silver, 2 Bronze), 1987 RE, 1987 Yankee Stadium",
+   "rules": { "bestOf": 9, "cardTypes": ["Live"], "slots": { "P": 8, "D": 8, "G": 4, "S": 4, "B": 2, "I": 0 }, "dh": true }
+  },
+  {
+   "category": "Cap",
+   "name": "PTCS 9 Championship - Cap",
+   "firstSimEt": "11:00",
+   "text": "Best of 9, Bronze Floor to 101 cards, 2055 cap, Default RE, DH off, Variant Cap 11, 2026 Constellation Field (Sugar Land)",
+   "rules": { "bestOf": 9, "valueMin": 60, "valueMax": 101, "teamCap": 2055, "variantCap": 11, "variantsAllowed": true }
+  },
+  {
+   "category": "PD Daily",
+   "name": "PTCS 9 Championship - PD Daily",
+   "firstSimEt": "11:00",
+   "isDraft": true,
+   "draftFormat": "Modified Perfectly Silver PD",
+   "text": "Best of 9, Modified Perfectly Silver, 1978 RE, DH off, LE on, 1979 Three Rivers Stadium",
+   "rules": { "bestOf": 9, "cards": 21 }
+  },
+  {
+   "category": "PD Weekly",
+   "name": "PTCS 9 Championship - PD Weekly",
+   "firstSimEt": "11:30",
+   "isDraft": true,
+   "draftFormat": "Modified Perfectly Gold PD",
+   "text": "Best of 9, Modified Perfectly Gold, 2018 RE, DH on, LE on, 2026 Angel Stadium of Anaheim",
+   "rules": { "bestOf": 9, "cards": 21 }
+  }
+ ]
+}
