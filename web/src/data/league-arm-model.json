@@ -1,27 +1,27 @@
 {
-  "fittedAt": "2026-11-23",
-  "source": "117 base-card arms with 1000+ league IP, 17 weeks, pnpm fit:arms",
-  "k": 0.6372,
-  "intercept": -0.0224,
-  "app9League": 0.7749,
-  "n": 117,
-  "r": 0.633,
+  "fittedAt": "2026-11-30",
+  "source": "122 base-card arms with 1000+ league IP, 18 weeks, pnpm fit:arms",
+  "k": 0.6004,
+  "intercept": -0.0256,
+  "app9League": 0.7953,
+  "n": 122,
+  "r": 0.629,
   "minIp": 1000,
   "bfPerIp": 4.321,
   "families": {
     "PEL": {
-      "a": -0.0386,
-      "b": 0.8561,
+      "a": -0.0303,
+      "b": 0.9185,
       "w": 2000,
-      "n": 105,
-      "r": 0.769
+      "n": 112,
+      "r": 0.779
     },
     "HD": {
-      "a": 0.0295,
-      "b": 0.73,
+      "a": 0.0177,
+      "b": 0.6984,
       "w": 600,
-      "n": 112,
-      "r": 0.789
+      "n": 119,
+      "r": 0.798
     },
     "LD": {
       "a": 0,

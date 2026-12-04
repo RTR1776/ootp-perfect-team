@@ -1,7 +1,29 @@
 /**
  * Seed tournaments from the LOCAL refresh posts — no databotai crawl.
  *
- *   pnpm import:refresh [--dry]
+ *   pnpm import:refresh [--dry] [--file refresh-2026-12.json] [--as-of 2026-12-07] [--show]
+ *
+ * --file     the post to read, under Tourney Data/ (default: the newest refresh-YYYY-MM.json).
+ * --as-of    entries whose `effective` date is on or before this Chicago day are
+ *            applied even though they carry `deferred` (default: today).
+ * --show     print every event's old -> new rules, column by column.
+ * --json f   also write the planned updates, inserts and retirements to f.
+ *
+ * DELTA POSTS (the file says "delta": true; the 12-07 post is one): the post
+ * lists changes only ("X is now <changes>"), so a rule it does not state stays
+ * as the row has it. A restated slot keeps its row's caps, variant rules,
+ * best-of, card sets and slots unless the post states them; a renamed slot is
+ * a new tournament that carries the old one's format keys (caps, variants,
+ * best-of, field, RE, park, DH) but not its theme (card sets, slots, card
+ * years, value window), takes the entry's new `slug`, and gets the next free
+ * id at 9_100_000 + slot (+ 10_000 per id already taken). Every changed event
+ * gets formatSince (its first run on or after `effective`) so the old format's
+ * exports stop counting as its own play, and previousFormat for an undo. On
+ * apply, slot-map.json moves each renamed slot to its new slug.
+ *
+ * An entry may carry `rules` (keys as parseRestrictions returns them, set over
+ * what it read: for wording it misreads) and `drop` (restriction keys to
+ * remove), each with a `note` saying why.
  *
  * When PT refreshes a tier it renames slots, and the renamed event is a
  * DIFFERENT tournament sharing a number. The databotai catalog only learns the
@@ -23,16 +45,27 @@
  * "Orderly"), not a name, and their pool is a per-round sequence rather than a
  * roster-wide window.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { db } from "../src/db/client";
 import { parks, tournaments } from "../src/db/schema";
 import { parseRestrictions, tierWindowFromName } from "../src/lib/ingest/restrictions";
-import { keepHandRules } from "../src/lib/catalogue-edit";
+import { keepHandRules, isHandNote } from "../src/lib/catalogue-edit";
 import { newestDumpFile } from "../src/lib/analytics/dump-files";
+import { chicagoDay } from "../src/lib/format";
+import { writeFileSync } from "node:fs";
 
 const DRY = process.argv.includes("--dry");
+const SHOW = process.argv.includes("--show");
+const argOf = (k: string) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : undefined; };
+/**
+ * The newest post by default: re-reading an older one would write its rules
+ * back over the newer post's (after 12-07, the 09 post over 68 events).
+ */
+const FILE = argOf("--file") ?? readdirSync(join(process.env.OOTP_DATA_ROOT ?? "..", "Tourney Data")).filter((f) => /^refresh-\d{4}-\d{2}\.json$/.test(f)).sort().at(-1)!;
+const AS_OF = argOf("--as-of") ?? chicagoDay(new Date())!;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(AS_OF)) throw new Error(`--as-of takes YYYY-MM-DD, got ${AS_OF}`);
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 const ROOT = process.env.OOTP_DATA_ROOT ?? "..";
 const ID_BASE = 9_100_000;
@@ -43,12 +76,39 @@ const ID_BASE = 9_100_000;
  * bound in the blurb. Weeklies had never been run through this script before
  * 2026-09-19, which is why their catalogue rows were months stale.
  */
-const TIERS = ["silver", "iron", "bronze", "gold", "diamond", "open", "weekly"] as const;
+const TIERS = ["quick", "silver", "iron", "bronze", "gold", "diamond", "open", "weekly"] as const;
 /** Ceiling implied by the SECTION of the post an event sits in, for names with no tier word. */
-/** Open events have no ceiling by design - the section sets none. */
-const SECTION_MAX: Record<(typeof TIERS)[number], number | null> = { iron: 59, bronze: 69, silver: 79, gold: 89, diamond: 99, open: null, weekly: null };
+/** Open events have no ceiling by design - the section sets none; Quick events span the tiers. */
+const SECTION_MAX: Record<(typeof TIERS)[number], number | null> = { quick: null, iron: 59, bronze: 69, silver: 79, gold: 89, diamond: 99, open: null, weekly: null };
 
-interface Entry { old: string; new: string | null; text: string; note?: string; removed?: boolean; deferred?: string; unchanged?: boolean; sameEvent?: string; valueMin?: number; valueMax?: number }
+interface Entry {
+  old: string | null; new: string | null; text: string; note?: string; removed?: boolean; deferred?: string; unchanged?: boolean;
+  sameEvent?: string; valueMin?: number; valueMax?: number; effective?: string;
+  /** Delta posts: the renamed event's series slug (its exports' filename prefix). */
+  slug?: string;
+  /** Set over what parseRestrictions read, for wording it misreads. */
+  rules?: Record<string, unknown>;
+  /** Restriction keys to remove. */
+  drop?: string[];
+  /** Why `rules` or `drop` is there; stored as restrictions.ruleNote. */
+  ruleNote?: string;
+}
+
+/** Restriction keys a post states and the catalogue keeps (restrictions JSON). */
+const RULE_KEYS = ["slots", "teamCap", "variantCap", "variantsAllowed", "teams", "bestOf", "cardTypes", "reRandom", "noLimitedEdition"] as const;
+/** What a renamed event carries from the one it replaces on its slot: the format, not the theme. */
+const CARRY_KEYS = ["teamCap", "variantCap", "variantsAllowed", "bestOf", "teams", "noLimitedEdition"] as const;
+/** Bookkeeping from the previous post that this one replaces. */
+const POST_KEYS = ["refreshText", "refreshedName", "refreshNote", "refreshFrom", "valueWindowFrom", "seededFrom", "carriedFrom"] as const;
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** The Chicago day an event first runs on or after `effective`: a weekly runs on the weekday its name opens with. */
+function firstRun(name: string, effective: string): string {
+  const wd = WEEKDAYS.findIndex((d) => new RegExp(`^${d}\\b`, "i").test(name.trim()));
+  if (wd < 0) return effective;
+  const t = new Date(`${effective}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + ((wd - t.getUTCDay() + 7) % 7));
+  return t.toISOString().slice(0, 10);
+}
 
 /** Observed field size per slot, from the newest community dumps. */
 function fieldSizes(): Map<number, number> {
@@ -71,17 +131,38 @@ function fieldSizes(): Map<number, number> {
 }
 
 async function main() {
-  const refresh = JSON.parse(readFileSync(join(ROOT, "Tourney Data/refresh-2026-09.json"), "utf8"));
-  const slotMapRaw = JSON.parse(readFileSync(join(process.cwd(), "scripts/slot-map.json"), "utf8"));
+  const refresh = JSON.parse(readFileSync(join(ROOT, "Tourney Data", FILE), "utf8"));
+  const DELTA = refresh.delta === true;
+  // New slots the post adds ("newTournaments": [{ slot, tier, name, text }]) go in their section as renames from nothing.
+  for (const n of (refresh.newTournaments ?? []) as (Entry & { slot: number; tier: string; name: string })[]) {
+    const { slot: nslot, tier: ntier, name: nname, ...rest } = n;
+    (refresh[ntier] ??= {})[String(nslot)] ??= { ...rest, old: null, new: nname };
+  }
+  const slotMapPath = join(process.cwd(), "scripts/slot-map.json");
+  const slotMapText = readFileSync(slotMapPath, "utf8");
+  const slotMapRaw = JSON.parse(slotMapText);
   const slotSlug = new Map<number, string>(
     Object.entries(slotMapRaw).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [Number(k), v as string]),
   );
   const fields = fieldSizes();
 
   const parkNames = (await db.select({ name: parks.name }).from(parks)).map((p) => p.name);
+  /**
+   * The post's name for a park the table files under another: the 12-07 post's
+   * "RingCentral Coliseum" is the Oakland Coliseum, "Heinsohn Park" is Heinsohn
+   * Ballpark, and the table carries the year in "LA Wrigley Field 1961".
+   */
+  const PARK_ALIAS: Record<string, string[]> = {
+    "RingCentral Coliseum": ["Ring Central Stadium", "Oakland Coliseum"], "Heinsohn Park": ["Heinsohn Ballpark"],
+    "LA Wrigley Field": ["LA Wrigley Field 1961"], "Union Grounds": ["Union Ground (Brooklyn)"],
+    // The table has the Braves' 1959 park under this name and the Brewers' 1970 one as "County Stadium".
+    "1970 Milwaukee County Stadium": ["County Stadium"],
+  };
   const resolvePark = (stadium: string | null) => {
     if (!stadium) return null;
-    const bare = stadium.replace(/^\d{4}\s+/, "").trim();
+    let bare = stadium.replace(/^\d{4}\s+/, "").trim();
+    const alias = (PARK_ALIAS[stadium.trim()] ?? PARK_ALIAS[bare] ?? []).find((a) => parkNames.includes(a));
+    if (alias) bare = alias;
     if (parkNames.includes(bare)) return bare;
     const hits = parkNames.filter((p) => p.includes(bare) || bare.includes(p));
     if (hits.length === 1) return hits[0];
@@ -96,7 +177,15 @@ async function main() {
     return squashed.length === 1 ? squashed[0] : null;
   };
 
-  const existing = await db.select({ id: tournaments.id, name: tournaments.name, series: tournaments.series, slot: tournaments.slot, restrictions: tournaments.restrictions }).from(tournaments);
+  const existing = await db.select({
+    id: tournaments.id, name: tournaments.name, series: tournaments.series, slot: tournaments.slot, restrictions: tournaments.restrictions,
+    retired: tournaments.retired, envYear: tournaments.envYear, stadium: tournaments.stadium, parkName: tournaments.parkName, dh: tournaments.dh,
+    ratingsMin: tournaments.ratingsMin, ratingsMax: tournaments.ratingsMax, cardYearMin: tournaments.cardYearMin, cardYearMax: tournaments.cardYearMax,
+    mode: tournaments.mode, entrants: tournaments.entrants,
+  }).from(tournaments);
+  // A live row, not a retired one, answers for its slot.
+  existing.sort((a, b) => Number(!!b.retired) - Number(!!a.retired));
+  const takenIds = new Set(existing.map((r) => r.id));
   const byName = new Map(existing.map((r) => [r.name.toLowerCase().trim(), r]));
   /**
    * tournaments.slot (catalogue-sync fills it from the dumps) is the join
@@ -112,9 +201,18 @@ async function main() {
   const updates: { id: number; name: string; set: Record<string, unknown> }[] = [];
   const retireIds: { id: number; name: string; replacedBy: string }[] = [];
   const deferred: string[] = [];
+  const diffs: string[] = [];
+  const slotMoves: { slot: number; old: string | null; oldName: string; slug: string; name: string }[] = [];
+  const warnings: string[] = [];
+  const fmt = (v: unknown) => (v == null ? "-" : typeof v === "object" ? JSON.stringify(v) : String(v));
+  /** One line per changed field: "  envYear 1987 -> 2019". */
+  const diffOf = (before: Record<string, unknown>, after: Record<string, unknown>, keys: string[]) =>
+    keys.filter((k) => fmt(before[k]) !== fmt(after[k])).map((k) => `      ${k.padEnd(17)} ${fmt(before[k])}  ->  ${fmt(after[k])}`);
+  const COLS = ["name", "series", "envYear", "stadium", "parkName", "dh", "ratingsMin", "ratingsMax", "cardYearMin", "cardYearMax", "mode", "entrants"];
+  const RX = [...RULE_KEYS, "valueConfirmed", "notes", "formatSince"];
 
   for (const tier of TIERS) {
-    for (const [slotStr, e] of Object.entries(refresh[tier] as Record<string, Entry>)) {
+    for (const [slotStr, e] of Object.entries((refresh[tier] ?? {}) as Record<string, Entry>)) {
       const slot = Number(slotStr);
       // "192 Daily Diamond & Friends Slots is removed": nothing to seed or
       // update - pnpm retire flags the row.
@@ -126,12 +224,31 @@ async function main() {
       // A change the post says takes effect LATER. Applying it now would make
       // the catalogue describe a format that is not the one being played this
       // week, so the text is recorded and skipped until the date passes.
-      if (e.deferred) { deferred.push(`${slot} ${(e.new ?? e.old)}`); continue; }
+      // An `effective` date after --as-of holds an entry back whether or not it says `deferred`.
+      if ((e.effective && e.effective > AS_OF) || (e.deferred && !e.effective)) { deferred.push(`${slot} ${(e.new ?? e.old)}`); continue; }
       // A slot restated again by a later section: the older entry is history.
       if ((e as { superseded?: string }).superseded) continue;
-      const name = (e.new ?? e.old).trim();
-      const slug = slotSlug.get(slot) ?? null;
-      const r = parseRestrictions(e.text);
+      const name = (e.new ?? e.old ?? "").trim();
+      // A delta rename gets its own series: the old slug's exports are another event's play.
+      const renamed = !!e.new && !e.sameEvent;
+      const slug = (DELTA && renamed ? e.slug : null) ?? slotSlug.get(slot) ?? null;
+      if (DELTA && renamed && !e.slug) warnings.push(`${slot} ${name}: a rename with no new slug keeps "${slug}", so the old event's play would count as its own`);
+      /**
+       * The post opens a renamed slot's blurb with its new name ("Daily Diamond
+       * Star-Spangled Negro Leagues, All-Star and Negro League cards only"): the
+       * rules are read from what follows it, so the name is not taken for a card
+       * set, a cap ("Keeping it 100 Cap") or a park. The name still says the
+       * years ("Daily Iron 1970-Present") and a numeric window ("Daily 95-101
+       * Cap") when the rules don't.
+       */
+      const body = e.new && e.text.startsWith(e.new) ? e.text.slice(e.new.length).replace(/^\s*,\s*/, "") : e.text;
+      const r = parseRestrictions(body);
+      if (e.new) {
+        const fromName = parseRestrictions(e.new);
+        if (r.yearMin == null && r.yearMax == null) { r.yearMin = fromName.yearMin; r.yearMax = fromName.yearMax; }
+        if (r.valueMin == null && r.valueMax == null) { r.valueMin = fromName.valueMin; r.valueMax = fromName.valueMax; }
+      }
+      Object.assign(r, e.rules ?? {});
       // The name carries the tier when the blurb does not restate it.
       const win = tierWindowFromName(name);
       // A hand override on the entry wins over both the blurb and the name —
@@ -193,6 +310,75 @@ async function main() {
         });
         if (near.length === 1) hit = near[0];
       }
+      /**
+       * A delta rename is a new tournament (below), built over the slot's live
+       * event, never a restatement of whatever row the name matched. A row that
+       * already carries the new name is an OLDER event of that name ("Daily
+       * Silver Cap", 559, retired at the 09 refresh): its id is reused so the
+       * catalogue holds one row per name, but none of its rules are.
+       */
+      let reuse: typeof hit;
+      if (DELTA && renamed && hit) {
+        reuse = squash(hit.name) === squash(name) && !(hit.slot === slot && !hit.retired) ? hit : undefined;
+        hit = undefined;
+      }
+      const effective = e.effective ?? AS_OF;
+      const windowStated = (e.valueMin ?? r.valueMin) != null || (e.valueMax ?? r.valueMax) != null;
+      if (DELTA && hit) {
+        const before = { ...hit } as Record<string, unknown>;
+        const old = { ...((hit.restrictions as Record<string, unknown> | null) ?? {}) };
+        delete old.previousFormat;
+        const next: Record<string, unknown> = { ...old };
+        for (const k of POST_KEYS) delete next[k];
+        for (const k of e.drop ?? []) delete next[k];
+        for (const k of RULE_KEYS) if (r[k] != null) next[k] = r[k];
+        // "including Live cards": the set rule is lifted, not replaced.
+        if (Array.isArray(r.cardTypes) && !r.cardTypes.length) delete next.cardTypes;
+        // A stated variant cap answers the old "variants off"; "Variants on" with no cap is no cap (the post writes "Variant Cap N" when there is one).
+        if (r.variantCap != null && r.variantsAllowed == null && next.variantsAllowed === false) delete next.variantsAllowed;
+        if (r.variantsAllowed === true && r.variantCap == null) delete next.variantCap;
+        const reStated = r.reYear != null || r.reRandom != null || r.notes.includes("default RE") || r.notes.includes("random RE");
+        const staleNote = (n: unknown) => (reStated && /^(default|random) RE$/.test(String(n))) || (r.park != null && n === "random park");
+        /**
+         * L.J.'s confirmations ("2026-09-25 confirmed by L.J.: … 1987 RE, 1977
+         * Kingdome") and a catalogue:set `text` describe the format this post
+         * replaces: kept, they would show as "On file from L.J." over the new
+         * rules. They stay readable under previousFormat.
+         */
+        delete next.text; delete next.textFrom;
+        const notes = [...r.notes, ...((Array.isArray(old.notes) ? old.notes : []) as unknown[]).filter((n) => !staleNote(n) && !isHandNote(n) && !r.notes.includes(n as string))];
+        if (notes.length) next.notes = notes; else delete next.notes;
+        const nameChanged = !!e.sameEvent && hit.name !== name;
+        // A window the post states, or a renamed tier, replaces one L.J. confirmed for the old format.
+        if (windowStated || nameChanged) delete next.valueConfirmed;
+        Object.assign(next, { slot, slug, refreshText: e.text, refreshedName: name, refreshFrom: `${FILE} (delta, effective ${effective})` });
+        if (e.note) next.refreshNote = e.note;
+        if (e.ruleNote) next.ruleNote = e.ruleNote; else delete next.ruleNote;
+        next.formatSince = firstRun(name, effective);
+        next.formatSinceFrom = `${FILE}: the post's changes run from ${effective}`;
+        next.previousFormat = {
+          changedOn: effective, envYear: hit.envYear, stadium: hit.stadium, dh: hit.dh,
+          ratingsMin: hit.ratingsMin, ratingsMax: hit.ratingsMax, cardYearMin: hit.cardYearMin, cardYearMax: hit.cardYearMax, restrictions: old,
+        };
+        const set: Record<string, unknown> = { restrictions: next, slot, retired: false };
+        if (nameChanged) set.name = name;
+        if (windowStated) { set.ratingsMin = e.valueMin ?? r.valueMin ?? null; set.ratingsMax = e.valueMax ?? r.valueMax ?? null; }
+        else if (nameChanged && win) { set.ratingsMin = win.min; set.ratingsMax = win.max; next.valueWindowFrom = `name: ${win.basis}`; }
+        if (r.yearMin != null || r.yearMax != null) { set.cardYearMin = r.yearMin; set.cardYearMax = r.yearMax; }
+        if (r.reYear != null) set.envYear = r.reYear;
+        else if (reStated) set.envYear = null;
+        if (r.park != null) { set.stadium = r.park; set.parkName = resolvePark(r.park); if (!set.parkName) warnings.push(`${slot} ${name}: park "${r.park}" is not in the parks table`); }
+        if (r.dh != null) set.dh = r.dh;
+        if (r.teams != null) set.entrants = r.teams;
+        if (r.bestOf != null) set.mode = `BO${r.bestOf}`;
+        if (slug && !hit.series) set.series = slug;
+        updates.push({ id: hit.id, name, set });
+        const after = { ...before, ...set };
+        diffs.push(`  ${String(hit.id).padStart(8)}  ${slot} ${name}  (restated; format from ${next.formatSince})\n    post: ${e.text}` +
+          (e.note ? `\n    note: ${e.note}` : "") + "\n" +
+          [...diffOf(before, after, COLS), ...diffOf(old, next, RX as unknown as string[])].join("\n"));
+        continue;
+      }
       if (hit) {
         if (e.new && !e.sameEvent) for (const other of existing) {
           if (other.slot === slot && other.id !== hit.id && !carries(other.name, name)) retireIds.push({ id: other.id, name: other.name, replacedBy: name });
@@ -233,8 +419,75 @@ async function main() {
       }
       // A rename on a slot that still carries a live row under the OLD name:
       // that row is the retired tournament, not a second live one.
-      if (e.new) for (const other of existing) {
-        if (other.slot === slot && !carries(other.name, name)) retireIds.push({ id: other.id, name: other.name, replacedBy: name });
+      /**
+       * Only a rename replaces the slot's live event. A slot the post ADDS
+       * (newTournaments, no `old`) replaces nothing: 200 Deadball Quick Slots
+       * shares its number with the live Perfect Draft quick (9100200, drafts
+       * use 200-264), which stays until the game shows it gone.
+       */
+      const live = e.old ? existing.find((o) => o.slot === slot && !o.retired && !carries(o.name, name)) ?? null : null;
+      if (e.new && e.old) for (const other of existing) {
+        const onSlot = other.slot === slot && !carries(other.name, name);
+        // A live row under the old name with no slot ("Low Gold Quick", 511, L.J.'s 10-20 rules) is the same old event.
+        const oldName = other.slot == null && squash(other.name) === squash(e.old);
+        if ((onSlot || oldName) && !other.retired && other.id !== reuse?.id) retireIds.push({ id: other.id, name: other.name, replacedBy: name });
+      }
+      if (DELTA) {
+        let id = reuse?.id ?? ID_BASE + slot;
+        if (!reuse) for (let k = 1; takenIds.has(id); k++) id = ID_BASE + 10_000 * k + slot;
+        takenIds.add(id);
+        const base = (live?.restrictions as Record<string, unknown> | null) ?? {};
+        const rx: Record<string, unknown> = {};
+        const carried: string[] = [];
+        for (const k of CARRY_KEYS) if (base[k] != null) { rx[k] = base[k]; carried.push(k); }
+        for (const k of RULE_KEYS) if (r[k] != null) rx[k] = r[k];
+        if (Array.isArray(r.cardTypes) && !r.cardTypes.length) delete rx.cardTypes;
+        if (r.variantCap != null && r.variantsAllowed == null && rx.variantsAllowed === false) delete rx.variantsAllowed;
+        if (r.variantsAllowed === true && r.variantCap == null) delete rx.variantCap;
+        const reStated = r.reYear != null || r.reRandom != null || r.notes.includes("default RE") || r.notes.includes("random RE");
+        const envYear = r.reYear ?? (reStated ? null : live?.envYear ?? null);
+        const notes = [...r.notes];
+        if (!reStated && Array.isArray(base.notes)) for (const n of base.notes) if (/^(default|random) RE$/.test(String(n)) && !notes.includes(n)) notes.push(n);
+        if (notes.length) rx.notes = notes;
+        const stadium = r.park ?? live?.stadium ?? null;
+        const parkName = r.park != null ? resolvePark(r.park) : live?.parkName ?? null;
+        if (r.park != null && !parkName) warnings.push(`${slot} ${name}: park "${r.park}" is not in the parks table`);
+        let ratingsMin = e.valueMin ?? r.valueMin ?? win?.min ?? null;
+        let ratingsMax = e.valueMax ?? r.valueMax ?? win?.max ?? (win == null && SECTION_MAX[tier] != null && !/\bopen\b|&\s*friends/i.test(name) ? SECTION_MAX[tier] : null);
+        // An untiered event replacing an untiered one ("Daily Live Plus" 40-105 becoming
+        // "Daily 1920-69") keeps the old all-values window: the post names no tier for either.
+        const openCarry = !windowStated && win == null && ratingsMax == null && live != null && tierWindowFromName(live.name) == null
+          && (live.ratingsMin != null || live.ratingsMax != null);
+        if (openCarry) { ratingsMin = live!.ratingsMin; ratingsMax = live!.ratingsMax; }
+        for (let i = carried.length - 1; i >= 0; i--) if (rx[carried[i]] == null || r[carried[i] as keyof typeof r] != null) carried.splice(i, 1);
+        Object.assign(rx, {
+          slot, slug, refreshText: e.text, refreshedName: name, refreshFrom: `${FILE} (delta, effective ${effective})`,
+          seededFrom: FILE, formatSince: firstRun(name, effective), formatSinceFrom: `${FILE}: a new event from ${effective}`,
+        });
+        if (live) { rx.carriedFrom = { id: live.id, name: live.name, keys: carried, columns: "envYear, stadium, DH, mode and field size unless the post states them" }; if (live.series) rx.replacesSeries = live.series; }
+        if (windowStated) rx.valueWindowFrom = "post"; else if (win) rx.valueWindowFrom = `name: ${win.basis}`;
+        else if (openCarry) rx.valueWindowFrom = `carried: no tier in the name, as ${live!.name} had it (${live!.ratingsMin}-${live!.ratingsMax})`;
+        else if (ratingsMax != null) rx.valueWindowFrom = `refresh post section: ${tier} (name has no tier word - confirm on screen)`;
+        if (e.note) rx.refreshNote = e.note;
+        if (e.ruleNote) rx.ruleNote = e.ruleNote;
+        const row = {
+          id, slot, name,
+          envYear,
+          mode: r.bestOf ? `BO${r.bestOf}` : live?.mode ?? null,
+          stadium, parkName,
+          dh: r.dh ?? live?.dh ?? null,
+          entrants: r.teams ?? live?.entrants ?? fields.get(slot) ?? null,
+          ratingsMin, ratingsMax,
+          cardYearMin: r.yearMin, cardYearMax: r.yearMax,
+          series: slug, isDraft: false, restrictions: rx,
+        };
+        inserts.push(row);
+        if (e.slug) slotMoves.push({ slot, old: slotSlug.get(slot) ?? null, oldName: live?.name ?? e.old ?? "", slug: e.slug, name });
+        const before = (live ?? {}) as Record<string, unknown>;
+        diffs.push(`  ${String(id).padStart(8)}  ${slot} ${name}  (NEW${reuse ? `, reusing the id of an older row of this name` : ""}, replaces ${live ? `${live.id} ${live.name}` : "nothing"}; carries ${carried.join(", ") || "no rule keys"})\n    post: ${e.text}` +
+          (e.note ? `\n    note: ${e.note}` : "") + "\n" +
+          [...diffOf(before, row as unknown as Record<string, unknown>, COLS), ...diffOf(base, rx, RX as unknown as string[])].join("\n"));
+        continue;
       }
       inserts.push({
         id: ID_BASE + slot,
@@ -250,12 +503,25 @@ async function main() {
         cardYearMin: r.yearMin, cardYearMax: r.yearMax,
         series: slug,
         isDraft: false,
-        restrictions: { ...extra, seededFrom: "refresh-2026-09.json" },
+        restrictions: { ...extra, seededFrom: FILE },
       });
     }
   }
 
-  console.log(`${updates.length} existing rows refreshed, ${inserts.length} seeded, ${retireIds.length} replaced rows retired${DRY ? " (dry run)" : ""}\n`);
+  console.log(`${FILE}${DELTA ? " (delta post)" : ""}, as of ${AS_OF}: ${updates.length} existing rows refreshed, ${inserts.length} seeded, ${retireIds.length} replaced rows retired${DRY ? " (dry run)" : ""}\n`);
+  /**
+   * Before the first write, every row this run touches (updated, retired, or
+   * reused for a rename) is saved whole, so an apply can be read back or undone.
+   */
+  if (!DRY) {
+    const ids = [...new Set([...updates.map((u) => u.id), ...retireIds.map((r) => r.id), ...inserts.map((i) => i.id!)])];
+    const before = ids.length ? (await db.execute(sql`select * from tournaments where id in (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`)).rows : [];
+    const out = join(ROOT, "Docs/Archive", `tournaments-before-${FILE.replace(/\.json$/, "")}-${chicagoDay(new Date())}.json`);
+    writeFileSync(out, JSON.stringify({ file: FILE, asOf: AS_OF, savedAt: new Date().toISOString(), rows: before }, null, 1));
+    console.log(`Saved the ${before.length} rows this run changes to ${out}\n`);
+  }
+  if (warnings.length) { console.log(`CHECK (${warnings.length}):`); for (const w of warnings) console.log(`    ${w}`); console.log(""); }
+  if (SHOW && diffs.length) { console.log("OLD -> NEW, event by event:"); for (const d of diffs) console.log(d + "\n"); }
   if (deferred.length) {
     console.log(`HELD BACK — the post says these change only after this week (${deferred.length}):`);
     for (const d of deferred) console.log(`    ${d}`);
@@ -288,6 +554,13 @@ async function main() {
       });
     }
   }
+  const jsonOut = argOf("--json");
+  if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ file: FILE, asOf: AS_OF, updates, inserts, retire: retireIds, slotMoves }, null, 1));
+  if (slotMoves.length) {
+    console.log(`\nslot-map.json: ${slotMoves.length} renamed slots move to their new slug${DRY ? " (not written: dry run)" : ""}`);
+    for (const m of slotMoves) console.log(`    ${m.slot}  ${m.old ?? "-"} -> ${m.slug}   (${m.name})`);
+    if (!DRY) writeFileSync(slotMapPath, movedSlotMap(slotMapText, slotMoves, FILE));
+  }
   if (updates.length) {
     console.log("\nUPDATED from the refresh post:");
     for (const u of updates) show(u.id, u.name, u.set.ratingsMin, u.set.ratingsMax, u.set.restrictions as Record<string, unknown>);
@@ -296,6 +569,27 @@ async function main() {
     }
   }
   process.exit(0);
+}
+
+/**
+ * slot-map.json with each renamed slot pointing at its new slug, and the old
+ * one kept under _cutover.renames (the filer's alias for back-filing an old
+ * export). The file's own key order is kept: JSON.parse would put the numeric
+ * slot keys first.
+ */
+function movedSlotMap(text: string, moves: { slot: number; old: string | null; oldName: string; slug: string; name: string }[], file: string): string {
+  const obj = JSON.parse(text) as Record<string, unknown>;
+  const order = [...text.matchAll(/^ "([^"]+)":/gm)].map((m) => m[1]);
+  const cut = (obj._cutover ??= {}) as Record<string, unknown>;
+  const renames = (cut.renames ??= {}) as Record<string, unknown>;
+  for (const m of moves) {
+    const prev = renames[String(m.slot)];
+    renames[String(m.slot)] = { old: m.old, oldName: m.oldName, new: m.slug, newName: m.name, lastOldRun: null, firstNewRun: null, note: `from Tourney Data/${file}`, ...(prev ? { previous: prev } : {}) };
+    obj[String(m.slot)] = m.slug;
+    if (!order.includes(String(m.slot))) order.push(String(m.slot));
+  }
+  cut.refresh = `${String(cut.refresh ?? "")}; ${file}: ${moves.map((m) => m.slot).join("/")} renamed`;
+  return "{\n" + order.map((k) => ` ${JSON.stringify(k)}: ${JSON.stringify(obj[k], null, 1).replace(/\n/g, "\n ")}`).join(",\n") + "\n}";
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
