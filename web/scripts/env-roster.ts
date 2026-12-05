@@ -22,7 +22,7 @@ import { rosterSize, validateRoster, type RosterRules, type RosterSlot } from "@
 import { cardEligibility } from "@/lib/roster-rules";
 import { LJ_FLOOR, describePosFloor, parsePosFloor, posFloorAt, type PosFloor } from "@/lib/pos-floor";
 import { fieldingRuns, framingRuns, gloveScale } from "@/lib/analytics/fielding";
-import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, BENCH_WEIGHT_DEFAULT, staffStaminaRuns } from "@/lib/roster-objective";
+import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, BENCH_WEIGHT_DEFAULT, CATCHER_REST_SHARE, staffStaminaRuns } from "@/lib/roster-objective";
 import { seriesMeta } from "@/db/schema";
 import { envFitMaps, batsLeftOn, referenceFits } from "@/lib/analytics/env-fit";
 import { loadObservedRuns } from "@/lib/analytics/observed-blend";
@@ -268,6 +268,8 @@ const SP_WEIGHT_FLAG = num("sp-weight");
 let RP_WEIGHT = RP_WEIGHT_FLAG ?? RP_WEIGHT_DEFAULT;
 let SP_WEIGHT = SP_WEIGHT_FLAG ?? 1;
 const BENCH_WEIGHT = num("bench-weight", BENCH_WEIGHT_DEFAULT)!;
+/** --c-rest N: the C slot's share that goes to the backup catcher on rest days (roster-objective CATCHER_REST_SHARE, 0.30 measured 12-05); 0 turns it off. */
+const C_REST = num("c-rest", CATCHER_REST_SHARE)!;
 /** The field's starters / relievers per team (set from --series exports); null leaves each arm at the measured weight. */
 let FIELD_SP: number | null = null;
 let FIELD_RP: number | null = null;
@@ -613,6 +615,7 @@ async function main() {
    */
   const objectiveOpts = {
     eraYear: ERA_YEAR, shape, runsR: fits.runsR, runsL: fits.runsL, lhpShare: LHP_SHARE, rpWeight: RP_WEIGHT, benchWeight: BENCH_WEIGHT, spWeight: SP_WEIGHT, fieldSp: FIELD_SP, fieldRp: FIELD_RP, gloveScale: GLOVE, framingWeight: FRAMING, mustIds, staminaTerm: PEN_STAMINA, penLeverage: PEN_LEVERAGE,
+    catcherRest: C_REST, posFloor: MIN_POS,
   };
   let { objective, rank, defAt, slotValue } = rosterObjective(pool, objectiveOpts);
   /**
@@ -1188,7 +1191,7 @@ async function main() {
 
   const spend = rostered.filter((c) => (prices.get(cardIdOf(c.cardId)) ?? 0) > 0).length;
   if (spend) console.log(`(${spend} of ${rostered.length} have a live ask in the last shop snapshot)`);
-  console.log(`objective: ${objective(slots).toFixed(1)} weighted runs (bats ${Math.round((1-LHP_SHARE)*100)}/${Math.round(LHP_SHARE*100)} R/L, SP ${SP_WEIGHT}, RP ${RP_WEIGHT}, bench ${BENCH_WEIGHT})`);
+  console.log(`objective: ${objective(slots).toFixed(1)} weighted runs (bats ${Math.round((1-LHP_SHARE)*100)}/${Math.round(LHP_SHARE*100)} R/L, SP ${SP_WEIGHT}, RP ${RP_WEIGHT}, bench ${BENCH_WEIGHT}, C rest ${C_REST})`);
   const group = (keys: string[]) => keys.map((k) => poolById.get(slots[k])).filter(Boolean).reduce((n, c) => n + (c!.val ?? 0), 0);
   const lineupIds = new Set(lineupPos.flatMap((p) => [slots[`R:${p}`], slots[`L:${p}`]]).filter((x) => x != null));
   const lineupVal = [...lineupIds].map((id) => poolById.get(id)?.val ?? 0).reduce((a, b) => a + b, 0);

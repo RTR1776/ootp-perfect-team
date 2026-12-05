@@ -16,7 +16,8 @@
  * tilts to CL by each slot's share of the batters times its leverage (penTilt). The
  * rotation tilts to SP1 by each slot's measured share of the starts
  * (ROTATION_SHARE), and with no DH a two-way starter's bat counts for his
- * plate appearances (STARTER_PA_SHARE).
+ * plate appearances (STARTER_PA_SHARE). The catcher rests: 30% of the C slot
+ * goes to the second catcher (CATCHER_REST_SHARE).
  *
  * The staff's innings are fixed, not per arm: a series' weights are measured
  * per starter / reliever at the field's own staff size (fieldSp / fieldRp), so
@@ -31,6 +32,7 @@ import { fieldingRuns, framingRuns } from "@/lib/analytics/fielding";
 import { STAMINA_CENTER, STAMINA_RUNS_PER_POINT } from "@/lib/analytics/calibration";
 import type { FillCard, FillResult, FillShape } from "@/lib/roster-fill";
 import { otherFormId, startDayLoss } from "@/lib/two-way";
+import { LJ_FLOOR, posFloorAt, type PosFloor } from "@/lib/pos-floor";
 
 export const RP_WEIGHT_DEFAULT = 0.31;
 export const BENCH_WEIGHT_DEFAULT = 0.1;
@@ -138,6 +140,25 @@ export function rotationTilt(n: number): number[] {
 export const STARTER_PA_SHARE = 2.9 / 4.35;
 export const PITCHER_BAT_RUNS = -61.9;
 export const LHP_SHARE_DEFAULT = 0.3;
+/**
+ * A catcher's rest days (L.J. 12-05, Daily Gold Cap: "is variant Buck Rodgers
+ * really the best we can do, seems super weak"). The lineup slot at C used to
+ * count its starter every game and the second catcher as one more bench bat,
+ * but the game rests catchers: across the cap exports (scripts/.scratch/
+ * backup-c-share.py), on teams with exactly two catchers, a starter valued 60+
+ * and a backup at 50 or less, same hand or one a switch hitter (so not a
+ * platoon), the backup started 30% of the catcher games (1,143 starts over 41
+ * team-runs; quartiles 26-34%; 24% on teams carrying Buck Rodgers). So on
+ * each board, CATCHER_REST_SHARE of the C slot goes to the best catcher off
+ * that board's lineup (catcherRestLoss): his bat and glove at C replace the
+ * starter's. The same goes for each board of a platoon (a different starter
+ * at C against each hand), whose rest days the other catcher covers: the
+ * share was measured on non-platoon pairs, so a platoon is charged as if each
+ * catcher rested as often on his own board. Exempting platoons instead would
+ * let the builder start a weak catcher against left-handers just to dodge the
+ * charge wherever the field's LHP share is under the rest share.
+ */
+export const CATCHER_REST_SHARE = 0.3;
 /** The staff-stamina runs env-fit adds to an arm with `tournamentTerms` (calibration.ts); 0 for a bat or no Stamina. */
 export function staffStaminaRuns(c: { isPitcher?: boolean | null; ratings?: Record<string, number> | null } | undefined): number {
   const st = c?.isPitcher ? c.ratings?.["Stamina"] : undefined;
@@ -194,6 +215,10 @@ export interface ObjectiveOptions {
   staminaTerm?: boolean;
   /** Weight the pen's slots by their leverage (penTilt, PEN_LEVERAGE); default true. False is the batters-only split. */
   penLeverage?: boolean;
+  /** The C slot's share that goes to the backup catcher on rest days (CATCHER_REST_SHARE); 0 turns it off. */
+  catcherRest?: number;
+  /** Who may catch on a rest day: a C rating at this floor (posFloorAt; default LJ_FLOOR, 60). */
+  posFloor?: PosFloor | null;
 }
 
 export interface RosterObjective {
@@ -206,8 +231,10 @@ export interface RosterObjective {
   /**
    * What `objective` adds for this card in this slot, exactly — the lineup
    * slots with their board weight, the pen and bench at theirs. The objective
-   * is the sum of these over the board (plus the must-carry penalty), which is
-   * what lets the optimiser solve a board's positions as an assignment.
+   * is the sum of these over the board, plus the must-carry penalty and two
+   * roster-wide terms (a two-way starter's start days, the catcher's rest
+   * days), which is what lets the optimiser solve a board's positions as an
+   * assignment and then score the whole roster.
    */
   slotValue: (key: string, cardId: number) => number;
 }
@@ -285,6 +312,56 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     return out;
   };
 
+  /**
+   * The catcher's rest days (CATCHER_REST_SHARE): on each board, that share
+   * of the C slot goes to the best catcher off the board's lineup, by his bat
+   * and glove at C on that board.
+   * Who may catch: a C rating at the floor (posFloor). With none on the roster
+   * the best other bat off the lineup goes behind the plate, priced at his own
+   * C rating, so a roster can't dodge the charge by carrying no backup.
+   */
+  const restShare = o.catcherRest ?? CATCHER_REST_SHARE;
+  const cFloor = posFloorAt(o.posFloor === undefined ? LJ_FLOOR : o.posFloor, "C");
+  // A card's value as the rest-day catcher on each board, and whether he clears the floor; null for an arm.
+  // Memoised: the search calls the objective hundreds of thousands of times.
+  const restCards = new Map<number, { R: number; L: number; ok: boolean } | null>();
+  const restCard = (id: number) => {
+    let e = restCards.get(id);
+    if (e !== undefined) return e;
+    const c = byId.get(id);
+    if (!c || c.isPitcher) e = null;
+    else {
+      const rating = c.ratings["Pos Rating C"] ?? 0;
+      // fieldingRuns reads a 0 rating as an average glove; a bat who can't catch at all is priced at the scale's bottom.
+      const at = (h: "R" | "L") => slotValue(`${h}:C`, id) + (rating > 0 ? 0 : (h === "R" ? 1 - lhp : lhp) * ((o.gloveScale ?? 1) * fieldingRuns("C", 1) - defAt(id, "C")));
+      e = { R: at("R"), L: at("L"), ok: rating >= cFloor && rating > 0 };
+    }
+    restCards.set(id, e);
+    return e;
+  };
+  const lineKeys = { R: shape.lineupPos.map((p) => `R:${p}`), L: shape.lineupPos.map((p) => `L:${p}`) };
+  const catcherRestLoss = (r: FillResult): number => {
+    if (!(restShare > 0) || !shape.lineupPos.includes("C")) return 0;
+    let out = 0;
+    for (const h of ["R", "L"] as const) {
+      const key = `${h}:C`, starter = r[key];
+      if (starter == null) continue;
+      let best = -Infinity, bestAny = -Infinity;
+      for (const k in r) {
+        const id = r[k];
+        if (id == null) continue;
+        const e = restCard(id);
+        if (!e || lineKeys[h].some((lk) => r[lk] === id)) continue;
+        const v = e[h];
+        if (e.ok && v > best) best = v;
+        if (v > bestAny) bestAny = v;
+      }
+      const sub = Number.isFinite(best) ? best : bestAny;
+      if (Number.isFinite(sub)) out += restShare * (sub - slotValue(key, starter));
+    }
+    return out;
+  };
+
   const objective = (r: FillResult): number => {
     let total = 0;
     if (o.mustIds?.size) {
@@ -297,7 +374,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
       if (b != null) total += slotValue(`L:${p}`, b);
     }
     for (const k of otherKeys) { const c = r[k]; if (c != null) total += slotValue(k, c); }
-    return total + dualCorrection(r);
+    return total + dualCorrection(r) + catcherRestLoss(r);
   };
 
   /**

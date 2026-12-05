@@ -351,7 +351,8 @@ test("under a cap the search is checked against brute force: never above it, and
     }
     const cap = Math.round(9 * (pool.reduce((n, c) => n + (c.val ?? 0), 0) / pool.length + 3));
     const capped: RosterRules = { ...rules, dh: true, restrictions: { cards: 9, teamCap: cap } };
-    const obj = rosterObjective(pool, { shape: small, runsR, runsL });
+    // The brute force below sums slot values, so it checks the search on the separable objective: no catcher rest term.
+    const obj = rosterObjective(pool, { shape: small, runsR, runsL, catcherRest: 0 });
     const elig = (k: string, c: FillCard) => {
       const p = k.includes(":") ? k.split(":")[1] : k;
       if (/^SP/.test(p)) return c.isPitcher && c.role === "SP";
