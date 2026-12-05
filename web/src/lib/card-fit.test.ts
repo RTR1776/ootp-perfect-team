@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { armRole, batAt, bestTeam, fitIn, savedTeam, spotValue, staffSwap, type FitCtx, type ScoredForm } from "./card-fit";
+import { armRole, batAt, bestTeam, fitIn, playShare, savedTeam, spotValue, staffSwap, type FitCtx, type ScoredForm } from "./card-fit";
 import { fieldingRuns } from "@/lib/analytics/fielding";
-import { rosterObjective, RP_WEIGHT_DEFAULT, rotationTilt, staffStaminaRuns, type ObjectiveOptions } from "@/lib/roster-objective";
+import { CATCHER_REST_SHARE, rosterObjective, RP_WEIGHT_DEFAULT, rotationTilt, staffStaminaRuns, type ObjectiveOptions } from "@/lib/roster-objective";
 import type { FillCard } from "@/lib/roster-fill";
 import { twoWayId } from "@/lib/two-way";
 
@@ -403,4 +403,10 @@ test("placeIn, slots event where nothing starts: the both-ways read shows when i
   assert.match(p.fit.room!.note, /^Alex Rodriguez \(102\) out for Polanco \(77\)/);
   assert.deepEqual(p.fit.dual!.plan.map((s) => s.out?.name), ["Ostermueller", "Thomas", "Thomas"]);
   assert.ok(p.fit.short!.delta > fitIn(rileArm, t, [], ctx, room)!.short!.delta);
+});
+
+test("a catcher's swap moves the starter's share of the games: 70%, the rest go to the backup", () => {
+  assert.equal(playShare("C"), 1 - CATCHER_REST_SHARE);
+  assert.equal(playShare("SS"), 1);
+  assert.equal(playShare("DH"), 1);
 });

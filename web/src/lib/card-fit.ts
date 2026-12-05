@@ -42,7 +42,7 @@
 import { fieldingRuns, framingRuns } from "@/lib/analytics/fielding";
 import { LJ_FLOOR, posFloorAt } from "@/lib/pos-floor";
 import { LONG_MAN_STAMINA } from "@/lib/roster-audit";
-import { penTilt, PITCHER_BAT_RUNS, rotationTilt, RP_WEIGHT_DEFAULT, STARTER_PA_SHARE } from "@/lib/roster-objective";
+import { CATCHER_REST_SHARE, penTilt, PITCHER_BAT_RUNS, rotationTilt, RP_WEIGHT_DEFAULT, STARTER_PA_SHARE } from "@/lib/roster-objective";
 import { slotOverflow, tierCode } from "@/lib/roster-rules";
 import { startDayLoss } from "@/lib/two-way";
 
@@ -177,6 +177,13 @@ export function batAt(f: ScoredForm, spot: LineupSpot, board: Board, ctx: FitCtx
   return runs + ctx.glove * fieldingRuns(spot, rating) + (spot === "C" ? (ctx.frm ?? 1) * framingRuns(f.frame, ctx.eraYear) : 0);
 }
 
+/**
+ * The share of a lineup spot's games its starter plays: all of them, except a
+ * catcher's rest days (roster-objective CATCHER_REST_SHARE, 0.30), which the
+ * second catcher takes whoever starts. So a swap at C moves 70% of the gap.
+ */
+export const playShare = (spot: Spot): number => (spot === "C" ? 1 - CATCHER_REST_SHARE : 1);
+
 /** The both-hands value at a spot, the read a spot's ranking uses; null where it can't play. */
 export function spotValue(f: ScoredForm, spot: Spot, ctx: FitCtx): number | null {
   if (spot === "SP" || spot === "RP") return f.isPitcher && f.role === spot ? f.runsR : null;
@@ -258,7 +265,7 @@ export interface Swap {
   spot: Spot;
   /** The card it replaces (its value, for a cap); null when the spot is empty on his roster. */
   out: { name: string; variant: boolean; val: number | null } | null;
-  /** Runs on that board (or per 700 BF for an arm), before the board's weight. */
+  /** Runs on that board (or per 700 BF for an arm), before the board's weight; at C, at the starter's share of the games (playShare). */
   delta: number;
 }
 
@@ -363,7 +370,7 @@ export function fitIn(t: ScoredForm, team: Team, pool: readonly ScoredForm[], ct
         const mine = batAt(t, spot, board, ctx)!;
         const inc = lineup[spot];
         const theirs = inc ? batAt(inc, spot, board, ctx) : null;
-        const delta = theirs == null ? mine : mine - theirs;
+        const delta = (theirs == null ? mine : mine - theirs) * playShare(spot);
         if (!best || delta > best.delta) best = { board, spot, out: inc ? outOf(inc) : null, delta };
       }
       const w = board === "R" ? 1 - ctx.lhp : ctx.lhp;
@@ -453,7 +460,7 @@ function plansFor(t: ScoredForm, team: Team, ctx: FitCtx): Plan[] {
     for (const spot of spotsOf(t, ctx) as LineupSpot[]) {
       const inc = lineup[spot];
       const theirs = inc ? batAt(inc, spot, board, ctx) : null;
-      const delta = batAt(t, spot, board, ctx)! - (theirs ?? 0);
+      const delta = (batAt(t, spot, board, ctx)! - (theirs ?? 0)) * playShare(spot);
       if (delta * boardWeight(board, ctx) >= GAIN_FLOOR / 2) opts.push({ swap: { board, spot, out: inc ? outOf(inc) : null, delta }, inc });
     }
     return [null, ...opts.sort((a, b) => b.swap.delta - a.swap.delta).slice(0, 2)];
@@ -498,7 +505,7 @@ function stepIns(team: Team, room: Room, ctx: FitCtx): Map<number, { z: ScoredFo
         } else {
           const mine = batAt(y, p.spot as LineupSpot, p.board, ctx), theirs = batAt(z, p.spot as LineupSpot, p.board, ctx);
           if (mine == null || theirs == null) { loss = Infinity; break; }
-          loss += (mine - theirs) * boardWeight(p.board, ctx);
+          loss += (mine - theirs) * playShare(p.spot) * boardWeight(p.board, ctx);
         }
       }
       if (Number.isFinite(loss)) list.push({ z, loss });
@@ -649,7 +656,7 @@ export function dualFitIn(bat: ScoredForm, arm: ScoredForm, team: Team, pool: re
     for (const spot of batSpots) {
       const inc = team[b][spot];
       const theirs = inc ? batAt(inc, spot, b, ctx) : null;
-      const delta = batAt(bat, spot, b, ctx)! - (theirs ?? 0);
+      const delta = (batAt(bat, spot, b, ctx)! - (theirs ?? 0)) * playShare(spot);
       const give = starts * loss(b, spot, inc) * w;
       if (delta * w - give >= GAIN_FLOOR / 2) opts.push({ swap: { board: b, spot, out: inc ? outOf(inc) : null, delta }, inc, add: delta * w - give, give });
     }

@@ -144,3 +144,38 @@ test("the pen's slots are weighted by leverage too: the closer's runs count most
   const equal = new Map(pool.map((c) => [c.cardId, 10]));
   assert.ok(Math.abs(rosterObjective(pool, { shape: rp, runsR: equal, runsL: equal, rpWeight: 0.3 }).objective(board(1)) - 7 * 0.3 * 10) < 1e-9, "equal arms keep the pen's total");
 });
+
+test("a catcher rests: CATCHER_REST_SHARE of the C slot goes to the best catcher off the lineup", () => {
+  const sh: FillShape = { lineupPos: ["C", "DH"], spKeys: [], rpKeys: [], benchKeys: ["BN1", "BN2"], bats: 4 };
+  const pool = [card(1, false, ["C", 80]), card(2, false, ["C", 70]), card(3, false, ["C", 65]), card(4, false), card(5, false)];
+  const runs = new Map([[1, 20], [2, -20], [3, -5], [4, 10], [5, 0]]);
+  const opts = { shape: sh, runsR: runs, runsL: runs, lhpShare: 0.3, benchWeight: 0.1 };
+  const on = rosterObjective(pool, { ...opts, catcherRest: 0.3 }), off = rosterObjective(pool, { ...opts, catcherRest: 0 });
+  const board = (bn1: number) => ({ "R:C": 1, "L:C": 1, "R:DH": 4, "L:DH": 4, BN1: bn1, BN2: 5 });
+  const gap = (sub: number) => 0.3 * ((on.slotValue("R:C", sub) - on.slotValue("R:C", 1)) + (on.slotValue("L:C", sub) - on.slotValue("L:C", 1)));
+  assert.ok(Math.abs(on.objective(board(2)) - off.objective(board(2)) - gap(2)) < 1e-9);
+  // The better backup is worth 30% of his edge at C, not a bench bat's tenth.
+  const edge = (on.objective(board(3)) - on.objective(board(2))) - (off.objective(board(3)) - off.objective(board(2)));
+  assert.ok(Math.abs(edge - (gap(3) - gap(2))) < 1e-9 && edge > 0);
+});
+
+test("a catcher under the floor doesn't count as the backup, and a bat who can't catch isn't an average glove", () => {
+  const sh: FillShape = { lineupPos: ["C"], spKeys: [], rpKeys: [], benchKeys: ["BN1"], bats: 2 };
+  const pool = [card(1, false, ["C", 80]), card(2, false, ["C", 50]), card(3, false)];
+  const runs = new Map([[1, 0], [2, 0], [3, 0]]);
+  const o = rosterObjective(pool, { shape: sh, runsR: runs, runsL: runs, lhpShare: 0.3, benchWeight: 0, posFloor: { default: 60 } });
+  // Card 2 (C 50) is under the floor, so he stands in only as the fallback, at his own rating.
+  assert.ok(Math.abs(o.objective({ "R:C": 1, "L:C": 1, BN1: 2 }) - (o.slotValue("R:C", 1) + o.slotValue("L:C", 1) + 0.3 * (o.slotValue("R:C", 2) - o.slotValue("R:C", 1) + o.slotValue("L:C", 2) - o.slotValue("L:C", 1)))) < 1e-9);
+  // Card 3 has no C rating: he is priced at the bottom of the scale, below the C 50.
+  assert.ok(o.objective({ "R:C": 1, "L:C": 1, BN1: 3 }) < o.objective({ "R:C": 1, "L:C": 1, BN1: 2 }));
+});
+
+test("a weak catcher started against left-handers doesn't dodge the rest charge", () => {
+  const sh: FillShape = { lineupPos: ["C"], spKeys: [], rpKeys: [], benchKeys: ["BN1"], bats: 2 };
+  const pool = [card(1, false, ["C", 80]), card(2, false, ["C", 70]), card(3, false)];
+  const runs = new Map([[1, 20], [2, -20], [3, 0]]);
+  const o = rosterObjective(pool, { shape: sh, runsR: runs, runsL: runs, lhpShare: 0.2, benchWeight: 0 });
+  const both = o.objective({ "R:C": 1, "L:C": 1, BN1: 2 });
+  const platoon = o.objective({ "R:C": 1, "L:C": 2, BN1: 3 });
+  assert.ok(both > platoon, `${both} vs ${platoon}`);
+});
