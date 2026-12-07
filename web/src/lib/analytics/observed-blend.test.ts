@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fieldFloor, observedRunsFrom, type ObservedBook } from "./observed-blend";
+import { fieldFloor, observedRunsFrom, seriesLevels, seriesSide, type ObservedBook } from "./observed-blend";
 
 // One bat, 1000 PA in a Bronze field (66) at +.050 wOBA, 1000 PA in a Gold field (86) at +.000.
 const book: ObservedBook = {
@@ -59,4 +59,24 @@ test("an own-series read uses the age-weighted line when the row has by_day", ()
   assert.equal(b.n, 1000, "a row from before by_day reads whole");
   const whole = observedRunsFrom(aged, model, undefined, { series: "gold", ratingsMax: 89 }).get(1)!;
   assert.equal(whole.n, 2000, "a read that isn't own-series ignores age");
+});
+
+test("seriesLevels: each series' level is the model's runs over its players, by PA (BF for arms)", () => {
+  const b: ObservedBook = {
+    lines: [],
+    base: new Map([["s", { woba: 0.32, fip: 4 }]]),
+    played: [
+      { card_id: 1, series: "s", is_pitcher: false, pa: 300, bf: 0 },
+      { card_id: 2, series: "s", is_pitcher: false, pa: 100, bf: 0 },
+      { card_id: 3, series: "s", is_pitcher: true, pa: 0, bf: 500 },
+      { card_id: 4, series: "s", is_pitcher: true, pa: 0, bf: 0 },
+    ] as never,
+    strength: new Map(),
+  };
+  const runs: Record<number, number> = { 1: 10, 2: -6, 3: 4, 4: 100 };
+  const lv = seriesLevels(b, (id) => runs[id]);
+  assert.ok(Math.abs(lv.get(seriesSide("s", false))! - (300 * 10 + 100 * -6) / 400) < 1e-9, "bats by PA");
+  assert.equal(lv.get(seriesSide("s", true)), 4, "an arm with no BF carries no weight");
+  assert.equal(lv.size, 2);
+  assert.equal(seriesLevels({ ...b, played: [] }, () => 0).size, 0);
 });

@@ -410,3 +410,29 @@ test("a catcher's swap moves the starter's share of the games: 70%, the rest go 
   assert.equal(playShare("SS"), 1);
   assert.equal(playShare("DH"), 1);
 });
+
+test("ranksIn: a card's rank at each spot among every legal card and among his own, each other card once at its best form", async () => {
+  const { ranksIn } = await import("./card-fit-load");
+  const perry = arm("Perry", "SP", 15.9), aces = [arm("Drysdale", "SP", 39.6), arm("Koufax", "SP", 38.2)], back = [arm("Fifth", "SP", 3), arm("Sixth", "SP", 1)];
+  const pen = arm("Closer", "RP", 20);
+  const hisAce = aces[0], hisVariant = { ...aces[1], id: -aces[1].cardId, variant: true, runsR: 41 };
+  const sc = (owned: boolean) => ({
+    forms: new Map([perry, ...aces, ...back, pen].map((f) => [f.id, f])), variantForms: new Set<number>(), ctx,
+    pool: [perry, ...aces, ...back, pen],
+    // His: Drysdale, Koufax base and variant (counted once), the sixth starter, and Perry when owned.
+    mine: [hisAce, aces[1], hisVariant, back[1], ...(owned ? [perry] : [])],
+  }) as never;
+  const [sp] = ranksIn(sc(false), perry.cardId);
+  assert.equal(sp.spot, "SP");
+  assert.equal(sp.value, 15.9);
+  assert.deepEqual([sp.rank, sp.of], [3, 5], "two aces above, two below; the closer is not a starter");
+  assert.deepEqual(sp.mine, { rank: 3, of: 4 }, "his three starters, Koufax once, and Perry counted in though not owned");
+  assert.deepEqual(ranksIn(sc(true), perry.cardId)[0].mine, { rank: 3, of: 4 }, "owned: counted once all the same");
+  assert.deepEqual(ranksIn(sc(false), 999_999), [], "a card not scored here has no spot");
+  const b = bat("Utility", 6, 2, { SS: 80, "1B": 70 });
+  const field = [b, bat("Shortstop", 2, 2, { SS: 70 }), bat("First", 30, 30, { "1B": 70 })];
+  const ranks = ranksIn({ forms: new Map(field.map((f) => [f.id, f])), variantForms: new Set<number>(), ctx, pool: field, mine: [] } as never, b.cardId);
+  assert.deepEqual(ranks.map((r) => [r.spot, r.rank, r.of]), [["SS", 1, 2], ["DH", 2, 3], ["1B", 2, 2]], "best standing first: SS 1 of 2, DH 2 of 3 (he outhits the shortstop), 1B 2 of 2");
+  assert.equal(ranks[0].rank, 1);
+  assert.deepEqual(ranks[0].mine, { rank: 1, of: 1 });
+});

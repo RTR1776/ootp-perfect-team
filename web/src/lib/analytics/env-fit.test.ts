@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { envFitMaps, PITCH_LHB_SHARE, pitchLhbShareFor } from "./env-fit";
+import { armReads, envFitMaps, PITCH_LHB_SHARE, pitchLhbShareFor } from "./env-fit";
 import { armEraSpread, armRatingFix, eraBand, eraCorrectionPerPoint, powerCurveRuns } from "./calibration";
 import { FIELDING_CALIBRATION, FIELDING_FIT, LEAGUE_FIELDING_CALIBRATION, fieldingRuns, leagueFieldingRuns } from "./fielding";
 import { eraTable } from "./tournament-env";
@@ -195,4 +195,21 @@ test("an arm's vL and vR lines are blended by the hand he throws with", () => {
   // An event's own share, when it is set, is the same for every arm.
   const set = at(0.3);
   assert.ok(Math.abs(set.get(1)! - set.get(2)!) < 1e-9 && Math.abs(set.get(2)! - set.get(3)!) < 1e-9);
+});
+
+test("armReads recovers an arm's vs-right read from the both-hands and vs-left reads", () => {
+  const sides = ["", " vL", " vR"], r: Record<string, number> = { Stamina: 60 };
+  for (const [k, v] of Object.entries({ Stuff: 120, Control: 95, pHR: 110, pBABIP: 100 })) for (const s of sides) r[k + s] = s === " vL" ? v - 25 : v;
+  const arm = { cardId: 1, isPitcher: true, bats: null, throws: "R", role: "SP", ratings: r };
+  const era = eraTable["0"];
+  const at = (pl: number) => envFitMaps([arm], { era: era.rates, park: null, pitchLhbShare: pl });
+  // pl 1 and pl 0 read the pure vs-left and vs-right lines; the split trust (0.66) pulls each side toward the blend.
+  const rL = at(1).runsR.get(1)!, rR = at(0).runsR.get(1)!, pl = pitchLhbShareFor("R");
+  const fit = at(pl), blend = pl * rL + (1 - pl) * rR;
+  assert.ok(Math.abs(fit.runsR.get(1)! - blend) < 1e-9, "runsR is the blend");
+  const reads = armReads(fit.runsR.get(1)!, fit.runsL.get(1)!, pl);
+  assert.equal(reads.all, fit.runsR.get(1));
+  assert.ok(Math.abs(reads.vL - (blend + 0.66 * (rL - blend))) < 1e-9);
+  assert.ok(Math.abs(reads.vR - (blend + 0.66 * (rR - blend))) < 1e-9, `vR ${reads.vR}`);
+  assert.ok(reads.vR > reads.all && reads.all > reads.vL, "weaker against lefties here");
 });

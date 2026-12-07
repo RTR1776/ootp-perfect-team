@@ -27,7 +27,7 @@ import { gloveScale } from "@/lib/analytics/fielding";
 import { OBS_K_OWN_SERIES, rationedEvent, teamWeights } from "@/lib/analytics/calibration";
 import { assumedVariantRatings, formRatings } from "@/lib/card-forms";
 import { CARD_TYPE_SHORT } from "@/lib/card-sets";
-import { armRole, bestTeam, dualFitIn, FIELD_POS, fitIn, savedTeam, type Fit, type FitCtx, type Room, type ScoredForm } from "@/lib/card-fit";
+import { armRole, bestTeam, dualFitIn, FIELD_POS, fitIn, savedTeam, spotsOf, spotValue, type Fit, type FitCtx, type Room, type ScoredForm, type Spot } from "@/lib/card-fit";
 import { eventGroupOf } from "@/lib/event-groups";
 import { cardIdOf, formIdForSlot, isTwoWayForm, otherFormId, twoWayForm, twoWayId } from "@/lib/two-way";
 import { impliedBaseCopies } from "@/lib/ingest/collection";
@@ -436,6 +436,87 @@ export function placeIn(sc: EventScore, id: number, pool = sc.pool): { f: Scored
     && (!single || (single.fit.status === "bench" && (single.fit.short == null || dual.short.delta > single.fit.short.delta)));
   if (nearer) return { f: bat, fit: dual };
   return single ?? { f: bat, fit: dual };
+}
+
+/** A card's standing at one spot in one event. */
+export interface SpotRank {
+  spot: Spot;
+  /** Both-hands runs per 700 at the spot as Build prices it: glove in for a bat, an arm's one number. */
+  value: number;
+  /** Among every legal base card at the spot, 1 = best: Card Fit's rank. */
+  rank: number;
+  of: number;
+  /** Among his own legal cards at the spot, this one counted once whether he owns it or not. */
+  mine: { rank: number; of: number };
+  /** Read as his variant: he owns it and the event takes variants. */
+  variant: boolean;
+}
+
+/** Where value `v` stands at a spot among `forms` (each other card at its best form), the card itself counted once. */
+function standing(forms: readonly ScoredForm[], id: number, spot: Spot, v: number, ctx: FitCtx) {
+  const best = new Map<number, number>();
+  for (const g of forms) {
+    if (g.cardId === id) continue;
+    const x = spotValue(g, spot, ctx);
+    if (x != null && x > (best.get(g.cardId) ?? -Infinity)) best.set(g.cardId, x);
+  }
+  let above = 0;
+  for (const x of best.values()) if (x > v + 1e-9) above++;
+  return { rank: above + 1, of: best.size + 1 };
+}
+
+/**
+ * Card `id`'s rank at every spot it can take in one scored event, best
+ * standing first: among every legal card (Card Fit's rank: base cards, his
+ * variant's form where he has one) and among his own. A two-way card is
+ * ranked in both roles. L.J., 2026-12-06: "where does the 94 Perry fit in
+ * PTCS 9 Championship: 1 of 100 SP, 15 of 100, etc."
+ */
+export function ranksIn(sc: EventScore, id: number): SpotRank[] {
+  const out: SpotRank[] = [];
+  for (const fid of [id, twoWayId(id)]) {
+    const f = (sc.variantForms.has(id) ? sc.forms.get(-fid) : null) ?? sc.forms.get(fid);
+    if (!f) continue;
+    for (const spot of spotsOf(f, sc.ctx)) {
+      const v = spotValue(f, spot, sc.ctx);
+      if (v == null) continue;
+      out.push({ spot, value: v, variant: f.variant, ...standing(sc.pool, id, spot, v, sc.ctx), mine: standing(sc.mine, id, spot, v, sc.ctx) });
+    }
+  }
+  return out.sort((a, b) => (a.rank - 1) / a.of - (b.rank - 1) / b.of || b.value - a.value);
+}
+
+export interface CardRank {
+  cardId: number;
+  /** Legal in the event; else `why` says what rule keeps it out. */
+  legal: boolean;
+  why: string[];
+  spots: SpotRank[];
+}
+
+/** Cards ranked at their spots in one event, scored as Build scores it (scoreFitEvent). Null for an event not on file. */
+export async function loadCardRanks(eventId: number, ids: readonly number[]): Promise<{ event: FitEvent; cards: CardRank[] } | null> {
+  const w = await fitWorld([eventId]);
+  const t = w.current[0];
+  if (!t) return null;
+  const event = fitEventOf(w, t);
+  if (t.isDraft) return { event, cards: ids.map((cardId) => ({ cardId, legal: false, why: ["a draft: its cards are drafted, not brought"], spots: [] })) };
+  const { rules } = fitRules(t);
+  const legal = legalIn(w, t);
+  const sc = ids.some((id) => legal.has(id)) ? scoreFitEvent(w, t, legal) : null;
+  const cards = ids.map((cardId): CardRank => {
+    const c = w.byId.get(cardId);
+    if (!c) return { cardId, legal: false, why: ["not in the card table"], spots: [] };
+    if (!legal.has(cardId) || !sc) {
+      const e = cardEligibility({
+        cardId, name: c.name, val: c.cardValue, year: c.year, isPitcher: c.isPitcher ?? false, role: c.pitcherRole,
+        cardType: c.cardType, le: c.cardSubType === "LE", ratings: ratingsOf(c), baseOwned: false, variantOwned: false,
+      }, rules).errors;
+      return { cardId, legal: false, why: e.map((x) => (x.message.startsWith(`${c.name}: `) ? x.message.slice(c.name.length + 2) : x.message)), spots: [] };
+    }
+    return { cardId, legal: true, why: [], spots: ranksIn(sc, cardId) };
+  });
+  return { event, cards };
 }
 
 export async function loadCardFit(targetIds: readonly number[]): Promise<CardFitData> {
