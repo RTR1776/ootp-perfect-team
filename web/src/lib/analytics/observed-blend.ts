@@ -275,6 +275,30 @@ export function observedRunsFrom(
 }
 
 /**
+ * Each series' level on the model's scale (M_s above): the PA-weighted (BF for
+ * arms) mean of `modelRuns` over every card that played it, whole-series, not
+ * aged. Keyed by seriesSide(). A card's model runs less its series' level is
+ * what the model expects it to post against that field, the deviation the
+ * blend sets its play against; /cards shows the two side by side per series.
+ */
+export function seriesLevels(book: ObservedBook, modelRuns: (cardId: number) => number | null | undefined): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!book.played.length) return out;
+  const c = compiled(book, false);
+  const n = c.series.length;
+  const num_ = new Float64Array(2 * n), den = new Float64Array(2 * n);
+  const { card, side, w } = c.played;
+  for (let i = 0; i < card.length; i++) {
+    const m = modelRuns(card[i]);
+    if (m == null || !Number.isFinite(m)) continue;
+    num_[side[i]] += m * w[i]; den[side[i]] += w[i];
+  }
+  for (let k = 0; k < 2 * n; k++) if (den[k] > 0) out.set(seriesSide(c.series[k >> 1], (k & 1) === 1), num_[k] / den[k]);
+  return out;
+}
+export const seriesSide = (series: string, isPitcher: boolean) => `${series}|${isPitcher ? "P" : "B"}`;
+
+/**
  * A book's lines with everything that doesn't depend on the run environment
  * worked out once: Card Fit reads the same book in ~90 environments a load.
  * Lines that can never count (no series baseline, no PA or BF, no wOBA or FIP)

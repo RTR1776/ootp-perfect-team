@@ -63,6 +63,17 @@ export function pitchLhbShareFor(throws: string | null | undefined): number {
   return throws === "L" ? PITCH_LHB_SHARE.L : throws === "R" ? PITCH_LHB_SHARE.R : PITCH_LHB_SHARE.unknown;
 }
 
+/**
+ * An arm's three reads from envFitMaps' two. runsR is the one number a roster
+ * prices him on (his vL and vR lines blended by `pl`, pitchLhbShareFor his
+ * throwing hand unless the caller set pitchLhbShare); runsL is his vs-left
+ * read at the split trust. The vs-right read is the same trust on the other
+ * side, R - pl / (1 - pl) x (L - R): /cards shows all three.
+ */
+export function armReads(runsR: number, runsL: number, pl: number): { all: number; vL: number; vR: number } {
+  return { all: runsR, vL: runsL, vR: pl < 1 ? runsR - (pl / (1 - pl)) * (runsL - runsR) : runsR };
+}
+
 export interface EnvFitOptions {
   /** Neutral era rates for the event's run environment. */
   era: EraRates;

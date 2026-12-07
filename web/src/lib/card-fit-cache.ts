@@ -10,7 +10,7 @@
  * new one. Server only.
  */
 import { unstable_cache } from "next/cache";
-import { fitVersion, loadCardFit, newCardIds, type CardFitData } from "@/lib/card-fit-load";
+import { fitVersion, loadCardFit, loadCardRanks, newCardIds, type CardFitData } from "@/lib/card-fit-load";
 
 /** Bump when Card Fit's scoring changes, so cached results from the old code aren't served. */
 const FIT_CODE = "fit-v8"; // v8 2026-11-22: a two-way card in both roles at once (card-fit dualFitIn, from the 11-14 branch) and the DH start-day rule (two-way startDayLoss). v7 2026-11-17: arms priced on the staff as the objective prices it (card-fit staffValue: tilt, pen stamina, long men, a two-way starter's bat). v6 2026-11-12: Speed and Stamina stay outside the observed blend (env-fit referenceFits); harvested positions back on the cards. v5 2026-10-27: slots and cap hold the swap to a legal roster (card-fit Room). v4 2026-10-25: model review
@@ -53,4 +53,14 @@ export async function cardFit(id: number): Promise<CardFitData> {
   return ids.pulled.includes(id) || ids.shop.includes(id)
     ? (await newCardsFit(version)).data
     : cached(() => loadCardFit([id]), ["card", String(id), ...version]);
+}
+
+/**
+ * Cards ranked at their spots in one event (card-fit-load loadCardRanks), one
+ * cache entry per event, card set and data version: the /cards panel's rank.
+ */
+export async function cardRanks(eventId: number, ids: readonly number[]) {
+  const version = await fitVersion();
+  const key = [...new Set(ids)].sort((a, b) => a - b);
+  return cached(() => loadCardRanks(eventId, key), ["ranks", String(eventId), key.join(","), ...version]);
 }
