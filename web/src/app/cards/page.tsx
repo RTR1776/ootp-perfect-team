@@ -224,7 +224,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
               <Input name="q" defaultValue={q || single?.name || ""} placeholder="e.g. banks" minLength={2} className="pl-8" />
             </span>
           </label>
-          <label className="flex min-w-0 flex-[2] flex-col gap-1.5">
+          <label className="flex min-w-60 flex-[2] flex-col gap-1.5">
             <span className="label-eyebrow">Read in</span>
             <select name="event" defaultValue={eventId ?? ""} className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">PT default engine, neutral park</option>
@@ -298,7 +298,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
               <div className="min-w-0 text-sm">
                 <div className="label-eyebrow">Projection in this environment</div>
                 <div className="overflow-x-auto">
-                <table className="mt-1 font-mono text-xs tabular-nums [&_td]:whitespace-nowrap">
+                <table className="mt-1 font-mono text-xs tabular-nums [&_td:not(:first-child)]:whitespace-nowrap lg:[&_td]:whitespace-nowrap">
                   <tbody>
                     <tr><td className="pr-3 text-muted-foreground">{isP ? "FIP" : "wOBA"}</td><td className="pr-3">{p ? (isP ? f2(p.all) : f3(p.all)) : "—"}</td><td className="pr-3 text-muted-foreground">vL {p ? (isP ? f2(p.vL) : f3(p.vL)) : "—"}</td><td className="text-muted-foreground">vR {p ? (isP ? f2(p.vR) : f3(p.vR)) : "—"}</td></tr>
                     <tr title={isP ? "Runs saved per 700 batters faced as Build prices him: one number, his vL and vR blended by the hand he throws with (vL / vR: his read against each hand of batter)." : "Runs per 700 PA as Build prices him: vs RHP and vs LHP, weighted by the field's share of each."}>
@@ -342,7 +342,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
                     <tbody>
                       {lines.map(({ r, v, fv, d, pv, pd }) => (
                         <tr key={r.series}>
-                          <td className="max-w-[11rem] truncate" title={r.series}>{r.series}</td><td className="text-right">{r.instances}</td><td className="text-right">{isP ? Math.round(r.ip) : r.pa}</td>
+                          <td className="max-w-[7rem] truncate sm:max-w-[11rem]" title={r.series}>{r.series}</td><td className="text-right">{r.instances}</td><td className="text-right">{isP ? Math.round(r.ip) : r.pa}</td>
                           <td className="text-right">{isP ? f2(v) : f3(v)}</td>
                           <td className="text-right text-muted-foreground">{isP ? f2(pv) : f3(pv)}</td>
                           <td className="text-right text-muted-foreground">{isP ? f2(fv) : f3(fv)}</td>
