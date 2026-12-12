@@ -352,7 +352,8 @@ export function validateRoster(slots: RosterSlot[], cards: RosterCard[], rules: 
   if (rx?.slots) errors.push(...slotCapacityIssues(tiers, rx.slots));
   if (rules.dh == null) incomplete.push({ code: "unknown-dh", message: "DH rule has not been confirmed." });
   if (slotsMissing(rules)) incomplete.push({ code: "unknown-slots", message: "The name says tier slots, but none are on file: the board is not held to any tier counts." });
-  else if (!valueWindowKnown(rules)) incomplete.push({ code: "unknown-value-window", message: "Card-value eligibility has not been confirmed for this event." });
+  // A draft has no value window: its cards come from the packs, not the collection.
+  else if (!rules.isDraft && !valueWindowKnown(rules)) incomplete.push({ code: "unknown-value-window", message: "Card-value eligibility has not been confirmed for this event." });
   if (valueWindowGuessed(rules)) incomplete.push({ code: "unconfirmed-value-window", message: `Card value ${range2(rules.ratingsMin, rules.ratingsMax)} ${rules.restrictions?.valueWindowFrom ? `was inferred (${rules.restrictions.valueWindowFrom})` : "was set on import with a note to check it"}; confirm it against the event's RESTRICTIONS line.` });
   for (const hand of ["R", "L"]) {
     for (const pos of [...FIELD_POSITIONS, ...(rules.dh === true ? ["DH"] : [])]) {
