@@ -75,6 +75,12 @@ test("Open and & Friends events have a confirmed absence of a value window",()=>
   assert.ok(validateRoster(slots,cards,none).incomplete.some(e=>e.code==="unknown-value-window"));
   assert.ok(!validateRoster(slots,cards,{...none,name:"Sunday Open"}).incomplete.some(e=>e.code==="unknown-value-window"));
 });
+test("a draft is not held to a card-value window",()=>{
+  const draft={...rules,ratingsMin:null,ratingsMax:null,isDraft:true,name:"PTCS 9 Championship - PD Weekly"};
+  const {cards,slots}=fixture();
+  assert.ok(!validateRoster(slots,cards,draft).incomplete.some(e=>e.code==="unknown-value-window"));
+  assert.ok(validateRoster(slots,cards,{...draft,isDraft:false}).incomplete.some(e=>e.code==="unknown-value-window"));
+});
 test("unknown card year and unknown type labels cannot be certified",()=>{
   const {cards,slots}=fixture(); cards[0].year=null;
   assert.equal(validateRoster(slots,cards,{...rules,cardYearMin:1920}).ready,false);
