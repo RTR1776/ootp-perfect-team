@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-11",
  "series": {
   "1950tonow": {
    "files": 9,
@@ -9705,6 +9705,167 @@
     }
    ]
   },
+  "diamondstarspangled": {
+   "files": 1,
+   "teams": 62,
+   "spWeight": 1.91,
+   "rpWeight": 0.29,
+   "openers": {
+    "teams": 0,
+    "winPct": null,
+    "othersWinPct": 0.501
+   },
+   "groups": [
+    {
+     "key": "all",
+     "label": "Every team",
+     "n": 62,
+     "winPct": 0.501,
+     "tiers": {
+      "D": {
+       "bats": 10.1,
+       "bench": 2.5,
+       "sp": 4,
+       "rp": 3
+      },
+      "G": {
+       "bats": 1.6,
+       "bench": 0.6,
+       "sp": 0.5,
+       "rp": 0.7
+      },
+      "S": {
+       "bats": 0.4,
+       "bench": 0.1,
+       "sp": 0,
+       "rp": 0.1
+      },
+      "B": {
+       "bats": 0.1,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.1
+      }
+     },
+     "hands": {
+      "spL": 1.9,
+      "spR": 2.7,
+      "batsL": 4,
+      "batsR": 6.8,
+      "batsS": 1.4
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "top",
+     "label": "Best quarter by record",
+     "n": 16,
+     "winPct": 0.602,
+     "tiers": {
+      "D": {
+       "bats": 10.6,
+       "bench": 1.8,
+       "sp": 4,
+       "rp": 3.6
+      },
+      "G": {
+       "bats": 2.1,
+       "bench": 0.8,
+       "sp": 0.6,
+       "rp": 0.6
+      },
+      "S": {
+       "bats": 0.2,
+       "bench": 0.1,
+       "sp": 0,
+       "rp": 0
+      },
+      "B": {
+       "bats": 0,
+       "bench": 0.1,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.1,
+      "spR": 2.5,
+      "batsL": 4.1,
+      "batsR": 7.4,
+      "batsS": 1.4
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:GH",
+     "label": "GH",
+     "n": 4,
+     "winPct": 0.534,
+     "tiers": {
+      "D": {
+       "bats": 11.5,
+       "bench": 1.5,
+       "sp": 4.3,
+       "rp": 2.3
+      },
+      "G": {
+       "bats": 1.8,
+       "bench": 1.5,
+       "sp": 0,
+       "rp": 1
+      }
+     },
+     "hands": {
+      "spL": 3,
+      "spR": 1.3,
+      "batsL": 3.8,
+      "batsR": 7.8,
+      "batsS": 1.8
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "mine",
+     "label": "You",
+     "n": 1,
+     "winPct": 0.636,
+     "tiers": {
+      "D": {
+       "bats": 8,
+       "bench": 2,
+       "sp": 2,
+       "rp": 1
+      },
+      "G": {
+       "bats": 5,
+       "bench": 0,
+       "sp": 2,
+       "rp": 1
+      },
+      "S": {
+       "bats": 0,
+       "bench": 1,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2,
+      "spR": 2,
+      "batsL": 4,
+      "batsR": 8,
+      "batsS": 1
+     },
+     "openerShare": 0
+    }
+   ]
+  },
   "diamondupto1969": {
    "files": 7,
    "teams": 419,
@@ -16521,6 +16682,208 @@
       "batsL": 5,
       "batsR": 6,
       "batsS": 1
+     },
+     "openerShare": 0
+    }
+   ]
+  },
+  "iron1970present": {
+   "files": 1,
+   "teams": 59,
+   "spWeight": 1.05,
+   "rpWeight": 0.54,
+   "openers": {
+    "teams": 2,
+    "winPct": 0.529,
+    "othersWinPct": 0.497
+   },
+   "groups": [
+    {
+     "key": "all",
+     "label": "Every team",
+     "n": 59,
+     "winPct": 0.498,
+     "tiers": {
+      "I": {
+       "bats": 12.1,
+       "bench": 1.1,
+       "sp": 4.8,
+       "rp": 7.3
+      }
+     },
+     "hands": {
+      "spL": 1.6,
+      "spR": 3.1,
+      "batsL": 2.7,
+      "batsR": 5.8,
+      "batsS": 3.6
+     },
+     "openerShare": 0.03
+    },
+    {
+     "key": "top",
+     "label": "Best quarter by record",
+     "n": 15,
+     "winPct": 0.62,
+     "tiers": {
+      "I": {
+       "bats": 13.2,
+       "bench": 0.6,
+       "sp": 5,
+       "rp": 7.2
+      }
+     },
+     "hands": {
+      "spL": 1.9,
+      "spR": 3.1,
+      "batsL": 2.5,
+      "batsR": 6.1,
+      "batsS": 4.6
+     },
+     "openerShare": 0.07
+    },
+    {
+     "key": "clan:JW",
+     "label": "JW",
+     "n": 3,
+     "winPct": 0.592,
+     "tiers": {
+      "I": {
+       "bats": 13.7,
+       "bench": 0,
+       "sp": 5,
+       "rp": 7.3
+      }
+     },
+     "hands": {
+      "spL": 2.3,
+      "spR": 2.7,
+      "batsL": 2,
+      "batsR": 7,
+      "batsS": 4.7
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "mine",
+     "label": "You",
+     "n": 1,
+     "winPct": 0.417,
+     "tiers": {
+      "I": {
+       "bats": 14,
+       "bench": 0,
+       "sp": 5,
+       "rp": 7
+      }
+     },
+     "hands": {
+      "spL": 2,
+      "spR": 3,
+      "batsL": 2,
+      "batsR": 9,
+      "batsS": 3
+     },
+     "openerShare": 0
+    }
+   ]
+  },
+  "iron1970present-pre20261207": {
+   "files": 1,
+   "teams": 59,
+   "spWeight": 1.05,
+   "rpWeight": 0.54,
+   "openers": {
+    "teams": 2,
+    "winPct": 0.529,
+    "othersWinPct": 0.497
+   },
+   "groups": [
+    {
+     "key": "all",
+     "label": "Every team",
+     "n": 59,
+     "winPct": 0.498,
+     "tiers": {
+      "I": {
+       "bats": 12.1,
+       "bench": 1.1,
+       "sp": 4.8,
+       "rp": 7.3
+      }
+     },
+     "hands": {
+      "spL": 1.6,
+      "spR": 3.1,
+      "batsL": 2.7,
+      "batsR": 5.8,
+      "batsS": 3.6
+     },
+     "openerShare": 0.03
+    },
+    {
+     "key": "top",
+     "label": "Best quarter by record",
+     "n": 15,
+     "winPct": 0.62,
+     "tiers": {
+      "I": {
+       "bats": 13.2,
+       "bench": 0.6,
+       "sp": 5,
+       "rp": 7.2
+      }
+     },
+     "hands": {
+      "spL": 1.9,
+      "spR": 3.1,
+      "batsL": 2.5,
+      "batsR": 6.1,
+      "batsS": 4.6
+     },
+     "openerShare": 0.07
+    },
+    {
+     "key": "clan:JW",
+     "label": "JW",
+     "n": 3,
+     "winPct": 0.592,
+     "tiers": {
+      "I": {
+       "bats": 13.7,
+       "bench": 0,
+       "sp": 5,
+       "rp": 7.3
+      }
+     },
+     "hands": {
+      "spL": 2.3,
+      "spR": 2.7,
+      "batsL": 2,
+      "batsR": 7,
+      "batsS": 4.7
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "mine",
+     "label": "You",
+     "n": 1,
+     "winPct": 0.417,
+     "tiers": {
+      "I": {
+       "bats": 14,
+       "bench": 0,
+       "sp": 5,
+       "rp": 7
+      }
+     },
+     "hands": {
+      "spL": 2,
+      "spR": 3,
+      "batsL": 2,
+      "batsR": 9,
+      "batsS": 3
      },
      "openerShare": 0
     }
@@ -24068,6 +24431,299 @@
     }
    ]
   },
+  "open1920to69": {
+   "files": 2,
+   "teams": 126,
+   "spWeight": 1.47,
+   "rpWeight": 0.41,
+   "openers": {
+    "teams": 0,
+    "winPct": null,
+    "othersWinPct": 0.497
+   },
+   "groups": [
+    {
+     "key": "all",
+     "label": "Every team",
+     "n": 126,
+     "winPct": 0.497,
+     "tiers": {
+      "P": {
+       "bats": 9.8,
+       "bench": 1.5,
+       "sp": 3.9,
+       "rp": 1.9
+      },
+      "D": {
+       "bats": 2.1,
+       "bench": 0.8,
+       "sp": 0.7,
+       "rp": 1.7
+      },
+      "G": {
+       "bats": 0.2,
+       "bench": 0.1,
+       "sp": 0,
+       "rp": 0.5
+      },
+      "S": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.1
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.4,
+      "spR": 2.2,
+      "batsL": 4.8,
+      "batsR": 6.3,
+      "batsS": 1
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "top",
+     "label": "Best quarter by record",
+     "n": 32,
+     "winPct": 0.583,
+     "tiers": {
+      "P": {
+       "bats": 10.6,
+       "bench": 1.3,
+       "sp": 4,
+       "rp": 2.1
+      },
+      "D": {
+       "bats": 2.1,
+       "bench": 0.7,
+       "sp": 0.6,
+       "rp": 2.1
+      },
+      "G": {
+       "bats": 0.3,
+       "bench": 0.2,
+       "sp": 0.1,
+       "rp": 0.8
+      },
+      "S": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.2
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.6,
+      "spR": 2,
+      "batsL": 5.1,
+      "batsR": 6.8,
+      "batsS": 0.9
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:JW",
+     "label": "JW",
+     "n": 5,
+     "winPct": 0.538,
+     "tiers": {
+      "P": {
+       "bats": 8.4,
+       "bench": 0.8,
+       "sp": 1.8,
+       "rp": 1.4
+      },
+      "D": {
+       "bats": 4,
+       "bench": 0.6,
+       "sp": 2,
+       "rp": 0.6
+      },
+      "G": {
+       "bats": 0.8,
+       "bench": 0.6,
+       "sp": 0.4,
+       "rp": 1.8
+      },
+      "S": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.6
+      }
+     },
+     "hands": {
+      "spL": 2.4,
+      "spR": 1.8,
+      "batsL": 5.4,
+      "batsR": 7.2,
+      "batsS": 0.6
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:GH",
+     "label": "GH",
+     "n": 4,
+     "winPct": 0.375,
+     "tiers": {
+      "P": {
+       "bats": 9.3,
+       "bench": 1.3,
+       "sp": 3,
+       "rp": 2.5
+      },
+      "D": {
+       "bats": 4.5,
+       "bench": 0,
+       "sp": 1.8,
+       "rp": 0.5
+      },
+      "G": {
+       "bats": 0.5,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.5
+      },
+      "S": {
+       "bats": 0.3,
+       "bench": 0.3,
+       "sp": 0,
+       "rp": 0.5
+      }
+     },
+     "hands": {
+      "spL": 2.8,
+      "spR": 2,
+      "batsL": 5.3,
+      "batsR": 7.5,
+      "batsS": 1.8
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:HOTL",
+     "label": "HotL",
+     "n": 4,
+     "winPct": 0.487,
+     "tiers": {
+      "P": {
+       "bats": 10.5,
+       "bench": 1.3,
+       "sp": 3,
+       "rp": 1.5
+      },
+      "D": {
+       "bats": 3.3,
+       "bench": 0.3,
+       "sp": 1.3,
+       "rp": 2
+      },
+      "G": {
+       "bats": 0.3,
+       "bench": 0.5,
+       "sp": 0,
+       "rp": 1
+      }
+     },
+     "hands": {
+      "spL": 3,
+      "spR": 1.3,
+      "batsL": 5.5,
+      "batsR": 7.5,
+      "batsS": 1
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:TBD",
+     "label": "TBD",
+     "n": 3,
+     "winPct": 0.526,
+     "tiers": {
+      "P": {
+       "bats": 11,
+       "bench": 1.7,
+       "sp": 3.3,
+       "rp": 1.3
+      },
+      "D": {
+       "bats": 1.7,
+       "bench": 1.3,
+       "sp": 0.7,
+       "rp": 2.3
+      },
+      "G": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 1
+      },
+      "S": {
+       "bats": 0.3,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 1.7,
+      "spR": 2.3,
+      "batsL": 6,
+      "batsR": 6,
+      "batsS": 1
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "mine",
+     "label": "You",
+     "n": 2,
+     "winPct": 0.558,
+     "tiers": {
+      "P": {
+       "bats": 6.5,
+       "bench": 0.5,
+       "sp": 1,
+       "rp": 1
+      },
+      "D": {
+       "bats": 6,
+       "bench": 1,
+       "sp": 2,
+       "rp": 1
+      },
+      "G": {
+       "bats": 2,
+       "bench": 0,
+       "sp": 1,
+       "rp": 3
+      }
+     },
+     "hands": {
+      "spL": 2,
+      "spR": 2,
+      "batsL": 8,
+      "batsR": 6.5,
+      "batsS": 0
+     },
+     "openerShare": 0
+    }
+   ]
+  },
   "open1970present": {
    "files": 1,
    "teams": 54,
@@ -27276,39 +27932,39 @@
    ]
   },
   "sandlot": {
-   "files": 9,
-   "teams": 1055,
-   "spWeight": 1.41,
-   "rpWeight": 0.37,
+   "files": 1,
+   "teams": 108,
+   "spWeight": 1.24,
+   "rpWeight": 0.45,
    "openers": {
-    "teams": 0,
-    "winPct": null,
-    "othersWinPct": 0.501
+    "teams": 3,
+    "winPct": 0.538,
+    "othersWinPct": 0.496
    },
    "groups": [
     {
      "key": "all",
      "label": "Every team",
-     "n": 1055,
-     "winPct": 0.501,
+     "n": 108,
+     "winPct": 0.497,
      "tiers": {
       "G": {
-       "bats": 10.3,
-       "bench": 1.6,
-       "sp": 4.5,
-       "rp": 5.1
+       "bats": 9.5,
+       "bench": 1,
+       "sp": 4.6,
+       "rp": 5.9
       },
       "S": {
-       "bats": 1.4,
-       "bench": 0.3,
-       "sp": 0.3,
-       "rp": 0.5
+       "bats": 2.2,
+       "bench": 0.2,
+       "sp": 0.2,
+       "rp": 0.9
       },
       "B": {
-       "bats": 0.3,
-       "bench": 0.1,
+       "bats": 0.2,
+       "bench": 0,
        "sp": 0,
-       "rp": 0.1
+       "rp": 0
       },
       "I": {
        "bats": 0,
@@ -27318,37 +27974,37 @@
       }
      },
      "hands": {
-      "spL": 1.6,
-      "spR": 3.3,
-      "batsL": 3.3,
-      "batsR": 6.5,
-      "batsS": 2.1
+      "spL": 1.9,
+      "spR": 2.9,
+      "batsL": 2.8,
+      "batsR": 6.8,
+      "batsS": 2.4
      },
-     "openerShare": 0
+     "openerShare": 0.03
     },
     {
      "key": "top",
      "label": "Best quarter by record",
-     "n": 267,
+     "n": 27,
      "winPct": 0.605,
      "tiers": {
       "G": {
-       "bats": 10.9,
-       "bench": 1.3,
+       "bats": 9.4,
+       "bench": 0.5,
        "sp": 4.8,
-       "rp": 5.7
+       "rp": 6
       },
       "S": {
-       "bats": 1.8,
-       "bench": 0.4,
-       "sp": 0.3,
-       "rp": 0.7
+       "bats": 3.2,
+       "bench": 0.2,
+       "sp": 0.2,
+       "rp": 1.1
       },
       "B": {
-       "bats": 0.3,
-       "bench": 0.1,
+       "bats": 0.4,
+       "bench": 0,
        "sp": 0,
-       "rp": 0.1
+       "rp": 0
       },
       "I": {
        "bats": 0,
@@ -27358,179 +28014,37 @@
       }
      },
      "hands": {
-      "spL": 1.5,
-      "spR": 3.5,
-      "batsL": 3.4,
-      "batsR": 7.4,
-      "batsS": 2.2
+      "spL": 1.9,
+      "spR": 3.1,
+      "batsL": 3.2,
+      "batsR": 7.8,
+      "batsS": 2.1
      },
-     "openerShare": 0
+     "openerShare": 0.04
     },
     {
      "key": "clan:HOTL",
      "label": "HotL",
-     "n": 106,
-     "winPct": 0.542,
+     "n": 14,
+     "winPct": 0.6,
      "tiers": {
       "G": {
-       "bats": 10.2,
-       "bench": 1.3,
-       "sp": 4.8,
-       "rp": 5.1
-      },
-      "S": {
-       "bats": 2.5,
+       "bats": 8.5,
        "bench": 0.8,
-       "sp": 0.4,
-       "rp": 0.7
-      },
-      "B": {
-       "bats": 0.3,
-       "bench": 0.1,
-       "sp": 0,
-       "rp": 0.1
-      },
-      "I": {
-       "bats": 0,
-       "bench": 0,
-       "sp": 0,
-       "rp": 0
-      }
-     },
-     "hands": {
-      "spL": 1.3,
-      "spR": 3.9,
-      "batsL": 3.4,
-      "batsR": 7.4,
-      "batsS": 2.2
-     },
-     "openerShare": 0
-    },
-    {
-     "key": "clan:JW",
-     "label": "JW",
-     "n": 67,
-     "winPct": 0.542,
-     "tiers": {
-      "G": {
-       "bats": 10.3,
-       "bench": 0.9,
        "sp": 4.4,
-       "rp": 4.9
+       "rp": 5.8
       },
       "S": {
-       "bats": 2.4,
-       "bench": 0.4,
-       "sp": 0.5,
-       "rp": 1
-      },
-      "B": {
-       "bats": 0.4,
+       "bats": 3.5,
        "bench": 0.1,
-       "sp": 0,
-       "rp": 0
-      },
-      "I": {
-       "bats": 0.2,
-       "bench": 0.1,
-       "sp": 0.1,
-       "rp": 0.1
-      }
-     },
-     "hands": {
-      "spL": 1.3,
-      "spR": 3.6,
-      "batsL": 2.9,
-      "batsR": 8.5,
-      "batsS": 1.8
-     },
-     "openerShare": 0
-    },
-    {
-     "key": "clan:GH",
-     "label": "GH",
-     "n": 52,
-     "winPct": 0.564,
-     "tiers": {
-      "G": {
-       "bats": 10.2,
-       "bench": 1.4,
-       "sp": 4.2,
-       "rp": 4.5
-      },
-      "S": {
-       "bats": 1.9,
-       "bench": 0.3,
-       "sp": 0.4,
+       "sp": 0.3,
        "rp": 0.9
       },
       "B": {
-       "bats": 0.4,
-       "bench": 0.1,
-       "sp": 0.1,
-       "rp": 0.4
-      }
-     },
-     "hands": {
-      "spL": 1.2,
-      "spR": 3.6,
-      "batsL": 3.5,
-      "batsR": 6.8,
-      "batsS": 2.2
-     },
-     "openerShare": 0
-    },
-    {
-     "key": "clan:TBD",
-     "label": "TBD",
-     "n": 20,
-     "winPct": 0.534,
-     "tiers": {
-      "G": {
-       "bats": 10.5,
-       "bench": 0.9,
-       "sp": 4.9,
-       "rp": 4.8
-      },
-      "S": {
-       "bats": 2.6,
-       "bench": 0.5,
-       "sp": 0.1,
-       "rp": 0.6
-      },
-      "B": {
-       "bats": 0.2,
+       "bats": 0.6,
        "bench": 0,
-       "sp": 0.1,
-       "rp": 0.1
-      }
-     },
-     "hands": {
-      "spL": 2,
-      "spR": 3.1,
-      "batsL": 4.4,
-      "batsR": 6.9,
-      "batsS": 2.1
-     },
-     "openerShare": 0
-    },
-    {
-     "key": "clan:BFF",
-     "label": "BFF",
-     "n": 13,
-     "winPct": 0.497,
-     "tiers": {
-      "G": {
-       "bats": 10.8,
-       "bench": 1,
-       "sp": 4.5,
-       "rp": 5
-      },
-      "S": {
-       "bats": 1.2,
-       "bench": 0.5,
-       "sp": 0.4,
-       "rp": 1
+       "sp": 0,
+       "rp": 0
       },
       "I": {
        "bats": 0.1,
@@ -27540,79 +28054,107 @@
       }
      },
      "hands": {
-      "spL": 0.5,
-      "spR": 4.5,
-      "batsL": 2.8,
-      "batsR": 7.2,
-      "batsS": 2.2
+      "spL": 1.7,
+      "spR": 3,
+      "batsL": 2.3,
+      "batsR": 8.6,
+      "batsS": 1.9
+     },
+     "openerShare": 0.14
+    },
+    {
+     "key": "clan:JW",
+     "label": "JW",
+     "n": 7,
+     "winPct": 0.524,
+     "tiers": {
+      "G": {
+       "bats": 8.7,
+       "bench": 0.4,
+       "sp": 4.6,
+       "rp": 5.7
+      },
+      "S": {
+       "bats": 4.3,
+       "bench": 0.1,
+       "sp": 0.4,
+       "rp": 1.4
+      },
+      "B": {
+       "bats": 0.3,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.9,
+      "spR": 2.1,
+      "batsL": 2.4,
+      "batsR": 8.7,
+      "batsS": 2.1
      },
      "openerShare": 0
     },
     {
-     "key": "clan:DGAF",
-     "label": "DGAF",
-     "n": 4,
-     "winPct": 0.577,
+     "key": "clan:GH",
+     "label": "GH",
+     "n": 5,
+     "winPct": 0.333,
      "tiers": {
       "G": {
-       "bats": 9,
-       "bench": 2,
-       "sp": 4.8,
+       "bats": 8.6,
+       "bench": 0.8,
+       "sp": 4.6,
        "rp": 6
       },
       "S": {
-       "bats": 2.5,
-       "bench": 0.5,
-       "sp": 0.3,
-       "rp": 0.3
+       "bats": 3.8,
+       "bench": 0.4,
+       "sp": 0.2,
+       "rp": 1
+      },
+      "B": {
+       "bats": 0.2,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
       }
      },
      "hands": {
-      "spL": 1.8,
-      "spR": 3.3,
-      "batsL": 2.3,
-      "batsR": 6.8,
-      "batsS": 2.5
+      "spL": 1.6,
+      "spR": 3.2,
+      "batsL": 2.6,
+      "batsR": 8.2,
+      "batsS": 1.8
      },
-     "openerShare": 0
+     "openerShare": 0.2
     },
     {
      "key": "mine",
      "label": "You",
-     "n": 9,
-     "winPct": 0.526,
+     "n": 1,
+     "winPct": 0.55,
      "tiers": {
       "G": {
-       "bats": 7.3,
-       "bench": 0.1,
-       "sp": 4.3,
-       "rp": 4.7
+       "bats": 8,
+       "bench": 1,
+       "sp": 4,
+       "rp": 5
       },
       "S": {
-       "bats": 4,
-       "bench": 0.2,
-       "sp": 0.1,
-       "rp": 0.9
-      },
-      "B": {
-       "bats": 0.8,
-       "bench": 0.1,
-       "sp": 0,
-       "rp": 0
-      },
-      "I": {
-       "bats": 1.3,
-       "bench": 0.7,
-       "sp": 0.6,
-       "rp": 0.6
+       "bats": 5,
+       "bench": 0,
+       "sp": 1,
+       "rp": 2
       }
      },
      "hands": {
-      "spL": 1.8,
-      "spR": 3.2,
-      "batsL": 4.2,
-      "batsR": 7.6,
-      "batsS": 1.7
+      "spL": 4,
+      "spR": 1,
+      "batsL": 1,
+      "batsR": 12,
+      "batsS": 0
      },
      "openerShare": 0
     }
@@ -27937,6 +28479,395 @@
     }
    ]
   },
+  "sandlot-pre20261208": {
+   "files": 12,
+   "teams": 1408,
+   "spWeight": 1.36,
+   "rpWeight": 0.38,
+   "openers": {
+    "teams": 1,
+    "winPct": 0,
+    "othersWinPct": 0.501
+   },
+   "groups": [
+    {
+     "key": "all",
+     "label": "Every team",
+     "n": 1408,
+     "winPct": 0.501,
+     "tiers": {
+      "G": {
+       "bats": 8,
+       "bench": 1,
+       "sp": 3.7,
+       "rp": 3.5
+      },
+      "S": {
+       "bats": 2,
+       "bench": 0.3,
+       "sp": 0.8,
+       "rp": 0.7
+      },
+      "B": {
+       "bats": 1.6,
+       "bench": 0.7,
+       "sp": 0.4,
+       "rp": 1.9
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2,
+      "spR": 2.8,
+      "batsL": 3.7,
+      "batsR": 6,
+      "batsS": 2
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "top",
+     "label": "Best quarter by record",
+     "n": 356,
+     "winPct": 0.608,
+     "tiers": {
+      "G": {
+       "bats": 8.4,
+       "bench": 0.9,
+       "sp": 3.8,
+       "rp": 3.8
+      },
+      "S": {
+       "bats": 2.4,
+       "bench": 0.3,
+       "sp": 0.8,
+       "rp": 0.8
+      },
+      "B": {
+       "bats": 1.8,
+       "bench": 0.7,
+       "sp": 0.4,
+       "rp": 2
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.1,
+      "spR": 2.9,
+      "batsL": 3.9,
+      "batsR": 6.7,
+      "batsS": 2
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:HOTL",
+     "label": "HotL",
+     "n": 160,
+     "winPct": 0.552,
+     "tiers": {
+      "G": {
+       "bats": 8.2,
+       "bench": 0.9,
+       "sp": 3.7,
+       "rp": 3.3
+      },
+      "S": {
+       "bats": 3,
+       "bench": 0.6,
+       "sp": 1,
+       "rp": 0.6
+      },
+      "B": {
+       "bats": 1.4,
+       "bench": 0.8,
+       "sp": 0.5,
+       "rp": 2.4
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.2,
+      "spR": 2.9,
+      "batsL": 3.8,
+      "batsR": 6.7,
+      "batsS": 2.1
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:JW",
+     "label": "JW",
+     "n": 88,
+     "winPct": 0.551,
+     "tiers": {
+      "G": {
+       "bats": 8.5,
+       "bench": 0.6,
+       "sp": 3.7,
+       "rp": 3.5
+      },
+      "S": {
+       "bats": 2.8,
+       "bench": 0.4,
+       "sp": 1.1,
+       "rp": 1
+      },
+      "B": {
+       "bats": 1.6,
+       "bench": 0.5,
+       "sp": 0.2,
+       "rp": 1.6
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.2,
+      "spR": 2.8,
+      "batsL": 3.8,
+      "batsR": 7.4,
+      "batsS": 1.6
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:GH",
+     "label": "GH",
+     "n": 83,
+     "winPct": 0.559,
+     "tiers": {
+      "G": {
+       "bats": 7.3,
+       "bench": 0.8,
+       "sp": 3.2,
+       "rp": 2.5
+      },
+      "S": {
+       "bats": 2.3,
+       "bench": 0.1,
+       "sp": 0.8,
+       "rp": 1
+      },
+      "B": {
+       "bats": 2.4,
+       "bench": 0.7,
+       "sp": 0.8,
+       "rp": 2.7
+      }
+     },
+     "hands": {
+      "spL": 2.1,
+      "spR": 2.7,
+      "batsL": 4.7,
+      "batsR": 5.6,
+      "batsS": 1.7
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:TBD",
+     "label": "TBD",
+     "n": 34,
+     "winPct": 0.512,
+     "tiers": {
+      "G": {
+       "bats": 8.1,
+       "bench": 0.5,
+       "sp": 3.6,
+       "rp": 2.9
+      },
+      "S": {
+       "bats": 2.4,
+       "bench": 0.4,
+       "sp": 0.8,
+       "rp": 0.5
+      },
+      "B": {
+       "bats": 1.9,
+       "bench": 0.7,
+       "sp": 0.5,
+       "rp": 2.3
+      }
+     },
+     "hands": {
+      "spL": 2.5,
+      "spR": 2.4,
+      "batsL": 4.5,
+      "batsR": 6,
+      "batsS": 2
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:BFF",
+     "label": "BFF",
+     "n": 23,
+     "winPct": 0.476,
+     "tiers": {
+      "G": {
+       "bats": 8,
+       "bench": 0.5,
+       "sp": 3.4,
+       "rp": 2.7
+      },
+      "S": {
+       "bats": 1.9,
+       "bench": 0.3,
+       "sp": 1.1,
+       "rp": 1.2
+      },
+      "B": {
+       "bats": 1.5,
+       "bench": 1.1,
+       "sp": 0.4,
+       "rp": 2.6
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 1.5,
+      "spR": 3.4,
+      "batsL": 3.3,
+      "batsR": 5.8,
+      "batsS": 2.3
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:CG",
+     "label": "CG",
+     "n": 11,
+     "winPct": 0.626,
+     "tiers": {
+      "G": {
+       "bats": 4.5,
+       "bench": 0,
+       "sp": 2.1,
+       "rp": 0
+      },
+      "S": {
+       "bats": 3.5,
+       "bench": 0.1,
+       "sp": 1.8,
+       "rp": 0
+      },
+      "B": {
+       "bats": 3.5,
+       "bench": 2.4,
+       "sp": 0.9,
+       "rp": 6.5
+      }
+     },
+     "hands": {
+      "spL": 4.5,
+      "spR": 0.4,
+      "batsL": 6.3,
+      "batsR": 3.7,
+      "batsS": 1.4
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:DGAF",
+     "label": "DGAF",
+     "n": 6,
+     "winPct": 0.508,
+     "tiers": {
+      "G": {
+       "bats": 7.7,
+       "bench": 1.3,
+       "sp": 3.7,
+       "rp": 4
+      },
+      "S": {
+       "bats": 2.3,
+       "bench": 0.5,
+       "sp": 1.2,
+       "rp": 0.5
+      },
+      "B": {
+       "bats": 0.7,
+       "bench": 0.5,
+       "sp": 0,
+       "rp": 1.3
+      }
+     },
+     "hands": {
+      "spL": 2.3,
+      "spR": 2.5,
+      "batsL": 2.7,
+      "batsR": 5.7,
+      "batsS": 2.3
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "mine",
+     "label": "You",
+     "n": 12,
+     "winPct": 0.529,
+     "tiers": {
+      "G": {
+       "bats": 6.5,
+       "bench": 0.1,
+       "sp": 3.8,
+       "rp": 3.5
+      },
+      "S": {
+       "bats": 4.1,
+       "bench": 0.3,
+       "sp": 0.9,
+       "rp": 1
+      },
+      "B": {
+       "bats": 2.4,
+       "bench": 0.6,
+       "sp": 0.2,
+       "rp": 1.6
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0.2,
+       "sp": 0,
+       "rp": 0
+      }
+     },
+     "hands": {
+      "spL": 2.1,
+      "spR": 2.8,
+      "batsL": 4.6,
+      "batsR": 6.5,
+      "batsS": 1.9
+     },
+     "openerShare": 0
+    }
+   ]
+  },
   "saturdayshrinkage": {
    "files": 1,
    "teams": 224,
@@ -28112,6 +29043,149 @@
       "spR": 3,
       "batsL": 5,
       "batsR": 4,
+      "batsS": 1
+     },
+     "openerShare": 0
+    }
+   ]
+  },
+  "silveranalytics": {
+   "files": 1,
+   "teams": 60,
+   "spWeight": 1.08,
+   "rpWeight": 0.5,
+   "openers": {
+    "teams": 0,
+    "winPct": null,
+    "othersWinPct": 0.499
+   },
+   "groups": [
+    {
+     "key": "all",
+     "label": "Every team",
+     "n": 60,
+     "winPct": 0.499,
+     "tiers": {
+      "S": {
+       "bats": 10.8,
+       "bench": 1.5,
+       "sp": 4.7,
+       "rp": 6.6
+      },
+      "B": {
+       "bats": 0.9,
+       "bench": 0.1,
+       "sp": 0.2,
+       "rp": 0.8
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.1
+      }
+     },
+     "hands": {
+      "spL": 0.9,
+      "spR": 4.1,
+      "batsL": 5.1,
+      "batsR": 4.7,
+      "batsS": 1.9
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "top",
+     "label": "Best quarter by record",
+     "n": 15,
+     "winPct": 0.599,
+     "tiers": {
+      "S": {
+       "bats": 11.5,
+       "bench": 0.5,
+       "sp": 4.7,
+       "rp": 6.3
+      },
+      "B": {
+       "bats": 1.1,
+       "bench": 0.2,
+       "sp": 0.3,
+       "rp": 1.2
+      },
+      "I": {
+       "bats": 0.1,
+       "bench": 0.1,
+       "sp": 0,
+       "rp": 0.1
+      }
+     },
+     "hands": {
+      "spL": 1.1,
+      "spR": 3.9,
+      "batsL": 5.7,
+      "batsR": 4.9,
+      "batsS": 2
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "clan:JW",
+     "label": "JW",
+     "n": 5,
+     "winPct": 0.432,
+     "tiers": {
+      "S": {
+       "bats": 9.4,
+       "bench": 0.6,
+       "sp": 4.4,
+       "rp": 4.8
+      },
+      "B": {
+       "bats": 2.8,
+       "bench": 0.2,
+       "sp": 0.6,
+       "rp": 2.2
+      },
+      "I": {
+       "bats": 0,
+       "bench": 0,
+       "sp": 0,
+       "rp": 0.4
+      }
+     },
+     "hands": {
+      "spL": 2.2,
+      "spR": 2.8,
+      "batsL": 4.2,
+      "batsR": 6.4,
+      "batsS": 1.6
+     },
+     "openerShare": 0
+    },
+    {
+     "key": "mine",
+     "label": "You",
+     "n": 1,
+     "winPct": 0.429,
+     "tiers": {
+      "S": {
+       "bats": 10,
+       "bench": 0,
+       "sp": 4,
+       "rp": 5
+      },
+      "B": {
+       "bats": 3,
+       "bench": 1,
+       "sp": 1,
+       "rp": 2
+      }
+     },
+     "hands": {
+      "spL": 2,
+      "spR": 3,
+      "batsL": 5,
+      "batsR": 7,
       "batsS": 1
      },
      "openerShare": 0

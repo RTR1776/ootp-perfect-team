@@ -1,0 +1,64 @@
+set,pos,name,team,year,value,cs,discount_pct,released,owned_shown
+PT Elite CY,SP,Cam Schlittler,NYY,2026,104,800,,2026-12-09,0
+Deadball of Winter,C,Bill Rariden,BSN,1913,52,30,,2026-12-09,0
+Deadball of Winter,CF,Tommy Leach,CHC,1914,58,30,,2026-12-09,0
+Snapshot,SP,Tarik Skubal,DET,2022,66,35,,2026-12-09,0
+Hardware Heroes,SS,Zoilo Versalles,MIN,1965,68,35,,2026-12-09,0
+Deadball of Winter,2B,Sam Barkley,DTN,1884,74,55,,2026-12-09,0
+Deadball of Winter,SP,Jesse Tannehill,BOS,1905,77,60,,2026-12-09,0
+Deadball of Winter,3B,Arlie Latham,CIN,1891,79,60,,2026-12-09,0
+Deadball of Winter,RP,Hooks Wiltse,NY1,1913,82,50,,2026-12-09,0
+Deadball of Winter,SP,Ad Gumbert,CHC,1889,86,80,,2026-12-09,0
+Deadball of Winter,RF,Heavy Johnson,KCM,1922,99,125,,2026-12-09,0
+Deadball of Winter,SP,Amos Rusie,NY1,1891,100,450,,2026-12-09,0
+Deadball of Winter,SP,Matt Kilroy,BL2,1886,103,700,,2026-12-09,0
+Deadball of Winter,3B,Heinie Zimmerman,CHC,1912,104,800,,2026-12-09,0
+PT Elite MVP,DH,Yordan Alvarez,HOU,2026,104,700,,2026-12-09,0
+Happy Birthday AW,SP,Jake Faria,TB,2017,82,40,,2026-12-07,0
+Hardware Heroes,LF,Joe Medwick,STL,1937,100,400,,2026-12-02,0
+Negro League Star,SS,Willie Wells,NeEa,1936,48,25,,2026-12-02,0
+Rookie Sensation,CF,Earle Combs,NYY,1925,62,30,,2026-12-02,0
+Veteran Presence,SP,Bob Lemon,CLE,1956,64,35,,2026-12-02,0
+Snapshot,LF,Zack Wheat,BRO,1920,73,45,,2026-12-02,0
+Snapshot,2B,Joe Morgan,SF,1982,77,60,,2026-12-02,0
+Historical All-Star,RF,Dave Parker,CIN,1985,87,70,,2026-12-02,0
+Historical All-Star,C,Bill Dickey,NYY,1934,87,75,,2026-12-02,0
+Hall of Fame,1B,Orlando Cepeda,SF,1961,89,75,,2026-12-02,0
+Hall of Fame,RF,Roberto Clemente,PIT,1965,94,85,,2026-12-02,0
+Snapshot,SP,Bert Blyleven,CAL,1989,97,120,,2026-12-02,0
+Historical All-Star,CL,Mariano Rivera,NYY,1999,99,100,,2026-12-02,0
+Hall of Fame,2B,Craig Biggio,HOU,1997,103,700,,2026-12-02,0
+Historical All-Star,SP,Gio Gonzalez,WAS,2012,94,80,11,2026-11-18,1
+Unsung Heroes,SP,Charlie Morton,PIT,2011,46,15,25,2026-11-18,1
+Unsung Heroes,RP,Troy Patton,BAL,2011,58,15,25,2026-11-18,0
+Unsung Heroes,C,John Jaso,SEA,2012,62,20,20,2026-11-18,0
+Snapshot,LF,Robbie Grossman,MIN,2016,64,25,17,2026-11-18,0
+Rookie Sensation,RP,Ryan Yarbrough,TB,2018,71,30,14,2026-11-18,0
+Unsung Heroes,1B,Justin Bour,MIA,2017,73,40,11,2026-11-18,0
+Snapshot,SP,Alex Cobb,TB,2014,84,50,17,2026-11-18,0
+Historical All-Star,LF,Carlos Gonzalez,COL,2013,86,60,14,2026-11-18,0
+Hardware Heroes,C,Buster Posey,SF,2012,103,630,10,2026-11-18,0
+Hardware Heroes,LF,Josh Hamilton,TEX,2010,103,630,10,2026-11-18,0
+Baseball Reference 10,C,Brian McCann,ATL,2008,99,135,10,2026-11-11,0
+Baseball Reference 10,SS,Angel Berroa,KC,2003,43,15,25,2026-11-11,0
+Baseball Reference 10,RF,Joey Gallo,TEX,2020,49,20,20,2026-11-11,0
+Baseball Reference 10,CF,Roy Sievers,SLA,1949,56,30,14,2026-11-11,0
+Baseball Reference 10,1B,Mike Hargrove,TEX,1974,60,25,17,2026-11-11,0
+Baseball Reference 10,3B,Matt Chapman,ATH,2021,61,25,17,2026-11-11,0
+Baseball Reference 10,SS,Andrelton Simmons,ATL,2013,62,30,14,2026-11-11,0
+Baseball Reference 10,2B,Lou Whitaker,DET,1984,63,30,14,2026-11-11,0
+Baseball Reference 10,SP,Bob Forsch,STL,1980,64,30,14,2026-11-11,1
+Baseball Reference 10,CL,John Franco,CIN,1988,66,25,17,2026-11-11,0
+Baseball Reference 10,SP,Fernando Valenzuela,LAD,1983,69,40,11,2026-11-11,0
+Baseball Reference 10,CL,Randy Myers,BAL,1997,69,25,17,2026-11-11,1
+Baseball Reference 10,LF,Pete Rose,CIN,1973,69,40,11,2026-11-11,1
+Baseball Reference 10,1B,Eddie Murray,BAL,1977,70,40,11,2026-11-11,0
+Baseball Reference 10,RF,Wil Myers,TB,2013,77,50,17,2026-11-11,0
+Baseball Reference 10,CL,Trevor Hoffman,SD,2006,79,45,10,2026-11-11,0
+Rookie of the Year,1B,Sal Stewart,CIN,2025,83,50,17,2026-11-11,0
+Mariners 50th Anniversary,1B,John Olerud,SEA,2002,85,45,10,2026-11-11,1
+Baseball Reference 10,CL,Sparky Lyle,NYY,1977,88,40,11,2026-11-11,0
+Baseball Reference 10,2B,Bobby Grich,BAL,1974,88,50,17,2026-11-11,0
+Baseball Reference 10,CL,Bobby Thigpen,CWS,1990,93,45,18,2026-11-11,0
+Mariners 50th Anniversary,3B,Kyle Seager,SEA,2016,93,70,12,2026-11-11,1
+Baseball Reference 10,LF,Ben Oglivie,ML4,1980,97,125,11,2026-11-11,0

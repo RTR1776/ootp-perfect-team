@@ -1,24 +1,24 @@
 {
-  "fittedAt": "2026-11-30",
-  "source": "league split exports, weeks 2026-06-28, 2026-08-16, 2026-08-23, 2026-08-30, 2026-09-06, 2026-09-13, 2026-09-20, 2026-09-27, 2026-10-04, 2026-10-11, 2026-10-18, 2026-10-25, 2026-11-01, 2026-11-08, 2026-11-15, 2026-11-22, 2026-11-29 (theme weeks: 2026-08-23 = 1959, 2026-09-20 = 1989, 2026-10-04 = 1952, 2026-10-18 = 2007, 2026-11-22 = 2014); card-board lines with 1500+ PA",
-  "lines": 424,
-  "pa": 13577180,
+  "fittedAt": "2026-12-13",
+  "source": "league split exports, weeks 2026-06-28, 2026-08-16, 2026-08-23, 2026-08-30, 2026-09-06, 2026-09-13, 2026-09-20, 2026-09-27, 2026-10-04, 2026-10-11, 2026-10-18, 2026-10-25, 2026-11-01, 2026-11-08, 2026-11-15, 2026-11-22, 2026-11-29, 2026-12-13 (theme weeks: 2026-08-23 = 1959, 2026-09-20 = 1989, 2026-10-04 = 1952, 2026-10-18 = 2007, 2026-11-22 = 2014); card-board lines with 1500+ PA",
+  "lines": 435,
+  "pa": 14116867,
   "coef": {
-    "intercept": 0.0074,
-    "app": 0.5201,
-    "K": 16.2952,
-    "BA": 7.1823,
-    "GAP": 3.7178,
-    "POW": 4.1369,
-    "EYE": 10.6747
+    "intercept": 0.0056,
+    "app": 0.5249,
+    "K": 15.8826,
+    "BA": 7.0221,
+    "GAP": 3.71,
+    "POW": 3.9609,
+    "EYE": 10.613
   },
   "coefNote": "Rating terms are per unit of ln(rating) minus the league's PA-weighted mean ln(rating) on that board, each multiplied by the week's environment price (the app's +10 value of that rating there over the PT default; 1 in an ordinary week).",
-  "shrink": 0.7181,
+  "shrink": 0.7159,
   "validation": {
-    "byCard": 0.936,
-    "byWeek": 0.857,
-    "shrinkOnlyByCard": 0.827,
-    "shrinkOnlyByWeek": 0.762,
+    "byCard": 0.937,
+    "byWeek": 0.859,
+    "shrinkOnlyByCard": 0.828,
+    "shrinkOnlyByWeek": 0.765,
     "eachWeek": {
       "2026-06-28": {
         "r": 0.848,
@@ -35,7 +35,7 @@
         "envYear": 2010
       },
       "2026-08-23": {
-        "r": 0.715,
+        "r": 0.716,
         "shrinkOnly": 0.717,
         "lines": 77,
         "themed": true,
@@ -49,14 +49,14 @@
         "envYear": 2010
       },
       "2026-09-06": {
-        "r": 0.87,
+        "r": 0.871,
         "shrinkOnly": 0.786,
         "lines": 193,
         "themed": false,
         "envYear": 2010
       },
       "2026-09-13": {
-        "r": 0.842,
+        "r": 0.843,
         "shrinkOnly": 0.767,
         "lines": 172,
         "themed": false,
@@ -70,28 +70,28 @@
         "envYear": 1989
       },
       "2026-09-27": {
-        "r": 0.84,
+        "r": 0.841,
         "shrinkOnly": 0.759,
         "lines": 195,
         "themed": false,
         "envYear": 2010
       },
       "2026-10-04": {
-        "r": 0.819,
+        "r": 0.82,
         "shrinkOnly": 0.788,
         "lines": 187,
         "themed": true,
         "envYear": 1952
       },
       "2026-10-11": {
-        "r": 0.891,
+        "r": 0.89,
         "shrinkOnly": 0.783,
         "lines": 172,
         "themed": false,
         "envYear": 2010
       },
       "2026-10-18": {
-        "r": 0.844,
+        "r": 0.842,
         "shrinkOnly": 0.633,
         "lines": 184,
         "themed": true,
@@ -112,7 +112,7 @@
         "envYear": 2010
       },
       "2026-11-08": {
-        "r": 0.86,
+        "r": 0.861,
         "shrinkOnly": 0.8,
         "lines": 169,
         "themed": false,
@@ -126,7 +126,7 @@
         "envYear": 2010
       },
       "2026-11-22": {
-        "r": 0.843,
+        "r": 0.842,
         "shrinkOnly": 0.723,
         "lines": 149,
         "themed": true,
@@ -138,41 +138,46 @@
         "lines": 158,
         "themed": false,
         "envYear": 2010
+      },
+      "2026-12-13": {
+        "r": 0.89,
+        "shrinkOnly": 0.841,
+        "lines": 113,
+        "themed": false,
+        "envYear": 2010
       }
     }
   },
   "reference": {
     "HD|vL": {
-      "week": "2026-11-29",
-      "pa": 335618,
+      "week": "2026-12-13",
+      "pa": 243057,
       "leagues": [
         "HD450",
         "HD451",
-        "HD452",
-        "HD453"
+        "HD452"
       ],
-      "app": 31.9722,
-      "lK": 0.971,
-      "lBA": 1.0447,
-      "lGAP": 0.815,
-      "lPOW": 1.1023,
-      "lEYE": 1.0816
+      "app": 35.3238,
+      "lK": 0.9878,
+      "lBA": 1.0797,
+      "lGAP": 0.8603,
+      "lPOW": 1.1549,
+      "lEYE": 1.1168
     },
     "HD|vR": {
-      "week": "2026-11-29",
-      "pa": 410675,
+      "week": "2026-12-13",
+      "pa": 310897,
       "leagues": [
         "HD450",
         "HD451",
-        "HD452",
-        "HD453"
+        "HD452"
       ],
-      "app": 34.4396,
-      "lK": 0.9811,
-      "lBA": 1.0406,
-      "lGAP": 0.9501,
-      "lPOW": 1.1479,
-      "lEYE": 1.1226
+      "app": 36.3599,
+      "lK": 1.0043,
+      "lBA": 1.0655,
+      "lGAP": 0.9754,
+      "lPOW": 1.1799,
+      "lEYE": 1.1597
     },
     "LD|vL": {
       "week": "2026-09-06",
@@ -228,7 +233,7 @@
     }
   },
   "lhpShare": {
-    "HD": 0.45,
+    "HD": 0.439,
     "LD": 0.424,
     "PEL": 0.47
   },
@@ -239,7 +244,7 @@
     ],
     "BA": [
       22.0,
-      220.0
+      235.0
     ],
     "GAP": [
       17.0,
@@ -247,11 +252,11 @@
     ],
     "POW": [
       1.0,
-      300.0
+      320.0
     ],
     "EYE": [
       32.0,
-      295.0
+      325.0
     ]
   }
 }
