@@ -1,3 +1,4 @@
+import { pelWeek } from "@/lib/pel-week";
 /**
  * Every owned card not on the league team, scored as an addition to it: the
  * bats against the lineups, the arms against the staff. Backs the "From your
@@ -65,7 +66,8 @@ export async function POST(request: NextRequest) {
   const onTeam = new Set(team.map((h) => h.cardId));
   const batEntries = [...owned].filter(([id]) => !isArm(id) && !onTeam.has(id)).map(([, e]) => e);
   const { hitters: all } = resolveRoster([...roster, ...batEntries], u, false);
-  const m = leagueLineups(all, { family, year, defScale, dh: body.dh !== false, park: park?.row ?? null });
+  const week = await pelWeek(family, year);
+  const m = leagueLineups(all, { week, family, year, defScale, dh: body.dh !== false, park: park?.row ?? null });
   const rosterIds = all.slice(0, team.length).map((h) => h.id);
   const idOf = new Map(all.slice(0, team.length).map((h) => [h.entry, h.id]));
   const locks: Record<Board, Locks> = { vR: {}, vL: {} };
@@ -96,7 +98,7 @@ export async function POST(request: NextRequest) {
   const onStaff = new Set(staffPicks.map((a) => a.cardId));
   const { arms: candPicks } = resolveArms([...owned].filter(([id]) => isArm(id) && !onStaff.has(id)).map(([, e]) => e), u);
   const [lines, ip] = await Promise.all([leagueArmLines(family), leagueIpPerSlot(family)]);
-  const scores = scoreArms([...staffPicks, ...candPicks], lines);
+  const scores = scoreArms([...staffPicks, ...candPicks], lines, undefined, week, parkLabel);
   const staffArms = staffPicks.map((a) => toStaffArm(a, scores.get(a.entry)!));
   const armLocks: { SP: string[]; RP: string[]; at: Record<string, string> } = { SP: [], RP: [], at: {} };
   const staffEntries = new Set(staffPicks.map((a) => a.entry));
@@ -113,6 +115,7 @@ export async function POST(request: NextRequest) {
   }).filter((x) => x.season >= MIN_GAIN).sort((a, b) => b.season - a.season).slice(0, LIMIT) : [];
 
   return NextResponse.json({
+    forecastWeek: week?.end ?? null,
     minValue, collectionOn: u.collectionOn, park: park?.row ? park.label : null,
     scanned: { bats: batEntries.length, arms: candPicks.length }, bats, arms,
   });

@@ -1,3 +1,4 @@
+import type { PelWeek } from "@/lib/pel-week";
 /**
  * L.J.'s league pitching staff for /league-card (UI plan §5, Phase 1): each
  * arm scored per role from league play, with a ratings estimate where the
@@ -116,7 +117,7 @@ function modelPer9(list: { id: number; ratings: Record<string, number> }[], role
  * Score each arm per role in the team's league family. `typed` holds an
  * arm's card face as typed on the form (card-face words), for the modelled card.
  */
-export function scoreArms(arms: readonly ArmPick[], lines: ArmLines, typed: Map<string, Record<string, number>> = new Map()): Map<string, ArmScore> {
+export function scoreArms(arms: readonly ArmPick[], lines: ArmLines, typed: Map<string, Record<string, number>> = new Map(), week?: PelWeek, park?: string | null): Map<string, ArmScore> {
   // The typed face, where there is one: it also carries Stamina, which decides who can start.
   const faced = arms.map((a) => {
     const t = typed.get(a.entry);
@@ -149,6 +150,12 @@ export function scoreArms(arms: readonly ArmPick[], lines: ArmLines, typed: Map<
         .filter((v): v is { key: string; ref: number } => v.ref != null)
         .map((v) => ({ fam: side(lines.fam.get(v.key)), other: side(lines.other.get(v.key)), shift: ARM_MODEL_FIT.k * (now - v.ref) }));
       const b = blendArm(own, estimateEdge9(now), fit);
+      const r = faced[i];
+      const id = [a.cardId, role, r.Stamina, ...ARM_FACE_KEYS.slice(0, 8).map(([, k]) => r[k])].join("|");
+      const estimate = lines.family === "PEL" ? week?.arms[id] : undefined;
+      const adjustment = park ? week?.parks[park]?.[a.cardId] ?? 0 : 0;
+      const weekly = estimate != null && Number.isFinite(estimate + adjustment) ? estimate + adjustment : null;
+      if (weekly != null) return { score: weekly, source: "estimate" as const, ip: b.ipFam + b.ipOther, ipFamily: b.ipFam };
       return { score: b.score, source: b.estShare > 0.5 ? ("estimate" as const) : ("league" as const), ip: b.ipFam + b.ipOther, ipFamily: b.ipFam };
     };
     const sp = score("SP"), rp = score("RP");

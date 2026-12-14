@@ -1,3 +1,4 @@
+import type { PelWeek } from "@/lib/pel-week";
 /**
  * League lineups on the league model: each bat's runs per board, the best
  * nine per board, and what one more card adds. Shared by the league:compare
@@ -28,7 +29,7 @@ import {
   boardRatings, envPrices, leagueHitRuns, leagueLhpShare, outsideFit, type Board, type BoardRatings, type LeagueFamily,
 } from "@/lib/analytics/league-model";
 
-export interface LineupHitter { id: number; label: string; bats: string | null; ratings: Record<string, number> }
+export interface LineupHitter { cardId?: number; id: number; label: string; bats: string | null; ratings: Record<string, number> }
 export interface LineupSlot { slot: string; id: number; label: string; runs: number }
 export interface Lineup { lineup: LineupSlot[]; total: number }
 export interface CardAdd {
@@ -72,18 +73,21 @@ const homeHalf = (p: ParkRow): ParkRow => ({
   hrR: 1 + (p.hrR - 1) / 2, d2: 1 + (p.d2 - 1) / 2, d3: 1 + (p.d3 - 1) / 2,
 });
 
-export function leagueLineups(hitters: LineupHitter[], opts: { family: LeagueFamily; year: number; defScale?: number; dh?: boolean; park?: ParkRow | null }) {
+export function leagueLineups(hitters: LineupHitter[], opts: { week?: PelWeek; family: LeagueFamily; year: number; defScale?: number; dh?: boolean; park?: ParkRow | null }) {
   const era = leagueEraFor(opts.year)?.row ?? leagueRow(eraTable["0"]);
   const prices: BoardRatings = envPrices(era.rates);
   const rg = solveEnv(era.rates, era.rg, null).RG;
   const rpw = 1.5 * rg + 3;
-  const lhp = leagueLhpShare(opts.family);
+  const week = opts.family === "PEL" && opts.year === 2010 ? opts.week : undefined;
+  const lhp = week?.lhp ?? leagueLhpShare(opts.family);
   const defScale = opts.defScale ?? 1;
   const slots = opts.dh === false ? FIELD : [...FIELD, "DH"];
   const byId = new Map(hitters.map((h) => [h.id, h]));
 
-  const fits = envFitMaps(hitters.map((h) => ({ cardId: h.id, isPitcher: false, bats: h.bats, throws: null, ratings: h.ratings })),
-    { era: era.rates, park: opts.park ? homeHalf(opts.park) : null, roleTrust: 0.25, eraYear: opts.year });
+  const inputs = hitters.map((h) => ({ cardId: h.id, isPitcher: false, bats: h.bats, throws: null, ratings: h.ratings }));
+  const common = { era: era.rates, roleTrust: 0.25, eraYear: opts.year };
+  const fits = envFitMaps(inputs, { ...common, park: opts.park ? homeHalf(opts.park) : null });
+  const neutral = week && opts.park ? envFitMaps(inputs, { ...common, park: null }) : fits;
   const runs = new Map<number, Record<Board, number | null>>();
   const warnings: string[] = [];
   for (const h of hitters) {
@@ -93,6 +97,16 @@ export function leagueLineups(hitters: LineupHitter[], opts: { family: LeagueFam
       const app = (b === "vL" ? fits.runsL : fits.runsR).get(h.id);
       if (!br || app == null) continue;
       out[b] = leagueHitRuns(app, br, opts.family, b, prices, h.bats);
+      // Apply the change in neutral runs once, retaining the existing handed park term.
+      if (week && h.cardId != null) {
+        const key = [h.cardId, b, h.bats, br.K, br.BA, br.GAP, br.POW, br.EYE].join("|");
+        const forecast = week.hits[key];
+        const homeFree = (b === "vL" ? neutral.runsL : neutral.runsR).get(h.id);
+        if (Number.isFinite(forecast) && homeFree != null) {
+          const parkGain = out[b] - leagueHitRuns(homeFree, br, opts.family, b, prices, h.bats);
+          out[b] = forecast + parkGain;
+        }
+      }
       const off = outsideFit(br);
       if (off.length) warnings.push(`${h.label} ${b}: ${off.join(", ")} is outside the league fit (extrapolated)`);
     }

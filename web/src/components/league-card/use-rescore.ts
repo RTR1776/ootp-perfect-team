@@ -38,6 +38,7 @@ export interface ArmRow {
 }
 
 export interface ScoreResult {
+  forecastWeek?: string | null;
   family: Family; year: number; lhp: number; rpw: number; defScale: number; park: string | null;
   /** With a park: the same locks' best nine in a neutral park. */
   neutral: Record<Board, number | null> | null;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canHit, canPitch, cardIdOf, formIdForSlot, twoWayForm, twoWayId, withTwoWayForms } from "./two-way";
+import { sharedShapeSlots, canHit, canPitch, cardIdOf, formIdForSlot, twoWayForm, twoWayId, withTwoWayForms } from "./two-way";
 import { FIELD_POSITIONS, fitsPosition, validateRoster, type RosterCard, type RosterRules, type RosterSlot } from "./roster-rules";
 
 // Ohtani's 2026 Live card (81776): listed DH, full pitching splits.
@@ -147,4 +147,16 @@ test("the objective, with a DH: a two-way starter at DH keeps every game; at 1B 
   const gain = o.objective({ ...at1b, SP4: xArm }) - o.objective(at1b);
   const noDhRead = armOnly - 40 * 0.25;
   assert.ok(gain > noDhRead && gain < armOnly, `gain ${gain}, arm ${armOnly}, the old read ${noDhRead}`);
+});
+
+test("search counts a 1B/SP once even when both lineups include him", () => {
+  const id = 81000, bat = twoWayId(id);
+  assert.equal(sharedShapeSlots({ "R:1B": bat, "L:1B": bat, SP2: id, B1: null }), 1);
+  assert.equal(sharedShapeSlots({ "R:1B": -bat, SP2: -id }), 1);
+  assert.equal(sharedShapeSlots({ "R:1B": bat, SP2: -id }), 0);
+  assert.equal(sharedShapeSlots({ "L:1B": bat, SP2: id }), 0);
+  assert.equal(sharedShapeSlots({ "R:1B": bat, RP2: id }), 0);
+  assert.equal(sharedShapeSlots({ B1: bat, CL: id }), 1);
+  assert.equal(sharedShapeSlots({ B1: bat, "L:DH": bat, CL: id }), 0);
+  assert.equal(sharedShapeSlots({ B1: id, SP2: id }), 0);
 });

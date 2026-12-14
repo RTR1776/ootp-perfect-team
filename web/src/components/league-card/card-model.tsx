@@ -169,6 +169,7 @@ function Model({ cards, parks, years, league }: Props) {
   return (
     <div className="space-y-4">
       <ExportBanner state={state} league={league} act={act} told={told} />
+      {res && !score.stale && res.family === "PEL" && <a href="/model" className="block text-sm font-medium text-primary hover:underline">{res.forecastWeek ? "PEL weekly model · through "+res.forecastWeek+" · matching cards only" : "PEL base model · weekly forecast unavailable for this setting"} →</a>}
       <SummaryStrip
         state={state} exportFamily={league.family} result={res} pending={score.pending} stale={score.stale} years={years} parks={parkSet}
         card={c && cardAdd ? { name: c.name, season: cardAdd.season, wins: cardAdd.wins } : null}

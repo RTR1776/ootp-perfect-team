@@ -111,3 +111,17 @@ test("the search never carries two cards of one player", () => {
     assert.ok(!(on.has(12) && on.has(14)), `${mode}: one card per player`);
   }
 });
+
+test("a full two-way board can be searched without dropping its extra bench slot", () => {
+  const bat = 10_000_011;
+  const cards = [...pool, { ...hit(3, { "1B": 90 }), cardId: bat, name: "P11" }];
+  const board = { "R:C": 1, "R:1B": bat, "R:SS": 5, "L:C": 1, "L:1B": bat, "L:SS": 5, SP1: 11, CL: 13, BN1: 2, BN2: 6 };
+  const rr: [number, number][] = [...runs, [bat, 15]];
+  const msgs = collect(request({ board, pool: cards, fits: toPlainFits(fitMaps(cards)),
+    shape: { ...shape, benchKeys: ["BN1","BN2"], bats: 5 }, runsR: rr, runsL: rr }));
+  const result = msgs[msgs.length - 1];
+  assert.ok(result.type === "done" && result.best);
+  assert.ok(result.best.slots.BN2);
+  assert.equal(new Set(Object.values(result.best.slots).map(id => id % 10_000_000)).size, 6);
+  assert.equal(result.best.slots.SP1, 11);
+});

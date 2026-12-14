@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { mergeFilter, rosterFilter } from "@/lib/ootp-filter";
 import { Input } from "@/components/ui/input";
 import { cardArtUrl } from "@/lib/card-art";
-import { cardIdOf, otherFormId, unitOf } from "@/lib/two-way";
+import { cardIdOf, otherFormId, sharedShapeSlots, unitOf } from "@/lib/two-way";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
 import { cn } from "@/lib/utils";
 import { CARD_TYPE_NAME, CARD_TYPE_SHORT, confirmedNotes, describeRules, parseCardTypeRule, rosterSize, validateRoster, type RosterRules, type RosterSlot, type RuleIssue } from "@/lib/roster-rules";
@@ -1174,8 +1174,8 @@ export function RosterBuilder({
     if (!tournament || !objective || !envFits || !own || searchRun.current) return;
     const size = rosterSize(tournament) ?? 26;
     const slotsForPlayers = lineupPos.length + benchKeys.length + spKeys.length + rpKeys.length;
-    // vs RHP the lineup and bench hold distinct bats, so these alone must fit.
-    if (slotsForPlayers > size) {
+    const shared = sharedShapeSlots(Object.fromEntries(slotOrder.map(k => [k, slots[k]])));
+    if (slotsForPlayers - shared > size) {
       toast({ tone: "error", message: `The board has ${slotsForPlayers} player slots (${lineupPos.length + benchKeys.length} bats, ${spKeys.length} SP, ${rpKeys.length} RP) for a ${size}-man roster. Take a bench or staff slot off first.` });
       return;
     }
@@ -1211,7 +1211,9 @@ export function RosterBuilder({
     let out: SearchOutcome;
     try {
       out = await startSearch({
-        mode, board: current, pool: searchPool, rules: tournament as RosterRules, shape: fillShape, fits: toPlainFits(fits),
+        mode, board: current, pool: searchPool, rules: tournament as RosterRules,
+        // The optimizer enforces the physical roster limit independently of the bat limit.
+        shape: { ...fillShape, bats: fillShape.bats + shared }, fits: toPlainFits(fits),
         eraYear: env?.eraYear ?? tournament?.envYear ?? 2010,
         runsR: [...envFits.runsR], runsL: [...envFits.runsL], lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true,
         locks: keep, minCatchers: twoCatchers ? 2 : 0, minShortstops: twoShortstops ? 2 : 0, minLongMen: twoLong ? 2 : 0, backups,
