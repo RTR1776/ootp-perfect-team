@@ -84,6 +84,10 @@ Other tools:
 
 ## Validation — run these after any model change
 
+- For tournament models, use the [Cap/Slots data and backtest checklist](Docs/Tournament%20Backtest%20Data.md) before interpreting a historical win comparison.
+
+- For a read-only chronological check on league hitting, see [the December handoff](Docs/Handoff%202026-12-13.md). Use earlier exports to fit and later exports to score; do not infer tournament wins from this test.
+
 - `pnpm model:panel` then `python3 scripts/model-audit.py ../Archive/.model-panel.csv` — the 2026-09-26 audit in one go: model vs play within each field, in each event's own environment, by tier, held out by card and by event, the observed blend held out, and arms against FIP and runs allowed with role held equal. Numbers of record and what did not help: `Docs/Model Review 2026-09-26.md`.
 - `pnpm tourney:test snapshot --tournament <id>` before a run, `pnpm tourney:test grade --file <snapshot.json> [--cwhit ../reference/cwhit/<date>]` after its export is filed — a pre-registered test of the app (and cwhit's projections) on that run alone. Protocol in `reference/tourney-tests/README.md`.
 - `pnpm model:validate` — rank correlation of model runs vs observed play (hitters ~0.54, arms ~0.40 at 2026-09-15; unchanged by calibration, which is a rescale)

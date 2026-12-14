@@ -58,3 +58,15 @@ test("a platoon bat keeps its shape and a left-handed bat sees the left side of 
   const swap = projectCard({ isPitcher: false, bats: "R", ratings: r }, envs, 0.6)!;
   assert.ok(swap.all > p.all, "a field that throws more lefties lifts a platoon bat's blend");
 });
+
+test("pitcher headline FIP and runs use the optimizer's opponent mix by throwing hand", () => {
+  const envs = projectionEnvs(era.rates, null);
+  const ratings = { ...arm(110), "Stuff vL": 145, "Control vL": 145, "Stuff vR": 80, "Control vR": 80 };
+  for (const [throws, expected] of [["L", 0.35], ["R", 0.5], [null, 0.45]] as const) {
+    const p = projectCard({ isPitcher: true, throws, ratings }, envs, 0.65)!;
+    assert.equal(p.leftShare, expected);
+    assert.ok(p.vL < p.vR, "the fixture has a meaningful platoon split");
+    assert.ok(Math.abs(p.all - (p.vL * expected + p.vR * (1 - expected))) < 1e-9);
+    assert.ok(Math.abs(p.runsAll - (p.runsL * expected + p.runsR * (1 - expected))) < 1e-9);
+  }
+});

@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { mergeFilter, rosterFilter } from "@/lib/ootp-filter";
 import { Input } from "@/components/ui/input";
 import { cardArtUrl } from "@/lib/card-art";
-import { cardIdOf, otherFormId, unitOf } from "@/lib/two-way";
+import { cardIdOf, otherFormId, sharedShapeSlots, unitOf } from "@/lib/two-way";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
 import { cn } from "@/lib/utils";
 import { CARD_TYPE_NAME, CARD_TYPE_SHORT, confirmedNotes, describeRules, parseCardTypeRule, rosterSize, validateRoster, type RosterRules, type RosterSlot, type RuleIssue } from "@/lib/roster-rules";
@@ -536,7 +536,7 @@ export function RosterBuilder({
     const ratings = formRatings(c.ratings, c.variantRatings, c.pos);
     const verified = hasVariantSplitRatings(c.variantRatings, c.isPitcher);
     const proj = verified && envs
-      ? projOf(projectCard({ isPitcher: c.isPitcher, bats: c.bats, ratings }, envs, lhpShare))
+      ? projOf(projectCard({ isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, ratings }, envs, lhpShare))
       : EMPTY_PROJ;
     return { ...c, variant: true, ratings, proj };
   }), [basePool, forms, preferVariant, envs, lhpShare]);
@@ -573,6 +573,7 @@ export function RosterBuilder({
   const [search, setSearch] = useState("");
   const [posFilter, setPosFilter] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<string>("proj");
+  const [projectionDetails, setProjectionDetails] = useState(false);
   const [rosterName, setRosterName] = useState("");
   const [saving, setSaving] = useState(false);
   const [peek, setPeek] = useState<Peek | null>(null);
@@ -799,6 +800,15 @@ export function RosterBuilder({
     assign(target, cardId);
   };
 
+  /* The run column and its sort must show the same number: selecting a
+     fielding position ranks the bat plus its glove there. */
+  const runsWithGlove = view === "HIT" && FIELD_SPOTS.has(posFilter);
+  const tableRuns = (c: BuilderCard) => {
+    const r = runsOf(c.cardId);
+    if (r == null || !runsWithGlove) return r;
+    return r + glove * fieldingRuns(posFilter, c.ratings[`Pos Rating ${posFilter}`] ?? 0);
+  };
+
   /* table rows ------------------------------------------------------ */
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -822,12 +832,7 @@ export function RosterBuilder({
         case "pvl": return c.proj.vL ?? miss;
         case "pvr": return c.proj.vR ?? miss;
         case "fit": return fitR.get(c.cardId) ?? -1;
-        case "runs": {
-          const r = runsOf(c.cardId);
-          if (r == null) return -1e6;
-          // Filtered to a fielding spot: rank on bat + glove there, the way the optimiser prices it.
-          return !wantPitcher && FIELD_SPOTS.has(posFilter) ? r + glove * fieldingRuns(posFilter, c.ratings[`Pos Rating ${posFilter}`] ?? 0) : r;
-        }
+        case "runs": return tableRuns(c) ?? -1e6;
         case "obs": return (wantPitcher ? c.obs?.fip : c.obs?.woba) ?? miss;
         case "pa": return (wantPitcher ? c.obs?.ip : c.obs?.pa) ?? 0;
         case "val": return c.val ?? 0;
@@ -1169,8 +1174,8 @@ export function RosterBuilder({
     if (!tournament || !objective || !envFits || !own || searchRun.current) return;
     const size = rosterSize(tournament) ?? 26;
     const slotsForPlayers = lineupPos.length + benchKeys.length + spKeys.length + rpKeys.length;
-    // vs RHP the lineup and bench hold distinct bats, so these alone must fit.
-    if (slotsForPlayers > size) {
+    const shared = sharedShapeSlots(Object.fromEntries(slotOrder.map(k => [k, slots[k]])));
+    if (slotsForPlayers - shared > size) {
       toast({ tone: "error", message: `The board has ${slotsForPlayers} player slots (${lineupPos.length + benchKeys.length} bats, ${spKeys.length} SP, ${rpKeys.length} RP) for a ${size}-man roster. Take a bench or staff slot off first.` });
       return;
     }
@@ -1206,7 +1211,9 @@ export function RosterBuilder({
     let out: SearchOutcome;
     try {
       out = await startSearch({
-        mode, board: current, pool: searchPool, rules: tournament as RosterRules, shape: fillShape, fits: toPlainFits(fits),
+        mode, board: current, pool: searchPool, rules: tournament as RosterRules,
+        // The optimizer enforces the physical roster limit independently of the bat limit.
+        shape: { ...fillShape, bats: fillShape.bats + shared }, fits: toPlainFits(fits),
         eraYear: env?.eraYear ?? tournament?.envYear ?? 2010,
         runsR: [...envFits.runsR], runsL: [...envFits.runsL], lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true,
         locks: keep, minCatchers: twoCatchers ? 2 : 0, minShortstops: twoShortstops ? 2 : 0, minLongMen: twoLong ? 2 : 0, backups,
@@ -1456,7 +1463,6 @@ export function RosterBuilder({
     finally { setSaving(false); }
   };
 
-  /** Load a saved roster onto the board, in its own shape and copies: one step, with a toast of what changed. */
   /** A saved roster's newer cards, best first on this event's scorer: "Steve Pearce (VAR), Joe Dugan (VAR) and 2 more". */
   const newCardsLine = (r: SavedRoster, max = 4): string => {
     const cards = (r.newCards ?? [])
@@ -1469,7 +1475,8 @@ export function RosterBuilder({
     return more > 0 ? `${names.join(", ")} and ${more} more` : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
   };
 
-  const loadSaved = (r: SavedRoster) => {
+  /** Resolve the same board for both the read-only comparison and the undoable load. */
+  const savedBoardPlan = (r: SavedRoster) => {
     const loaded: Slots = {};
     const savedForms: Record<number, boolean> = {};
     let maxBn = 0, maxSp = 0, maxRp = 0;
@@ -1493,6 +1500,11 @@ export function RosterBuilder({
     const switched = [...new Set(r.slots.map((s) => s.cardId))]
       .map((id) => basePool.find((x) => x.cardId === id))
       .filter((x): x is NonNullable<typeof x> => x != null && (savedForms[x.cardId] ? !x.variantOwned && x.baseOwned : !x.baseOwned && x.variantOwned));
+    return { next, savedForms, counts: c, switched, order: [...keys] };
+  };
+
+  const loadSaved = (r: SavedRoster) => {
+    const { next, savedForms, counts: c, switched } = savedBoardPlan(r);
     const switchedNote = switched.length ? ` Using the copy you own for ${switched.map((x) => x.name).join(", ")} (the saved copy is not in your collection); save again to keep it.` : "";
     const fresh = newCardsLine(r);
     const staleNote = fresh ? ` It was saved on the ${r.builtOn ? date(r.builtOn) : "older"} collection; since then you've got ${fresh}. Optimise to see what they add.` : "";
@@ -1708,15 +1720,20 @@ export function RosterBuilder({
         ? `observed FIP ${fmt2(o.fip)} over ${ip(o.ip)} IP in this series · WAR ${o.war.toFixed(1)}`
         : `observed wOBA ${fmt3(o.woba)} over ${o.pa.toLocaleString()} PA in this series · WAR ${o.war.toFixed(1)}`;
 
-  const Th = ({ id, label, title, right = true }: { id?: string; label: string; title?: string; right?: boolean }) => (
-    <th
-      className={cn("px-1.5 py-1.5", right && "text-right", id && "cursor-pointer select-none hover:text-foreground")}
-      title={title}
-      onClick={id ? () => setSortBy(id) : undefined}
-    >
-      {label}{id && sortBy === id ? " ↓" : ""}
-    </th>
-  );
+  const th = (label: string, options: { id?: string; title?: string; right?: boolean } = {}) => {
+    const { id, title, right = true } = options;
+    const active = id != null && id === sortBy;
+    const fip = view === "PIT" && id != null && ["proj", "pvl", "pvr", "obs"].includes(id);
+    return (
+      <th scope="col" className={cn("px-1.5 py-0.5", right && "text-right")} title={title} aria-sort={active ? (fip ? "ascending" : "descending") : undefined}>
+        {id ? (
+          <button type="button" onClick={() => setSortBy(id)} className="min-h-8 rounded px-0.5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+            {label}{active && <span aria-hidden="true">{fip ? " ↑" : " ↓"}</span>}
+          </button>
+        ) : label}
+      </th>
+    );
+  };
 
   const Counter = ({ label, k, used, tgt }: { label: string; k: "bench" | "sp" | "rp"; used: number; tgt: number }) => (
     <div className="flex items-center gap-1">
@@ -1742,7 +1759,7 @@ export function RosterBuilder({
             Drag cards onto slots, or between slots, to move them.
           </p>
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         {switching && <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-label="Loading tournament" />}
         <select
           aria-label="Tournament"
@@ -1763,6 +1780,11 @@ export function RosterBuilder({
             </optgroup>
           ))}
         </select>
+        {tournament && savedRosters.length > 0 && (
+          <a href="#saved-rosters" className="inline-flex min-h-9 items-center rounded-md border border-border px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+            Compare saved rosters
+          </a>
+        )}
         </div>
       </div>
 
@@ -1964,63 +1986,89 @@ export function RosterBuilder({
                   }
                 />
               ) : view !== "UPG" ? (
-                <div className="overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Th label="Card" right={false} />
-                        <Th label={view === "PIT" ? "Role" : "Pos"} right={false} />
-                        <Th id="val" label="VAL" />
-                        <Th id="fit" label="Fit" title="0–99 percentile of Runs within this legal pool (bats: with best-position defence)" />
-                        <Th id="runs" label="Runs" title="Calibrated runs per 700 PA in this event's era and park, this tournament's observed play blended in by sample size — the number the optimiser uses" />
-                        <Th id="proj" label={view === "PIT" ? "pFIP" : "pWOBA"} title="Projected in this event's era and park (curve model, calibrated)" />
-                        <Th id="pvl" label="vL" title="Projection vs LHP/LHB" />
-                        <Th id="pvr" label="vR" title="Projection vs RHP/RHB" />
-                        <Th id="obs" label="Obs" title="Observed in this tournament only" />
-                        <Th id="pa" label={view === "PIT" ? "IP" : "PA"} title="Observed volume in this tournament" />
-                      </tr>
-                    </thead>
-                    <tbody className="font-mono text-[12.5px] leading-tight [font-variant-numeric:tabular-nums]">
-                      {rows.slice(0, 400).map((c) => {
-                        const inUse = slotOrder.some((k) => slots[k] === c.cardId);
-                        return (
-                          <tr
-                            key={c.cardId}
-                            draggable
-                            onDragStart={(e) => startDrag(e, `card:${c.cardId}`)}
-                            onDragEnd={() => { setDragPayload(null); setDragOverSlot(null); }}
-                            onClick={() => clickCard(c)}
-                            className={cn("cursor-pointer border-b border-border/50 hover:bg-muted/50", inUse && "bg-muted/60")}
-                          >
-                            <td
-                              className="max-w-[220px] truncate px-1.5 py-1 font-sans"
-                              onMouseEnter={(e) => peekPool(e, c)}
-                              onMouseLeave={() => setPeek(null)}
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <p id="pool-projection-note" className="text-xs text-muted-foreground">
+                      {env
+                        ? <>{runsWithGlove ? `Runs include glove at ${posFilter}.` : "Runs is the roster score."} {view === "PIT" ? "pFIP" : "pwOBA"} is the model projection.</>
+                        : "No event environment on file. Open details for rating-based Fit."}
+                    </p>
+                    <button
+                      type="button"
+                      aria-controls="pool-projections"
+                      aria-expanded={projectionDetails}
+                      onClick={() => {
+                        if (projectionDetails && !["runs", "proj"].includes(sortBy)) setSortBy("proj");
+                        setProjectionDetails((shown) => !shown);
+                      }}
+                      className="min-h-9 rounded-md border border-border px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+                    >
+                      {projectionDetails ? "Hide projection details" : "Show splits and observed stats"}
+                    </button>
+                  </div>
+                  <div id="pool-projections" className="overflow-x-auto rounded-lg border border-border">
+                    <table aria-label={view === "PIT" ? "Pitcher projections" : "Hitter projections"} aria-describedby="pool-projection-note" className={cn("w-full text-sm", projectionDetails && "min-w-[35rem]")}>
+                      <thead>
+                        <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+                          {th("Card", { right: false })}
+                          {th(view === "PIT" ? "Role" : "Pos", { right: false })}
+                          {projectionDetails && th("VAL", { id: "val" })}
+                          {projectionDetails && th("Fit", { id: "fit", title: "0–99 percentile within this legal pool (bats: with best-position defence)" })}
+                          {th(runsWithGlove ? "Runs + glove" : "Runs", { id: "runs", title: "Calibrated runs per 700 PA in this event's era and park, blended with this tournament's observed play by sample size" })}
+                          {th(view === "PIT" ? "pFIP" : "pwOBA", { id: "proj", title: "Projected in this event's era and park (curve model, calibrated)" })}
+                          {projectionDetails && th("vL", { id: "pvl", title: "Projection vs LHP/LHB" })}
+                          {projectionDetails && th("vR", { id: "pvr", title: "Projection vs RHP/RHB" })}
+                          {projectionDetails && th("Observed", { id: "obs", title: "Observed in this tournament only" })}
+                          {projectionDetails && th(view === "PIT" ? "IP" : "PA", { id: "pa", title: "Observed volume in this tournament" })}
+                        </tr>
+                      </thead>
+                      <tbody className="font-mono text-[12.5px] leading-tight [font-variant-numeric:tabular-nums]">
+                        {rows.slice(0, 400).map((c) => {
+                          const inUse = slotOrder.some((k) => slots[k] === c.cardId);
+                          return (
+                            <tr
+                              key={c.cardId}
+                              draggable
+                              onDragStart={(e) => startDrag(e, `card:${c.cardId}`)}
+                              onDragEnd={() => { setDragPayload(null); setDragOverSlot(null); }}
+                              onClick={() => clickCard(c)}
+                              className={cn("cursor-pointer border-b border-border/50 hover:bg-muted/50", inUse && "bg-muted/60")}
                             >
-                              {c.name}{dupNames.has(c.name) && c.year != null && <span className="text-muted-foreground"> ’{String(c.year).slice(2)}</span>}
-                              {c.bats && <span className="ml-1 text-[10px] text-muted-foreground">{c.bats}</span>}
-                              {c.cardType != null && <span className="ml-1 text-[10px] text-muted-foreground" title={CARD_TYPE_NAME[c.cardType]}>{CARD_TYPE_SHORT[c.cardType]}</span>}
-                              {c.variantOwned && <button type="button" className="ml-2 rounded border px-1 text-[10px]" aria-label={`Use ${c.variant ? "base" : "variant"} ${c.name}`} disabled={!c.baseOwned} onClick={e=>{e.stopPropagation();act({ type: "set", next: { forms: { ...forms, [c.cardId]: !c.variant } }, label: `Use the ${c.variant ? "base" : "variant"} ${c.name}` });}}>{c.variant ? "VAR selected" : "Base · VAR owned"}</button>}
-                              {inUse && <span className="ml-1 text-[10px] text-positive">●</span>}
-                              <button type="button" title={locks.has(c.cardId) ? "Locked: Optimise must carry him (click to unlock)" : "Lock: Optimise must carry him"} aria-label={`${locks.has(c.cardId) ? "Unlock" : "Lock"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleLock(c.cardId); }} className={cn("ml-1 rounded px-0.5 text-[11px]", locks.has(c.cardId) ? "bg-positive/20" : "opacity-30 hover:opacity-100")}>🔒</button>
-                              <button type="button" title={bans.has(c.cardId) ? "Banned: Optimise will not use him (click to allow)" : "Ban: Optimise will not use him"} aria-label={`${bans.has(c.cardId) ? "Unban" : "Ban"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleBan(c.cardId); }} className={cn("rounded px-0.5 text-[11px]", bans.has(c.cardId) ? "bg-negative/20" : "opacity-30 hover:opacity-100")}>⛔</button>
-                            </td>
-                            <td className="px-1.5">{c.isPitcher ? c.role ?? "P" : c.pos}</td>
-                            <td className="px-1.5 text-right">{c.val ?? "—"}</td>
-                            <td className="px-1.5 text-right">{fitR.get(c.cardId) ?? "—"}</td>
-                            <td className="px-1.5 text-right font-semibold" title={env?.observed.some(([id]) => id === c.cardId) ? "model blended with this card's tournament play" : "model only — no tournament play on record"}>{fr(runsOf(c.cardId))}</td>
-                            <td className="px-1.5 text-right">{c.isPitcher ? fmt2(c.proj.all) : fmt3(c.proj.all)}</td>
-                            <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vL) : fmt3(c.proj.vL)}</td>
-                            <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vR) : fmt3(c.proj.vR)}</td>
-                            <td className="px-1.5 text-right" title={obsTitle(c.obs, c.isPitcher)}>
-                              {c.isPitcher ? fmt2(c.obs?.fip) : fmt3(c.obs?.woba)}
-                            </td>
-                            <td className="px-1.5 text-right">{c.isPitcher ? ip(c.obs?.ip) : (c.obs?.pa?.toLocaleString() ?? "—")}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              <td
+                                className="max-w-[220px] px-1.5 py-1 font-sans"
+                                onMouseEnter={(e) => peekPool(e, c)}
+                                onMouseLeave={() => setPeek(null)}
+                              >
+                                <button type="button" onClick={(e) => { e.stopPropagation(); clickCard(c); }} className="rounded text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+                                  {c.name}{dupNames.has(c.name) && c.year != null && <span className="text-muted-foreground"> ’{String(c.year).slice(2)}</span>}
+                                </button>
+                                {!projectionDetails && c.val != null && <span className="ml-1 text-[11px] text-muted-foreground" title="Card value">{c.val}</span>}
+                                {c.bats && <span className="ml-1 text-[10px] text-muted-foreground">{c.bats}</span>}
+                                {c.cardType != null && <span className="ml-1 text-[10px] text-muted-foreground" title={CARD_TYPE_NAME[c.cardType]}>{CARD_TYPE_SHORT[c.cardType]}</span>}
+                                {c.variantOwned && <button type="button" className="ml-2 rounded border px-1 text-[10px]" aria-label={`Use ${c.variant ? "base" : "variant"} ${c.name}`} disabled={!c.baseOwned} onClick={e=>{e.stopPropagation();act({ type: "set", next: { forms: { ...forms, [c.cardId]: !c.variant } }, label: `Use the ${c.variant ? "base" : "variant"} ${c.name}` });}}>{c.variant ? "VAR selected" : "Base · VAR owned"}</button>}
+                                {inUse && <span className="ml-1 text-[10px] text-positive">●</span>}
+                                <button type="button" title={locks.has(c.cardId) ? "Locked: Optimise must carry him (click to unlock)" : "Lock: Optimise must carry him"} aria-label={`${locks.has(c.cardId) ? "Unlock" : "Lock"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleLock(c.cardId); }} className={cn("ml-1 rounded px-0.5 text-[11px]", locks.has(c.cardId) ? "bg-positive/20" : "opacity-30 hover:opacity-100")}>🔒</button>
+                                <button type="button" title={bans.has(c.cardId) ? "Banned: Optimise will not use him (click to allow)" : "Ban: Optimise will not use him"} aria-label={`${bans.has(c.cardId) ? "Unban" : "Ban"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleBan(c.cardId); }} className={cn("rounded px-0.5 text-[11px]", bans.has(c.cardId) ? "bg-negative/20" : "opacity-30 hover:opacity-100")}>⛔</button>
+                              </td>
+                              <td className="px-1.5">{c.isPitcher ? c.role ?? "P" : c.pos}</td>
+                              {projectionDetails && <td className="px-1.5 text-right">{c.val ?? "—"}</td>}
+                              {projectionDetails && <td className="px-1.5 text-right">{fitR.get(c.cardId) ?? "—"}</td>}
+                              <td className="px-1.5 text-right font-semibold" title={env?.observed.some(([id]) => id === c.cardId) ? "model blended with this card's tournament play" : "model only — no tournament play on record"}>{fr(tableRuns(c))}</td>
+                              <td className="px-1.5 text-right">{c.isPitcher ? fmt2(c.proj.all) : fmt3(c.proj.all)}</td>
+                              {projectionDetails && <>
+                                <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vL) : fmt3(c.proj.vL)}</td>
+                                <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vR) : fmt3(c.proj.vR)}</td>
+                                <td className="px-1.5 text-right" title={obsTitle(c.obs, c.isPitcher)}>
+                                  {c.isPitcher ? fmt2(c.obs?.fip) : fmt3(c.obs?.woba)}
+                                </td>
+                                <td className="px-1.5 text-right">{c.isPitcher ? ip(c.obs?.ip) : (c.obs?.pa?.toLocaleString() ?? "—")}</td>
+                              </>}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               ) : (
                 <ShopBoard
@@ -2268,6 +2316,42 @@ export function RosterBuilder({
 
               <CardList slotOrder={slotOrder} slots={slots} byId={byId} />
 
+              {savedRosters.length > 0 && (
+                <section id="saved-rosters" aria-label="Saved rosters" tabIndex={-1} className="scroll-mt-16 rounded-lg border border-border p-3">
+                  <h2 className="mb-1 text-sm font-semibold">Saved rosters</h2>
+                  <p className="mb-2 text-xs text-muted-foreground">Compare with your board before loading. Loading is undoable and does not save or export.</p>
+                  <div className="space-y-2">
+                    {savedRosters.map((r) => {
+                      const plan = savedBoardPlan(r);
+                      const order = [...new Set([...slotOrder, ...plan.order])];
+                      const diff = boardDiff(slots, plan.next, order);
+                      const slotChanges = order.filter((key) => slots[key] !== plan.next[key]).length;
+                      const unavailable = [...new Set(Object.values(plan.next))].filter((id) => id != null && !byId.has(id)).length;
+                      const fresh = newCardsLine(r);
+                      return (
+                        <details key={`${tid}:${r.id}`} className="rounded-md border border-border">
+                          <summary className="min-h-10 cursor-pointer rounded-md p-2 text-xs leading-relaxed hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-primary">
+                            <span className="break-words font-semibold">{r.name}</span>
+                            {r.recommended && <Badge className="ml-1.5">Recommended</Badge>}
+                            <span className="block text-muted-foreground">{r.savedAt != null ? `Saved ${date(new Date(r.savedAt))} · ` : ""}{r.slots.length} saved slots</span>
+                          </summary>
+                          <div className="space-y-2 border-t border-border p-2 text-xs">
+                            <p><b>{slotChanges} {slotChanges === 1 ? "slot assignment changes" : "slot assignments change"}.</b> {diffText(diff, plan.next, order, nameOf)}</p>
+                            {unavailable > 0 && <p className="text-warning">{unavailable} {unavailable === 1 ? "card is" : "cards are"} missing from the current event pool.</p>}
+                            {plan.switched.length > 0 && <p className="text-warning">Uses an owned copy for {plan.switched.map((card) => card.name).join(", ")}.</p>}
+                            {fresh && <p className="text-muted-foreground">New eligible cards since this save: {fresh}.</p>}
+                            <p className="text-muted-foreground">This comparison is not a rules check. Load to check the roster under the current event rules.</p>
+                            <Button size="sm" variant="outline" className="min-h-9 w-full" disabled={!own || optimizing != null || saving} onClick={() => loadSaved(r)}>
+                              Load onto board<span className="sr-only">: {r.name}</span>
+                            </Button>
+                          </div>
+                        </details>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
               <div className="rounded-lg border border-border p-3">
                 <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Save · Export</div>
                 <div className="flex gap-2">
@@ -2282,23 +2366,6 @@ export function RosterBuilder({
                   Send to OOTP as a card filter
                 </Button>
                 <input ref={filterInput} type="file" className="hidden" onChange={onFilterFile} />
-                {savedRosters.length > 0 && (
-                  <div className="mt-2 flex flex-col gap-1">
-                    {savedRosters.map((r) => (
-                      <button key={r.id} onClick={() => loadSaved(r)} className="rounded border border-border px-2 py-1 text-left text-xs hover:bg-muted/50">
-                        {r.name} <span className="text-muted-foreground">({r.slots.length} slots)</span>
-                        {r.newCards && r.newCards.length > 0 && (
-                          <span
-                            className="ml-1.5 rounded bg-primary/15 px-1 text-[10px] font-semibold text-primary"
-                            title={`Saved on the ${r.builtOn ? date(r.builtOn) : "older"} collection. Cards you've got since that fit this event: ${newCardsLine(r, 12)}. Load it and Optimise to see what they add.`}
-                          >
-                            {r.newCards.length} new {r.newCards.length === 1 ? "card fits" : "cards fit"}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
 
             </div>

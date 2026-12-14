@@ -29,7 +29,11 @@ fi
 # look the same evening) does not have to make them again. Builds from an earlier run of this
 # command, including the first version's (it used a folder named tmp.XXXX), are offered for reuse.
 CACHE="${TMPDIR:-/tmp}"; CACHE="${CACHE%/}"
-has_builds() { [ -f "$1/flat/teams.json" ] && [ -f "$1/now/teams.json" ] && [ -f "$1/straight/teams.json" ]; }
+has_builds() {
+  for mode in flat now straight; do
+    [ -f "$1/$mode/teams.json" ] && [ -f "$1/$mode/archive-format-v1" ] || return 1
+  done
+}
 PREV=""
 for d in "$CACHE/ootp-win-tests" "$CACHE"/tmp.*; do
   has_builds "$d" || continue
@@ -64,22 +68,25 @@ echo "Comparing them on wins (under a minute)…"
 
 mkdir -p "../Tourney Data/Win Tests"
 OUT="../Tourney Data/Win Tests/win-tests-$(date +%Y-%m-%d).txt"
-{
+if ! (
   echo "Win tests on the whole archive (Run Win Tests.command), $(date '+%Y-%m-%d %H:%M')"
   echo "\"off\" is the first build named, \"on\" the second. The bar is better in 37 of 40 on the whole score, ALL row."
   echo
   echo "=== 1. Arms by throwing hand: off = one share (0.45), on = by hand (LHP 0.35, RHP 0.50). In use since 11-13."
-  python3 scripts/model-review/wins-ab.py "$TMP/flat" "$TMP/now"
+  python3 scripts/model-review/wins-ab.py "$TMP/flat" "$TMP/now" || exit 1
   echo
-  echo "=== 2. Curved bat calibration: off = the straight slope, on = the bend (in use since 11-22, cap events excepted; this harness bends every export, so read the cap row for them)."
+  echo "=== 2. Curved bat calibration: off = the straight slope, on = the bend where the builder allows it. Team-value caps stay straight in both builds."
   python3 scripts/model-review/wins-ab.py "$TMP/straight" "$TMP/now"
-} > "$OUT" 2>&1
+) > "$OUT" 2>&1; then
+  tail -15 "$OUT"
+  close 1
+fi
 
 echo
 echo "What decides it: the whole team score on every export (ALL), then by how the event rations cards:"
-awk '/^=== /{print "  " $0} /^whole score/{w=1; next} /^the offence term/{w=0} w && /^ +(ALL|cap events|slots events|no cap, no slots) /{print "  " $0}' "$OUT"
+awk '/^=== /{print "  " $0} /^whole score/{w=1; next} /^the offence term/{w=0} w && /^ +(ALL|cap events|slots events|cap [+] slots events|no cap, no slots) /{print "  " $0}' "$OUT"
 echo
 echo "Full result: Tourney Data/Win Tests/$(basename "$OUT")"
-echo "Next: double-click Push to GitHub.command and say yes to committing Tourney Data, so Claude can read it."
+echo "Keep raw exports local; share only a reviewed summary of the comparison."
 [ -z "$OOTP_NO_PAUSE" ] && open -e "$OUT" 2>/dev/null
 close 0

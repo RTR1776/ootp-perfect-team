@@ -281,8 +281,8 @@ export default async function BuildPage({
     const lhpShare = meta?.lhpBfShare ?? LHP_SHARE_DEFAULT;
     const lhbShare = meta?.lhbPaShare ?? 0.35;
     const envs = eraRow ? projectionEnvs(eraRow.rates, park, lhbShare) : null;
-    const projFor = (isP: boolean, bats: string | null, r: Record<string, number>) =>
-      envs ? projOf(projectCard({ isPitcher: isP, bats, ratings: r }, envs, lhpShare)) : EMPTY_PROJ;
+    const projFor = (isP: boolean, bats: string | null, throws: string | null, r: Record<string, number>) =>
+      envs ? projOf(projectCard({ isPitcher: isP, bats, throws, ratings: r }, envs, lhpShare)) : EMPTY_PROJ;
 
     pool = cardRows
       .filter((c) => isLegal(c.cardValue, c.year))
@@ -309,14 +309,14 @@ export default async function BuildPage({
           cardType: c.cardType,
           le: c.cardSubType === "LE",
           ratings: trimRatings(r),
-          proj: projFor(isP, c.bats, r),
+          proj: projFor(isP, c.bats, c.throws, r),
           obs: bySeries.get(c.cardId) ?? null,
         };
       }).filter(c => cardEligibility(c, tournament!).errors.length === 0)
       // Two-way cards (lib/two-way) also enter in the role they aren't listed in.
       .flatMap((c) => {
         const f = twoWayForm(c);
-        return f ? [c, { ...f, pos: f.isPitcher ? "P" : "DH", proj: projFor(f.isPitcher, c.bats, c.ratings), obs: null }] : [c];
+        return f ? [c, { ...f, pos: f.isPitcher ? "P" : "DH", proj: projFor(f.isPitcher, c.bats, c.throws, c.ratings), obs: null }] : [c];
       });
     const cardsOnly = pool.filter((c) => !isTwoWayForm(c.cardId));
 
@@ -389,7 +389,7 @@ export default async function BuildPage({
         return {
           cardId: c.cardId, name: c.name, tier: c.tier, val: c.cardValue,
           pos: isP ? c.pitcherRole ?? "P" : c.position ?? "?", isPitcher: isP, year: c.year, bats: c.bats,
-          ratings: trimRatings(r), proj: projFor(isP, c.bats, r), runs,
+          ratings: trimRatings(r), proj: projFor(isP, c.bats, c.throws, r), runs,
           runsR: base.runsR.get(c.cardId) ?? null, runsL: base.runsL.get(c.cardId) ?? null,
           isNew: c.firstSeenAt.getTime() >= newSince, clubhouse: /clubhouse/i.test(c.title),
           last10: null as number | null, ask: null as number | null, cardType: c.cardType,
@@ -424,7 +424,7 @@ export default async function BuildPage({
           if (rr == null) continue;
           upgrades.push({
             cardId: c.cardId, name: c.name, tier: c.tier, val: c.val, pos: c.isPitcher ? c.role ?? "P" : c.pos, isPitcher: c.isPitcher, year: c.year, bats: c.bats,
-            ratings: trimRatings(r), proj: projFor(c.isPitcher, c.bats, r), runs: c.isPitcher ? rr : (1 - lhpShare) * rr + lhpShare * (rl ?? rr),
+            ratings: trimRatings(r), proj: projFor(c.isPitcher, c.bats, c.throws, r), runs: c.isPitcher ? rr : (1 - lhpShare) * rr + lhpShare * (rl ?? rr),
             runsR: rr, runsL: rl, isNew: false, clubhouse: false, last10: null, ask: null, variant: true, cardType: c.cardType,
           });
         }

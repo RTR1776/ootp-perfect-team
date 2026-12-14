@@ -1,3 +1,4 @@
+import { pelWeek } from "@/lib/pel-week";
 /**
  * League lineups and card modelling on the league model. Backs /league-card;
  * the same numbers as `pnpm league:compare` (lib/analytics/league-lineup).
@@ -158,7 +159,8 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const m = leagueLineups(cand ? [...hitters, cand] : hitters, { family, year, defScale, dh, park: park?.row ?? null });
+  const week = await pelWeek(family, year);
+  const m = leagueLineups(cand ? [...hitters, cand] : hitters, { week, family, year, defScale, dh, park: park?.row ?? null });
   const rosterIds = hitters.map((h) => h.id);
   const entryOf = new Map(hitters.map((h) => [h.id, h.entry ?? null]));
   // Locks that can't make a legal nine are left out, one at a time, and named
@@ -171,7 +173,7 @@ export async function POST(request: NextRequest) {
   // what the park did: the best nine with the same locks in a neutral park
   let neutral: Record<Board, number | null> | null = null;
   if (park?.row) {
-    const n = leagueLineups(hitters, { family, year, defScale, dh, park: null });
+    const n = leagueLineups(hitters, { week, family, year, defScale, dh, park: null });
     neutral = { vR: n.solve(rosterIds, "vR", used.vR)?.total ?? null, vL: n.solve(rosterIds, "vL", used.vL)?.total ?? null };
   }
   const runsOf = (id: number) => ({ vR: m.runs.get(id)?.vR ?? null, vL: m.runs.get(id)?.vL ?? null });
@@ -183,7 +185,7 @@ export async function POST(request: NextRequest) {
   const [lines, edgesVL, edgesVR, ip] = await Promise.all([leagueArmLines(family), leagueArmEdges("vL"), leagueArmEdges("vR"), leagueIpPerSlot(family)]);
   const { arms: picks, warnings: armWarnings } = resolveArms(armEntries, u);
   warnings.push(...armWarnings);
-  const scores = scoreArms(candArm ? [...picks, candArm] : picks, lines, candArmFace);
+  const scores = scoreArms(candArm ? [...picks, candArm] : picks, lines, candArmFace, week, parkLabel);
   const staffArms = picks.map((a) => toStaffArm(a, scores.get(a.entry)!));
   const armLocks: { SP: string[]; RP: string[]; at: Record<string, string> } = { SP: [], RP: [], at: {} };
   const armEntrySet = new Set(picks.map((a) => a.entry));
@@ -222,6 +224,7 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({
+    forecastWeek: week?.end ?? null,
     family, year, dh, defScale, lhp: m.lhp, rpw: m.rpw, rg: m.rg,
     park: park?.row ? park.label : null, neutral,
     roster: { source: typed.length ? "your list" : mine ? `${mine.league}, week of ${mine.on}` : "—", entries },

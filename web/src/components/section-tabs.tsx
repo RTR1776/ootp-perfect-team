@@ -14,12 +14,14 @@ export interface SectionTab { href: string; label: string; hint: string }
 
 const SECTIONS = {
   ptcs: [
+    { href: "/model", label: "Model results", hint: "Frozen forecasts, field rankings and actual results" },
     { href: "/ptcs", label: "PTCS", hint: "This period's categories, pace and result entry" },
     { href: "/ptms", label: "PTMS 3", hint: "The six PTMS 3 events (Nov 21): rules, parks, saved rosters and the drafts" },
     { href: "/qualifying", label: "PTMS · PTWC", hint: "Championship finishes, league seasons and PT Live, added up for PTMS 3 and PTWC 2" },
     { href: "/scoreboard", label: "Scoreboard", hint: "Your series record and points an entry beside the field's: by week, category, event and round" },
   ],
   league: [
+    { href: "/model", label: "Model results", hint: "Frozen forecasts, field rankings and actual results" },
     { href: "/league-card", label: "My team", hint: "Lineups and staff on the league model, this week's numbers, and what a card would add" },
     { href: "/league", label: "Card lines", hint: "Every card's league line, the meta at each spot, and where your cards sit" },
     { href: "/meta", label: "Meta", hint: "How the league's teams are built, and who to study" },

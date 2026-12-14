@@ -88,6 +88,23 @@ export function bothRoles(slots: Record<string, number>): number[] {
   return [...new Set([...on].filter((id) => !isTwoWayForm(id) && on.has(otherFormId(id))).map(unitOf))];
 }
 
+/** A staff slot can share a roster spot with an R-board bat or bench
+ * player. A left-only starter isn't in the shape's guaranteed slot count.
+ * Validate both lineups when checking whether a reliever can double up. */
+export function sharedShapeSlots(slots: Record<string, number | null | undefined>): number {
+  const filled: Record<string, number> = {};
+  const staff = new Set<number>();
+  const bats = new Set<number>();
+  for (const [key, id] of Object.entries(slots)) {
+    if (id == null) continue;
+    filled[key] = id;
+    if (key === "CL" || /^(SP|RP)\d/.test(key)) staff.add(id);
+    else if (!key.startsWith("L:")) bats.add(id);
+  }
+  if (!dualUseOk(filled)) return 0;
+  return new Set([...staff].filter(id => bats.has(otherFormId(id))).map(unitOf)).size;
+}
+
 /** How many players a board holds: a card and its other-role form are one (`unitOf`). */
 export function playersOn(slots: Record<string, number>): number {
   return new Set(Object.values(slots).map(unitOf)).size;

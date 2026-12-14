@@ -26,7 +26,7 @@ Run on the exports in git, 2026-11-13:
     whole score +0.0006 r, better in 37 of 40. Adopted.
 Docs/Improvement Plan 2026-11-12.md has both tables.
 """
-import json, re, sys
+import json, sys
 import numpy as np
 
 POS = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"]
@@ -47,8 +47,42 @@ def load(d):
 if len(sys.argv) < 3:
     sys.exit(__doc__)
 O, N = load(sys.argv[1]), load(sys.argv[2])
-keys = sorted(set(O) & set(N))
-print(f"{len(keys)} team-events in both builds, {len(set(k[0] for k in keys))} exports")
+shared = sorted(set(O) & set(N))
+def rule_key(t):
+    return t.get("constraintFormat"), t.get("constraintSource"), t.get("runDay"), t["year"]
+
+# Exclude entire exports with missing, conflicting or legacy rule metadata.
+# Off/on must also score the same teams and games; partial overlap is not a
+# control group. Since this is a team-level score, a changed field matters.
+known = {"cap", "slots", "cap+slots", "neither"}
+units_off, units_on = {}, {}
+for k in O:
+    units_off.setdefault(k[0], set()).add(k)
+for k in N:
+    units_on.setdefault(k[0], set()).add(k)
+eligible = set()
+unresolved, mismatched = 0, 0
+for unit in sorted({k[0] for k in shared}):
+    if units_off[unit] != units_on[unit]:
+        mismatched += 1
+        continue
+    ro = {rule_key(O[k]) for k in units_off[unit]}
+    rn = {rule_key(N[k]) for k in units_on[unit]}
+    if ro != rn or len(ro) != 1 or any((O[k]["W"], O[k]["L"]) != (N[k]["W"], N[k]["L"]) for k in units_off[unit]):
+        mismatched += 1
+        continue
+    if next(iter(ro))[0] not in known:
+        unresolved += 1
+        continue
+    eligible.add(unit)
+keys = [k for k in shared if k[0] in eligible]
+not_paired = set(units_off) ^ set(units_on)
+print(f"{len(keys)} comparable team-events in {len(eligible)} known-format exports; "
+      f"excluded {unresolved} unresolved/legacy, {mismatched} mismatched, {len(not_paired)} unpaired exports")
+if not keys:
+    sys.exit("No comparable known-format events. Rebuild both sides with archive-format metadata.")
+print("Retrospective: final rosters, PA/BF and field handedness are from the completed events, "
+      "not frozen forecasts. Repeated half-samples are not independent tests.")
 
 
 def glove(t):
@@ -84,7 +118,8 @@ def centre(v, m):
 
 def r(s, m):
     a, b, ww = centre(s, m), centre(y, m), w[m]
-    return np.sum(ww * a * b) / np.sqrt(np.sum(ww * a * a) * np.sum(ww * b * b))
+    den = np.sqrt(np.sum(ww * a * a) * np.sum(ww * b * b))
+    return np.sum(ww * a * b) / den if den > 0 else float("nan")
 
 
 def halves(m):
@@ -110,19 +145,13 @@ champ = np.array(["champ" in u.lower() for u in units])
 groups = [(allm, "ALL")] + [(bands == b, b) for b in W if (bands == b).any()]
 if champ.any() and (~champ).any():
     groups += [(champ, "championship brackets"), (~champ, "everything else")]
-# Cap and slots events ration cards, so a change to how bats are scaled against arms can cut the other way there
-# (the bend, on the 36 cap exports in git: worse in 34 of 40). Series from the catalogue's rules, 2026-11-13.
-CAP = """bronzecapweekly bronzeonlycapdaily c4q1 c4q4 diamondcapdaily earlyyearscap goldcapdaily goldfloorcapweekly
-highironfloorgoldceilingweekly highsilverlowgoldcap ironcapdaily liveplusbronzelowgoldpopup nightmarecap openlowcap
-ptcs4cap silveronlycapdaily ptcs7champcap""".split()
-SLOTS = """5ldeadball 6lpowerplay allstarhardwareslots bronzeptcs3 diamondslotsdaily goldslotsdaily ironandfriends
-liveslotsweekly nelslotsweekly openslotsdaily openslotsweekly silverandfriends silverfriendsslots silverslotsdaily
-timetravelersslots wonkyslots""".split()
-series = np.array([re.sub(r"_\d+$", "", u) for u in units])
-cap, slots = np.isin(series, CAP), np.isin(series, SLOTS)
-for m, l in ((cap, "cap events"), (slots, "slots events"), (~cap & ~slots, "no cap, no slots")):
-    if m.any() and (~m).any():
-        groups.append((m, l))
+# Structured catalogue rules resolved for the exact archive run, not the
+# apparent format of its filename. Keep dual constraints in their own group.
+formats = np.array([O[k]["constraintFormat"] for k in keys])
+for form, label in (("cap", "cap events"), ("slots", "slots events"), ("cap+slots", "cap + slots events"), ("neither", "no cap, no slots")):
+    m = formats == form
+    if m.any():
+        groups.append((m, label))
 
 print("whole score (bats + gloves + framing + arms, production weights):")
 for m, l in groups:
@@ -131,10 +160,12 @@ print("the offence term alone:")
 for m, l in groups:
     compare(m, l, bat_off, bat_on)
 
-k = bat_off.std() / bat_on.std()
-print(f"(a) shape without scale: the bent offence term times {k:.3f}, the straight term's spread")
+bend_eligible = (formats == "slots") | (formats == "neither")
+eligible_spread = bat_on[bend_eligible].std() if bend_eligible.any() else 0
+k = bat_off[bend_eligible].std() / eligible_spread if eligible_spread > 0 else 1.0
+print(f"(a) shape without scale: the bend-eligible offence term times {k:.3f} to match its off spread; cap unchanged")
 for m, l in groups:
-    compare(m, l, off, rest_on + k * bat_on)
+    compare(m, l, off, rest_on + np.where(bend_eligible, k * bat_on, bat_on))
 
 print("(b) each build's own offence multiplier, fitted on the other half of the exports")
 GRID = np.arange(0.5, 1.61, 0.05)
