@@ -84,6 +84,8 @@ Other tools:
 
 ## Validation — run these after any model change
 
+- For tournament models, use the [Cap/Slots data and backtest checklist](Docs/Tournament%20Backtest%20Data.md) before interpreting a historical win comparison.
+
 - For a read-only chronological check on league hitting, see [the December handoff](Docs/Handoff%202026-12-13.md). Use earlier exports to fit and later exports to score; do not infer tournament wins from this test.
 
 - `pnpm model:panel` then `python3 scripts/model-audit.py ../Archive/.model-panel.csv` — the 2026-09-26 audit in one go: model vs play within each field, in each event's own environment, by tier, held out by card and by event, the observed blend held out, and arms against FIP and runs allowed with role held equal. Numbers of record and what did not help: `Docs/Model Review 2026-09-26.md`.
