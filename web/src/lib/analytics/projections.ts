@@ -25,6 +25,7 @@
  * env-fit), and defence (fielding.ts). Those belong to the roster scorer;
  * a projection is the ratings alone.
  */
+import { pitchLhbShareFor } from "./pitcher-platoon";
 import {
   cardRuns, envFor, hitterRates, pitcherRates, rangeFlags, type Env, type RangeFlag, type Split,
 } from "./card-value";
@@ -144,11 +145,11 @@ export function projectPitcher(r: Record<string, number>, envs: ProjectionEnvs, 
 
 /** The share of a hitter's plate appearances that come against left-handed pitching. */
 export const HIT_LHP_SHARE = 0.3;
-/** The share of an arm's batters faced that are the vs-LHB read. */
-export const PIT_VL_SHARE = 0.45;
 
 export interface CardProjection {
   kind: "hit" | "pit";
+  /** Share of the blended line coming from the vs-left split. */
+  leftShare: number;
   /** The headline stat: wOBA for a bat, FIP for an arm. */
   all: number; vL: number; vR: number;
   /** Runs per 700 PA (bats) or runs saved per 700 BF (arms), same three reads. */
@@ -162,19 +163,19 @@ export interface CardProjection {
 /**
  * Both boards for one card. `all` is the app's standing blend: a bat sees
  * 70% right-handed pitching (or `lhpShare` when the field's own split is
- * known), an arm is read 45/55 vs left/right bats.
+ * known), and the opposing batter mix for an arm depends on his throwing hand.
  */
 export function projectCard(
-  card: { isPitcher: boolean; bats?: string | null; ratings: Record<string, number> },
+  card: { isPitcher: boolean; bats?: string | null; throws?: string | null; ratings: Record<string, number> },
   envs: ProjectionEnvs,
   lhpShare = HIT_LHP_SHARE,
 ): CardProjection | null {
   if (card.isPitcher) {
     const vL = projectPitcher(card.ratings, envs, "vL"), vR = projectPitcher(card.ratings, envs, "vR");
     if (!vL || !vR) return null;
-    const wL = PIT_VL_SHARE, wR = 1 - PIT_VL_SHARE;
+    const wL = pitchLhbShareFor(card.throws), wR = 1 - wL;
     return {
-      kind: "pit",
+      kind: "pit", leftShare: wL,
       all: wL * vL.fip + wR * vR.fip, vL: vL.fip, vR: vR.fip,
       runsAll: wL * vL.runs + wR * vR.runs, runsL: vL.runs, runsR: vR.runs,
       lines: { vL, vR }, flags: rangeFlags(card.ratings, "pit"),
@@ -184,7 +185,7 @@ export function projectCard(
   if (!vL || !vR) return null;
   const wL = lhpShare, wR = 1 - lhpShare;
   return {
-    kind: "hit",
+    kind: "hit", leftShare: wL,
     all: wL * vL.woba + wR * vR.woba, vL: vL.woba, vR: vR.woba,
     runsAll: wL * vL.runs + wR * vR.runs, runsL: vL.runs, runsR: vR.runs,
     lines: { vL, vR }, flags: rangeFlags(card.ratings, "hit"),

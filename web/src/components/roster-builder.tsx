@@ -536,7 +536,7 @@ export function RosterBuilder({
     const ratings = formRatings(c.ratings, c.variantRatings, c.pos);
     const verified = hasVariantSplitRatings(c.variantRatings, c.isPitcher);
     const proj = verified && envs
-      ? projOf(projectCard({ isPitcher: c.isPitcher, bats: c.bats, ratings }, envs, lhpShare))
+      ? projOf(projectCard({ isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, ratings }, envs, lhpShare))
       : EMPTY_PROJ;
     return { ...c, variant: true, ratings, proj };
   }), [basePool, forms, preferVariant, envs, lhpShare]);
@@ -573,6 +573,7 @@ export function RosterBuilder({
   const [search, setSearch] = useState("");
   const [posFilter, setPosFilter] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<string>("proj");
+  const [projectionDetails, setProjectionDetails] = useState(false);
   const [rosterName, setRosterName] = useState("");
   const [saving, setSaving] = useState(false);
   const [peek, setPeek] = useState<Peek | null>(null);
@@ -799,6 +800,15 @@ export function RosterBuilder({
     assign(target, cardId);
   };
 
+  /* The run column and its sort must show the same number: selecting a
+     fielding position ranks the bat plus its glove there. */
+  const runsWithGlove = view === "HIT" && FIELD_SPOTS.has(posFilter);
+  const tableRuns = (c: BuilderCard) => {
+    const r = runsOf(c.cardId);
+    if (r == null || !runsWithGlove) return r;
+    return r + glove * fieldingRuns(posFilter, c.ratings[`Pos Rating ${posFilter}`] ?? 0);
+  };
+
   /* table rows ------------------------------------------------------ */
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -822,12 +832,7 @@ export function RosterBuilder({
         case "pvl": return c.proj.vL ?? miss;
         case "pvr": return c.proj.vR ?? miss;
         case "fit": return fitR.get(c.cardId) ?? -1;
-        case "runs": {
-          const r = runsOf(c.cardId);
-          if (r == null) return -1e6;
-          // Filtered to a fielding spot: rank on bat + glove there, the way the optimiser prices it.
-          return !wantPitcher && FIELD_SPOTS.has(posFilter) ? r + glove * fieldingRuns(posFilter, c.ratings[`Pos Rating ${posFilter}`] ?? 0) : r;
-        }
+        case "runs": return tableRuns(c) ?? -1e6;
         case "obs": return (wantPitcher ? c.obs?.fip : c.obs?.woba) ?? miss;
         case "pa": return (wantPitcher ? c.obs?.ip : c.obs?.pa) ?? 0;
         case "val": return c.val ?? 0;
@@ -1708,15 +1713,20 @@ export function RosterBuilder({
         ? `observed FIP ${fmt2(o.fip)} over ${ip(o.ip)} IP in this series · WAR ${o.war.toFixed(1)}`
         : `observed wOBA ${fmt3(o.woba)} over ${o.pa.toLocaleString()} PA in this series · WAR ${o.war.toFixed(1)}`;
 
-  const Th = ({ id, label, title, right = true }: { id?: string; label: string; title?: string; right?: boolean }) => (
-    <th
-      className={cn("px-1.5 py-1.5", right && "text-right", id && "cursor-pointer select-none hover:text-foreground")}
-      title={title}
-      onClick={id ? () => setSortBy(id) : undefined}
-    >
-      {label}{id && sortBy === id ? " ↓" : ""}
-    </th>
-  );
+  const th = (label: string, options: { id?: string; title?: string; right?: boolean } = {}) => {
+    const { id, title, right = true } = options;
+    const active = id != null && id === sortBy;
+    const fip = view === "PIT" && id != null && ["proj", "pvl", "pvr", "obs"].includes(id);
+    return (
+      <th scope="col" className={cn("px-1.5 py-0.5", right && "text-right")} title={title} aria-sort={active ? (fip ? "ascending" : "descending") : undefined}>
+        {id ? (
+          <button type="button" onClick={() => setSortBy(id)} className="min-h-8 rounded px-0.5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+            {label}{active && <span aria-hidden="true">{fip ? " ↑" : " ↓"}</span>}
+          </button>
+        ) : label}
+      </th>
+    );
+  };
 
   const Counter = ({ label, k, used, tgt }: { label: string; k: "bench" | "sp" | "rp"; used: number; tgt: number }) => (
     <div className="flex items-center gap-1">
@@ -1964,63 +1974,89 @@ export function RosterBuilder({
                   }
                 />
               ) : view !== "UPG" ? (
-                <div className="overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Th label="Card" right={false} />
-                        <Th label={view === "PIT" ? "Role" : "Pos"} right={false} />
-                        <Th id="val" label="VAL" />
-                        <Th id="fit" label="Fit" title="0–99 percentile of Runs within this legal pool (bats: with best-position defence)" />
-                        <Th id="runs" label="Runs" title="Calibrated runs per 700 PA in this event's era and park, this tournament's observed play blended in by sample size — the number the optimiser uses" />
-                        <Th id="proj" label={view === "PIT" ? "pFIP" : "pWOBA"} title="Projected in this event's era and park (curve model, calibrated)" />
-                        <Th id="pvl" label="vL" title="Projection vs LHP/LHB" />
-                        <Th id="pvr" label="vR" title="Projection vs RHP/RHB" />
-                        <Th id="obs" label="Obs" title="Observed in this tournament only" />
-                        <Th id="pa" label={view === "PIT" ? "IP" : "PA"} title="Observed volume in this tournament" />
-                      </tr>
-                    </thead>
-                    <tbody className="font-mono text-[12.5px] leading-tight [font-variant-numeric:tabular-nums]">
-                      {rows.slice(0, 400).map((c) => {
-                        const inUse = slotOrder.some((k) => slots[k] === c.cardId);
-                        return (
-                          <tr
-                            key={c.cardId}
-                            draggable
-                            onDragStart={(e) => startDrag(e, `card:${c.cardId}`)}
-                            onDragEnd={() => { setDragPayload(null); setDragOverSlot(null); }}
-                            onClick={() => clickCard(c)}
-                            className={cn("cursor-pointer border-b border-border/50 hover:bg-muted/50", inUse && "bg-muted/60")}
-                          >
-                            <td
-                              className="max-w-[220px] truncate px-1.5 py-1 font-sans"
-                              onMouseEnter={(e) => peekPool(e, c)}
-                              onMouseLeave={() => setPeek(null)}
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <p id="pool-projection-note" className="text-xs text-muted-foreground">
+                      {env
+                        ? <>{runsWithGlove ? `Runs include glove at ${posFilter}.` : "Runs is the roster score."} {view === "PIT" ? "pFIP" : "pwOBA"} is the model projection.</>
+                        : "No event environment on file. Open details for rating-based Fit."}
+                    </p>
+                    <button
+                      type="button"
+                      aria-controls="pool-projections"
+                      aria-expanded={projectionDetails}
+                      onClick={() => {
+                        if (projectionDetails && !["runs", "proj"].includes(sortBy)) setSortBy("proj");
+                        setProjectionDetails((shown) => !shown);
+                      }}
+                      className="min-h-9 rounded-md border border-border px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+                    >
+                      {projectionDetails ? "Hide projection details" : "Show splits and observed stats"}
+                    </button>
+                  </div>
+                  <div id="pool-projections" className="overflow-x-auto rounded-lg border border-border">
+                    <table aria-label={view === "PIT" ? "Pitcher projections" : "Hitter projections"} aria-describedby="pool-projection-note" className={cn("w-full text-sm", projectionDetails && "min-w-[35rem]")}>
+                      <thead>
+                        <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+                          {th("Card", { right: false })}
+                          {th(view === "PIT" ? "Role" : "Pos", { right: false })}
+                          {projectionDetails && th("VAL", { id: "val" })}
+                          {projectionDetails && th("Fit", { id: "fit", title: "0–99 percentile within this legal pool (bats: with best-position defence)" })}
+                          {th(runsWithGlove ? "Runs + glove" : "Runs", { id: "runs", title: "Calibrated runs per 700 PA in this event's era and park, blended with this tournament's observed play by sample size" })}
+                          {th(view === "PIT" ? "pFIP" : "pwOBA", { id: "proj", title: "Projected in this event's era and park (curve model, calibrated)" })}
+                          {projectionDetails && th("vL", { id: "pvl", title: "Projection vs LHP/LHB" })}
+                          {projectionDetails && th("vR", { id: "pvr", title: "Projection vs RHP/RHB" })}
+                          {projectionDetails && th("Observed", { id: "obs", title: "Observed in this tournament only" })}
+                          {projectionDetails && th(view === "PIT" ? "IP" : "PA", { id: "pa", title: "Observed volume in this tournament" })}
+                        </tr>
+                      </thead>
+                      <tbody className="font-mono text-[12.5px] leading-tight [font-variant-numeric:tabular-nums]">
+                        {rows.slice(0, 400).map((c) => {
+                          const inUse = slotOrder.some((k) => slots[k] === c.cardId);
+                          return (
+                            <tr
+                              key={c.cardId}
+                              draggable
+                              onDragStart={(e) => startDrag(e, `card:${c.cardId}`)}
+                              onDragEnd={() => { setDragPayload(null); setDragOverSlot(null); }}
+                              onClick={() => clickCard(c)}
+                              className={cn("cursor-pointer border-b border-border/50 hover:bg-muted/50", inUse && "bg-muted/60")}
                             >
-                              {c.name}{dupNames.has(c.name) && c.year != null && <span className="text-muted-foreground"> ’{String(c.year).slice(2)}</span>}
-                              {c.bats && <span className="ml-1 text-[10px] text-muted-foreground">{c.bats}</span>}
-                              {c.cardType != null && <span className="ml-1 text-[10px] text-muted-foreground" title={CARD_TYPE_NAME[c.cardType]}>{CARD_TYPE_SHORT[c.cardType]}</span>}
-                              {c.variantOwned && <button type="button" className="ml-2 rounded border px-1 text-[10px]" aria-label={`Use ${c.variant ? "base" : "variant"} ${c.name}`} disabled={!c.baseOwned} onClick={e=>{e.stopPropagation();act({ type: "set", next: { forms: { ...forms, [c.cardId]: !c.variant } }, label: `Use the ${c.variant ? "base" : "variant"} ${c.name}` });}}>{c.variant ? "VAR selected" : "Base · VAR owned"}</button>}
-                              {inUse && <span className="ml-1 text-[10px] text-positive">●</span>}
-                              <button type="button" title={locks.has(c.cardId) ? "Locked: Optimise must carry him (click to unlock)" : "Lock: Optimise must carry him"} aria-label={`${locks.has(c.cardId) ? "Unlock" : "Lock"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleLock(c.cardId); }} className={cn("ml-1 rounded px-0.5 text-[11px]", locks.has(c.cardId) ? "bg-positive/20" : "opacity-30 hover:opacity-100")}>🔒</button>
-                              <button type="button" title={bans.has(c.cardId) ? "Banned: Optimise will not use him (click to allow)" : "Ban: Optimise will not use him"} aria-label={`${bans.has(c.cardId) ? "Unban" : "Ban"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleBan(c.cardId); }} className={cn("rounded px-0.5 text-[11px]", bans.has(c.cardId) ? "bg-negative/20" : "opacity-30 hover:opacity-100")}>⛔</button>
-                            </td>
-                            <td className="px-1.5">{c.isPitcher ? c.role ?? "P" : c.pos}</td>
-                            <td className="px-1.5 text-right">{c.val ?? "—"}</td>
-                            <td className="px-1.5 text-right">{fitR.get(c.cardId) ?? "—"}</td>
-                            <td className="px-1.5 text-right font-semibold" title={env?.observed.some(([id]) => id === c.cardId) ? "model blended with this card's tournament play" : "model only — no tournament play on record"}>{fr(runsOf(c.cardId))}</td>
-                            <td className="px-1.5 text-right">{c.isPitcher ? fmt2(c.proj.all) : fmt3(c.proj.all)}</td>
-                            <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vL) : fmt3(c.proj.vL)}</td>
-                            <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vR) : fmt3(c.proj.vR)}</td>
-                            <td className="px-1.5 text-right" title={obsTitle(c.obs, c.isPitcher)}>
-                              {c.isPitcher ? fmt2(c.obs?.fip) : fmt3(c.obs?.woba)}
-                            </td>
-                            <td className="px-1.5 text-right">{c.isPitcher ? ip(c.obs?.ip) : (c.obs?.pa?.toLocaleString() ?? "—")}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              <td
+                                className="max-w-[220px] px-1.5 py-1 font-sans"
+                                onMouseEnter={(e) => peekPool(e, c)}
+                                onMouseLeave={() => setPeek(null)}
+                              >
+                                <button type="button" onClick={(e) => { e.stopPropagation(); clickCard(c); }} className="rounded text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+                                  {c.name}{dupNames.has(c.name) && c.year != null && <span className="text-muted-foreground"> ’{String(c.year).slice(2)}</span>}
+                                </button>
+                                {!projectionDetails && c.val != null && <span className="ml-1 text-[11px] text-muted-foreground" title="Card value">{c.val}</span>}
+                                {c.bats && <span className="ml-1 text-[10px] text-muted-foreground">{c.bats}</span>}
+                                {c.cardType != null && <span className="ml-1 text-[10px] text-muted-foreground" title={CARD_TYPE_NAME[c.cardType]}>{CARD_TYPE_SHORT[c.cardType]}</span>}
+                                {c.variantOwned && <button type="button" className="ml-2 rounded border px-1 text-[10px]" aria-label={`Use ${c.variant ? "base" : "variant"} ${c.name}`} disabled={!c.baseOwned} onClick={e=>{e.stopPropagation();act({ type: "set", next: { forms: { ...forms, [c.cardId]: !c.variant } }, label: `Use the ${c.variant ? "base" : "variant"} ${c.name}` });}}>{c.variant ? "VAR selected" : "Base · VAR owned"}</button>}
+                                {inUse && <span className="ml-1 text-[10px] text-positive">●</span>}
+                                <button type="button" title={locks.has(c.cardId) ? "Locked: Optimise must carry him (click to unlock)" : "Lock: Optimise must carry him"} aria-label={`${locks.has(c.cardId) ? "Unlock" : "Lock"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleLock(c.cardId); }} className={cn("ml-1 rounded px-0.5 text-[11px]", locks.has(c.cardId) ? "bg-positive/20" : "opacity-30 hover:opacity-100")}>🔒</button>
+                                <button type="button" title={bans.has(c.cardId) ? "Banned: Optimise will not use him (click to allow)" : "Ban: Optimise will not use him"} aria-label={`${bans.has(c.cardId) ? "Unban" : "Ban"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleBan(c.cardId); }} className={cn("rounded px-0.5 text-[11px]", bans.has(c.cardId) ? "bg-negative/20" : "opacity-30 hover:opacity-100")}>⛔</button>
+                              </td>
+                              <td className="px-1.5">{c.isPitcher ? c.role ?? "P" : c.pos}</td>
+                              {projectionDetails && <td className="px-1.5 text-right">{c.val ?? "—"}</td>}
+                              {projectionDetails && <td className="px-1.5 text-right">{fitR.get(c.cardId) ?? "—"}</td>}
+                              <td className="px-1.5 text-right font-semibold" title={env?.observed.some(([id]) => id === c.cardId) ? "model blended with this card's tournament play" : "model only — no tournament play on record"}>{fr(tableRuns(c))}</td>
+                              <td className="px-1.5 text-right">{c.isPitcher ? fmt2(c.proj.all) : fmt3(c.proj.all)}</td>
+                              {projectionDetails && <>
+                                <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vL) : fmt3(c.proj.vL)}</td>
+                                <td className="px-1.5 text-right text-muted-foreground">{c.isPitcher ? fmt2(c.proj.vR) : fmt3(c.proj.vR)}</td>
+                                <td className="px-1.5 text-right" title={obsTitle(c.obs, c.isPitcher)}>
+                                  {c.isPitcher ? fmt2(c.obs?.fip) : fmt3(c.obs?.woba)}
+                                </td>
+                                <td className="px-1.5 text-right">{c.isPitcher ? ip(c.obs?.ip) : (c.obs?.pa?.toLocaleString() ?? "—")}</td>
+                              </>}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               ) : (
                 <ShopBoard

@@ -2,7 +2,9 @@
 
 Personal analytics webapp for OOTP 27 Perfect Team: lineup optimization by
 tournament context, new-card modeling, tourney meta tracking, and a live
-draft assistant. Everything runs locally; no server, no accounts.
+draft assistant. The Next.js app runs locally or hosted, with a password
+login and a database for live card, roster and tournament data. Offline model
+checks can use the tracked exports without signing in.
 
 **Start with [RUNBOOK.md](RUNBOOK.md)** — the weekly flow as it actually runs
 (the three `.command` files, the scripts they call, the defaults and the

@@ -3,6 +3,10 @@ Fit the league hitter model from the league panel (scripts/league-panel.ts).
 
     pnpm league:panel
     python3 scripts/league-fit.py [../Archive/.league-panel.csv] [--min-pa 1500] [--dry]
+    python3 scripts/league-fit.py /tmp/league-panel.csv --backtest-from 2026-10-01
+
+A backtest fits only on captures before the cutoff and evaluates later
+captures separately. It does not overwrite the shipped model.
 
 WHY A SEPARATE LEAGUE MODEL. Leagues normalise: a rating counts relative to
 the talent rostered around it, and league play returns only 0.69 of the edge
@@ -34,15 +38,22 @@ Writes src/data/league-model.json:
 - the rating range the fit saw
 - the validation numbers
 """
-import json, sys
+import argparse
+import json
 from datetime import date
 import numpy as np
 import pandas as pd
 
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
-SRC = args[0] if args else "../Archive/.league-panel.csv"
-MIN_PA = float(sys.argv[sys.argv.index("--min-pa") + 1]) if "--min-pa" in sys.argv else 1500.0
-DRY = "--dry" in sys.argv
+parser = argparse.ArgumentParser(description="Fit or forward-test the league hitter model.")
+parser.add_argument("src", nargs="?", default="../Archive/.league-panel.csv")
+parser.add_argument("--min-pa", type=float, default=1500.0, help="minimum PA for a pooled training card/split")
+parser.add_argument("--dry", action="store_true", help="print a full fit without writing its coefficients")
+parser.add_argument("--backtest-from", type=date.fromisoformat, metavar="YYYY-MM-DD",
+                    help="fit on earlier captures only and score this date onward; never writes a model")
+args = parser.parse_args()
+if not np.isfinite(args.min_pa) or args.min_pa <= 0:
+    parser.error("--min-pa must be positive")
+SRC, MIN_PA, DRY = args.src, args.min_pa, args.dry
 OUT = "src/data/league-model.json"
 W = dict(BB=0.69, HB=0.72, b1=0.888, b2=1.271, b3=1.616, HR=2.101)  # the app's wOBA weights (league.ts)
 R = ["K", "BA", "GAP", "POW", "EYE"]
@@ -95,8 +106,8 @@ UNSCALED = ["d_m_cal"] + ["d_l" + r for r in R]
 X_COLS = ["d_m_cal"] + ["s_l" + r for r in R]
 
 
-def pool(df, keys, min_pa):
-    cols = ["y"] + X_COLS + [c for c in UNSCALED if c not in X_COLS]
+def pool(df, keys, min_pa, extra=()):
+    cols = ["y"] + X_COLS + [c for c in UNSCALED if c not in X_COLS] + list(extra)
     agg = df.assign(**{c + "_w": df[c] * df.PA for c in cols}).groupby(keys)
     out = agg[[c + "_w" for c in cols] + ["PA"]].sum()
     for c in cols:
@@ -105,14 +116,85 @@ def pool(df, keys, min_pa):
     return out[out.PA >= min_pa].reset_index(drop=True)
 
 
-cards = pool(h, ["form", "split"], MIN_PA)
-weeks = pool(h, ["form", "split", "week"], MIN_PA * 0.4)
-
-
 def wls(X, y, w):
     Xc = np.column_stack([np.ones(len(y)), X])
     sw = np.sqrt(w)
     return np.linalg.lstsq(Xc * sw[:, None], y * sw, rcond=None)[0]
+
+
+def predict(X, coef):
+    return coef[0] + np.sum(X * coef[1:], axis=1)
+
+
+def forward_backtest(cutoff):
+    # Week-relative labels and predictors are computed inside league/split/week
+    # above. Split BEFORE pooling card forms so future outcomes never enter the
+    # training averages even when the same cards play again.
+    # Optional candidate: learn the extra left-/switch-bat effects separately
+    # on each board in this training window; no future outcomes enter the fit.
+    backtest = h.copy()
+    hands = []
+    if "bats" in backtest:
+        for board in ("vL", "vR"):
+            for hand in ("L", "S"):
+                key = f"{hand}_{board}"
+                active = (backtest.bats.eq(hand) & backtest.split.eq(board)).astype(float)
+                mean = (active * backtest.PA).groupby(backtest.grp).transform("sum") / backtest.PA.groupby(backtest.grp).transform("sum")
+                backtest[key] = active - mean
+                hands.append(key)
+    train_rows = backtest[backtest.week < cutoff]
+    future = backtest[backtest.week >= cutoff]
+    train = pool(train_rows, ["form", "split"], MIN_PA, hands)
+    # Preserve each league and the vL/vR boards. Do not fold future leagues
+    # together at ingestion: a thin board is not a null/missing performance.
+    holdout = pool(future, ["form", "split", "week", "league"], MIN_PA * 0.4, hands)
+    if train_rows.week.nunique() < 2 or len(train) < 30 or holdout.empty:
+        parser.error("backtest needs at least two earlier weeks, 30 qualified training lines, and one qualified later holdout")
+
+    print(f"Forward test · train {train_rows.week.min()} through {train_rows.week.max()} · "
+          f"holdout from {cutoff} through {holdout.week.max()}")
+    print(f"  training: {len(train)} card-board lines, {int(train.PA.sum()):,} PA; "
+          f"qualification: {MIN_PA:g} train PA, {MIN_PA * 0.4:g} holdout PA per card/board/week/league")
+    models = {
+        "league recipe": X_COLS,
+        "unpriced terms": UNSCALED,
+        "shrink only": ["d_m_cal"],
+    }
+    if hands:
+        models["add hand terms"] = X_COLS + hands
+    predictions = {}
+    for label, cols in models.items():
+        b = wls(train[cols].values, train.y.values, train.PA.values.astype(float))
+        predictions[label] = predict(holdout[cols].values, b)
+
+    def report(label, mask):
+        y, w = holdout.loc[mask, "y"].values, holdout.loc[mask, "PA"].values
+        print(f"  {label} · {len(y)} lines / {int(w.sum()):,} PA")
+        for name, pred in predictions.items():
+            p = pred[mask.to_numpy()]
+            err = p - y
+            r = wcorr(p, y, w) if len(y) > 1 and np.ptp(y) > 0 and np.ptp(p) > 0 else None
+            rank = f"{r:.3f}" if r is not None else "n/a"
+            print(f"    {name:14} MAE {wavg(np.abs(err), w):5.2f} · bias {wavg(err, w):+5.2f} · r {rank}")
+
+    report("All holdout", holdout.week.notna())
+    for week in sorted(holdout.week.unique()):
+        report(week, holdout.week == week)
+    for board in sorted(holdout.split.unique()):
+        report(board, holdout.split == board)
+    print("  MAE and bias: PA-weighted runs per 700 PA relative to the same league/week/board.")
+    print("  Uses actual PA for qualification and weights; evaluates relative batting, not absolute forecasts or wins.")
+    print("  Tests the league fitting recipe only; upstream panel settings are not rewound to the cutoff.")
+    print("  (forward test: nothing written)")
+
+
+if args.backtest_from:
+    forward_backtest(args.backtest_from.isoformat())
+    raise SystemExit(0)
+
+
+cards = pool(h, ["form", "split"], MIN_PA)
+weeks = pool(h, ["form", "split", "week"], MIN_PA * 0.4)
 
 
 def cv(df, cols, key):
@@ -126,7 +208,7 @@ def cv(df, cols, key):
     for f in range(nf):
         tr, te = fold != f, fold == f
         b = wls(df[cols].values[tr], y[tr], w[tr])
-        pred[te] = np.column_stack([np.ones(te.sum()), df[cols].values[te]]) @ b
+        pred[te] = predict(df[cols].values[te], b)
     return wcorr(pred, y, w)
 
 
@@ -139,7 +221,7 @@ def by_week_detail(df, cols):
         if te.sum() < 10 or (~te).sum() < 30:
             continue
         b_ = wls(df[cols].values[~te], y[~te], w[~te])
-        pred = np.column_stack([np.ones(te.sum()), df[cols].values[te]]) @ b_
+        pred = predict(df[cols].values[te], b_)
         out[wk] = (round(wcorr(pred, y[te], w[te]), 3), int(te.sum()))
     return out
 

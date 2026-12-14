@@ -35,7 +35,7 @@ import Link from "next/link";
 import { desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cards, collectionCards, seriesMeta, tournaments, uploads } from "@/db/schema";
-import { projectCard, projectionEnvs, PIT_VL_SHARE, type HitterLine, type PitcherLine } from "@/lib/analytics/projections";
+import { projectCard, projectionEnvs, type HitterLine, type PitcherLine } from "@/lib/analytics/projections";
 import { eraFor, eraTable, parkFor } from "@/lib/analytics/tournament-env";
 import { armReads, envFitMaps, pitchLhbShareFor, referenceFits, type EnvFitInput } from "@/lib/analytics/env-fit";
 import { bothHands, loadObservedBook, observedRunsFrom, OBS_K_DEFAULT, seriesLevels, seriesSide } from "@/lib/analytics/observed-blend";
@@ -113,7 +113,7 @@ async function RankLine({ eventId, idsKey, cardId }: { eventId: number; idsKey: 
 /** The projected line beyond the headline stat: K/9, BB/9, HR/9 and WHIP for an arm; slash, K% and BB% for a bat. */
 function lineOf(p: NonNullable<ReturnType<typeof projectCard>>, lhp: number): string {
   if (p.kind === "pit") {
-    const L = p.lines.vL as PitcherLine, R = p.lines.vR as PitcherLine, b = (k: keyof PitcherLine) => PIT_VL_SHARE * L[k] + (1 - PIT_VL_SHARE) * R[k];
+    const L = p.lines.vL as PitcherLine, R = p.lines.vR as PitcherLine, b = (k: keyof PitcherLine) => p.leftShare * L[k] + (1 - p.leftShare) * R[k];
     return `K/9 ${b("k9").toFixed(1)} · BB/9 ${b("bb9").toFixed(1)} · HR/9 ${b("hr9").toFixed(2)} · WHIP ${b("whip").toFixed(2)}`;
   }
   const L = p.lines.vL as HitterLine, R = p.lines.vR as HitterLine, b = (k: keyof HitterLine) => lhp * L[k] + (1 - lhp) * R[k];
@@ -254,7 +254,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
       )}
 
       {hits.map((c) => {
-        const p = projectCard({ isPitcher: c.isPitcher ?? false, bats: c.bats, ratings: (c.ratings ?? {}) as Record<string, number> }, envs, lhp);
+        const p = projectCard({ isPitcher: c.isPitcher ?? false, bats: c.bats, throws: c.throws, ratings: (c.ratings ?? {}) as Record<string, number> }, envs, lhp);
         const model = reads(modelFits, c), blend = reads(playFits, c), o = observed.get(c.cardId);
         const rows = obsBy.get(c.cardId) ?? [];
         const isP = c.isPitcher ?? false;

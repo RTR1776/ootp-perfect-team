@@ -26,8 +26,8 @@
  * PT default (they fit 2010-2013); theme weeks jump (2026-08-23 fits 1959,
  * 2026-09-20 fits 1989). Each week is scored in its own environment: the
  * fitted year when league-era calls it a theme week, the PT default otherwise.
- * Without DATABASE_URL, only files are read and every week is scored in the
- * default, with a warning.
+ * Without DATABASE_URL, only files are read. Recorded theme weeks keep their
+ * known era; all other weeks use the default.
  *
  * Each row also carries scale_<rating>: what +10 of that rating is worth to an
  * average card in the week's environment, over what it is worth in the PT
@@ -85,7 +85,7 @@ async function envOf(week: string): Promise<{ year: number; themed: boolean }> {
 }
 
 async function main() {
-  if (!HAS_DB) console.warn("!! no DATABASE_URL: files only, every week scored in the PT default environment, theme weeks included");
+  if (!HAS_DB) console.warn("!! no DATABASE_URL: files only; known theme weeks use their recorded era, all others use the PT default");
   const jobs = new Map<string, Job>();
   if (existsSync(ROOT)) {
     for (const week of readdirSync(ROOT).sort()) {
