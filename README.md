@@ -14,6 +14,8 @@ since 2026-09-07. `Docs/PLAN.md` is the original design; `Docs/PROGRESS.md`
 and `Docs/HANDOFF - read me first.md` are history. Dated roster write-ups live
 in `Docs/Rosters/`; finished trackers and one-off reports in `Docs/Archive/`.
 
+**Current round:** [December projection and roster-builder handoff](Docs/Handoff%202026-12-13.md) covers setup, verification and next modeling steps.
+
 ## Quick start
 
 ```bash

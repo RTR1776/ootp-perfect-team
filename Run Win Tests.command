@@ -87,6 +87,6 @@ echo "What decides it: the whole team score on every export (ALL), then by how t
 awk '/^=== /{print "  " $0} /^whole score/{w=1; next} /^the offence term/{w=0} w && /^ +(ALL|cap events|slots events|cap [+] slots events|no cap, no slots) /{print "  " $0}' "$OUT"
 echo
 echo "Full result: Tourney Data/Win Tests/$(basename "$OUT")"
-echo "Next: double-click Push to GitHub.command and say yes to committing Tourney Data, so Claude can read it."
+echo "Keep raw exports local; share only a reviewed summary of the comparison."
 [ -z "$OOTP_NO_PAUSE" ] && open -e "$OUT" 2>/dev/null
 close 0
