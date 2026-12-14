@@ -1461,7 +1461,6 @@ export function RosterBuilder({
     finally { setSaving(false); }
   };
 
-  /** Load a saved roster onto the board, in its own shape and copies: one step, with a toast of what changed. */
   /** A saved roster's newer cards, best first on this event's scorer: "Steve Pearce (VAR), Joe Dugan (VAR) and 2 more". */
   const newCardsLine = (r: SavedRoster, max = 4): string => {
     const cards = (r.newCards ?? [])
@@ -1474,7 +1473,8 @@ export function RosterBuilder({
     return more > 0 ? `${names.join(", ")} and ${more} more` : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
   };
 
-  const loadSaved = (r: SavedRoster) => {
+  /** Resolve the same board for both the read-only comparison and the undoable load. */
+  const savedBoardPlan = (r: SavedRoster) => {
     const loaded: Slots = {};
     const savedForms: Record<number, boolean> = {};
     let maxBn = 0, maxSp = 0, maxRp = 0;
@@ -1498,6 +1498,11 @@ export function RosterBuilder({
     const switched = [...new Set(r.slots.map((s) => s.cardId))]
       .map((id) => basePool.find((x) => x.cardId === id))
       .filter((x): x is NonNullable<typeof x> => x != null && (savedForms[x.cardId] ? !x.variantOwned && x.baseOwned : !x.baseOwned && x.variantOwned));
+    return { next, savedForms, counts: c, switched, order: [...keys] };
+  };
+
+  const loadSaved = (r: SavedRoster) => {
+    const { next, savedForms, counts: c, switched } = savedBoardPlan(r);
     const switchedNote = switched.length ? ` Using the copy you own for ${switched.map((x) => x.name).join(", ")} (the saved copy is not in your collection); save again to keep it.` : "";
     const fresh = newCardsLine(r);
     const staleNote = fresh ? ` It was saved on the ${r.builtOn ? date(r.builtOn) : "older"} collection; since then you've got ${fresh}. Optimise to see what they add.` : "";
@@ -1752,7 +1757,7 @@ export function RosterBuilder({
             Drag cards onto slots, or between slots, to move them.
           </p>
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         {switching && <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-label="Loading tournament" />}
         <select
           aria-label="Tournament"
@@ -1773,6 +1778,11 @@ export function RosterBuilder({
             </optgroup>
           ))}
         </select>
+        {tournament && savedRosters.length > 0 && (
+          <a href="#saved-rosters" className="inline-flex min-h-9 items-center rounded-md border border-border px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+            Compare saved rosters
+          </a>
+        )}
         </div>
       </div>
 
@@ -2304,6 +2314,42 @@ export function RosterBuilder({
 
               <CardList slotOrder={slotOrder} slots={slots} byId={byId} />
 
+              {savedRosters.length > 0 && (
+                <section id="saved-rosters" aria-label="Saved rosters" tabIndex={-1} className="scroll-mt-16 rounded-lg border border-border p-3">
+                  <h2 className="mb-1 text-sm font-semibold">Saved rosters</h2>
+                  <p className="mb-2 text-xs text-muted-foreground">Compare with your board before loading. Loading is undoable and does not save or export.</p>
+                  <div className="space-y-2">
+                    {savedRosters.map((r) => {
+                      const plan = savedBoardPlan(r);
+                      const order = [...new Set([...slotOrder, ...plan.order])];
+                      const diff = boardDiff(slots, plan.next, order);
+                      const slotChanges = order.filter((key) => slots[key] !== plan.next[key]).length;
+                      const unavailable = [...new Set(Object.values(plan.next))].filter((id) => id != null && !byId.has(id)).length;
+                      const fresh = newCardsLine(r);
+                      return (
+                        <details key={`${tid}:${r.id}`} className="rounded-md border border-border">
+                          <summary className="min-h-10 cursor-pointer rounded-md p-2 text-xs leading-relaxed hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-primary">
+                            <span className="break-words font-semibold">{r.name}</span>
+                            {r.recommended && <Badge className="ml-1.5">Recommended</Badge>}
+                            <span className="block text-muted-foreground">{r.savedAt != null ? `Saved ${date(new Date(r.savedAt))} · ` : ""}{r.slots.length} saved slots</span>
+                          </summary>
+                          <div className="space-y-2 border-t border-border p-2 text-xs">
+                            <p><b>{slotChanges} {slotChanges === 1 ? "slot assignment changes" : "slot assignments change"}.</b> {diffText(diff, plan.next, order, nameOf)}</p>
+                            {unavailable > 0 && <p className="text-warning">{unavailable} {unavailable === 1 ? "card is" : "cards are"} missing from the current event pool.</p>}
+                            {plan.switched.length > 0 && <p className="text-warning">Uses an owned copy for {plan.switched.map((card) => card.name).join(", ")}.</p>}
+                            {fresh && <p className="text-muted-foreground">New eligible cards since this save: {fresh}.</p>}
+                            <p className="text-muted-foreground">This comparison is not a rules check. Load to check the roster under the current event rules.</p>
+                            <Button size="sm" variant="outline" className="min-h-9 w-full" disabled={!own || optimizing != null || saving} onClick={() => loadSaved(r)}>
+                              Load onto board<span className="sr-only">: {r.name}</span>
+                            </Button>
+                          </div>
+                        </details>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
               <div className="rounded-lg border border-border p-3">
                 <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Save · Export</div>
                 <div className="flex gap-2">
@@ -2318,23 +2364,6 @@ export function RosterBuilder({
                   Send to OOTP as a card filter
                 </Button>
                 <input ref={filterInput} type="file" className="hidden" onChange={onFilterFile} />
-                {savedRosters.length > 0 && (
-                  <div className="mt-2 flex flex-col gap-1">
-                    {savedRosters.map((r) => (
-                      <button key={r.id} onClick={() => loadSaved(r)} className="rounded border border-border px-2 py-1 text-left text-xs hover:bg-muted/50">
-                        {r.name} <span className="text-muted-foreground">({r.slots.length} slots)</span>
-                        {r.newCards && r.newCards.length > 0 && (
-                          <span
-                            className="ml-1.5 rounded bg-primary/15 px-1 text-[10px] font-semibold text-primary"
-                            title={`Saved on the ${r.builtOn ? date(r.builtOn) : "older"} collection. Cards you've got since that fit this event: ${newCardsLine(r, 12)}. Load it and Optimise to see what they add.`}
-                          >
-                            {r.newCards.length} new {r.newCards.length === 1 ? "card fits" : "cards fit"}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
 
             </div>
