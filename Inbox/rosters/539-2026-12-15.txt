@@ -1,0 +1,161 @@
+
+=== Tuesday Sporer's Sandlot ===
+PT default (2010) RE @ 2026 Comerica Park · DH on · value —–89 · cap none · 26 players
+R/G 4.49  AVG 0.245  OBP 0.317  SLG 0.401  K% 22.6  HR/PA 3.00%  preset Sabermetric
+sac bunt (1st & 2nd, 0 out) -0.033 runs · steal break-even 80.9% (0 out) / 77.8% (1 out)
+park: all-LHB lineup 4.44 R/G vs all-RHB 4.52 — 0.08 R/G swing toward RIGHT-handed bats
+card sets: Rookie Sensation, Historical All-Star, Snapshot only
+two-way: 4 cards also in the other role — Madison Bumgarner as bat, Bobby Witt Jr. as arm, Jose Oquendo as arm, Cole Carrigg as arm
+
+pool: 670 eligible owned cards — 387 bats (116L / 70S / 201R), 283 arms
+staff weights from sandlot's exports: SP 1.41, RP 0.37 (a lineup slot = 1)
+field (sandlot, 1 exports): 38% of batters faced thrown left-handed · 37% of PA by left-handed bats · 13.1 bats / 6 SP / 5.6 RP per team
+shape: 14 bats / 5 SP / 7 RP (2010–present) · out-of-position guard 60% of best · glove floor 60; SS 85; CF 90; 2B 85; RF 75 · defence priced in runs (fielding.json)
+observed play: 178 of 670 pool cards have innings on record (median 132 PA/BF); K = 1300 PA bats / 900 BF arms, own series only, each run weighed by age (half-life 30 days)
+field's average card here (292 cards played in sandlot, weighted by PA/BF): bat +12.0 vs RHP / +7.9 vs LHP, arm +8.3 — "fld" on each row is runs over that
+gloves ×0.81: balls in play in this environment against the fit's archive (fielding.ts gloveScale)
+team weights (2010 band): gloves ×2, framing ×1, starters ×1.5, pen ×2 against a bat run → glove ×1.62, SP 2.11, RP 0.74 (--no-team-weights to turn off)
+staff innings split over the arms carried: the field runs 4.8 SP / 5.7 RP → per SP ×0.96 (5 carried), per RP ×0.81 (7 carried)
+
++10 rating, runs/700 PA — LHB: Power +4.9  Avoid Ks +3.3  BABIP +1.8  Eye +1.1  Gap +0.8
+                          RHB: Power +5.1  Avoid Ks +3.3  BABIP +1.8  Eye +1.1  Gap +0.8
+                         arms: pHR +1.6  Stuff +1.6  pBABIP +1.0  Control +0.9
+seed: 539-seed.txt as is (26 players)
+seed: scores 437.0 before the climb
+staff polish, best 3 boards: λ 6.00 438.4 (no change); λ 0.50 437.0 (no change); λ 2.00 435.9 (no change)
+
+optimiser: 14 starts (λ + seed) hill-climbed; best 438.4 runs vs 396.4 greedy (+41.9; both less 25 a missing backup or long man), 33 moves from λ 6.00 (the seed's climb: 437.0)
+dual: from Madison Bumgarner in both roles: Madison Bumgarner in both, 433.1 runs
+dual: from Bobby Witt Jr. in both roles: Bobby Witt Jr. in both, 435.4 runs
+dual: from Jose Oquendo in both roles: Jose Oquendo in both, 429.7 runs
+dual: from Cole Carrigg in both roles: Cole Carrigg in both, 411.2 runs
+dual: no two-way card in both roles beats 438.4 runs (best Bobby Witt Jr. 435.4)
+
+--- lineup vs RHP ---   (name, value, bats, year, runs/700 PA on this board)
+R:C     Dillon Dingler              84  R  2026    +7.8 fld  -4.1  park:R DEF 133/133 +17.9  #87396
+R:1B    Pedro Alvarez               81  L  2013   +27.6 fld +15.6  park:L DEF  96/ 96 +3.9  #87062
+R:2B    Dickie Thon                 88  R  1983   +12.6 fld  +0.7  park:R DEF 133/133 +6.4  #86238
+R:3B    Josh Harrison               74  R  2014   +15.1 fld  +3.2  park:R DEF 105/108 +3.6  #87535
+R:SS    Jeremy Pena                 79  R  2022   +12.1 fld  +0.2  park:R DEF 116/116 +3.4  #87154
+R:LF    Andy Pages                  86  R  2026   +17.8 fld  +5.8  park:R DEF 152/153 +9.0  #87595
+R:CF    Carlos Gomez                79  R  2014   +15.3 fld  +3.4  park:R DEF 129/129 +2.5  #87418
+R:RF    Bo Jackson                  88  R  1989   +24.4 fld +12.4  park:R DEF 123/123 +4.4  #86966
+R:DH    Joey Votto (VAR)            84  L  2012   +26.0 fld +14.0  park:L  #87275
+
+--- lineup vs LHP ---
+L:C     Mike Zunino (VAR)           75  R  2021   +21.3 fld +13.3  park:R DEF  83/ 83 +17.9  #86431
+L:1B    Joey Votto (VAR)            84  L  2012   +14.7 fld  +6.7  park:L DEF  77/ 77 +0.1  #87275
+L:2B    Jose Oquendo                73  S  1988    +8.9 fld  +1.0  park:R DEF 139/139 +8.4  #85738
+L:3B    Josh Harrison               74  R  2014   +15.5 fld  +7.5  park:R DEF 105/108 +3.6  #87535
+L:SS    Jeremy Pena                 79  R  2022   +20.8 fld +12.8  park:R DEF 116/116 +3.4  #87154
+L:LF    Andy Pages                  86  R  2026   +29.6 fld +21.6  park:R DEF 152/153 +9.0  #87595
+L:CF    Carlos Gomez                79  R  2014   +21.5 fld +13.5  park:R DEF 129/129 +2.5  #87418
+L:RF    Jeff Francoeur (VAR)        81  R  2005   +25.4 fld +17.4  park:R DEF 149/149 +8.9  #86300
+L:DH    Ryan Braun                  74  R  2007   +40.4 fld +32.4  park:R  #87222
+
+--- batting order vs RHP --- (4.99 runs/game; The Book's order 4.99)
+  1. Joey Votto (VAR) DH
+  2. Andy Pages LF
+  3. Pedro Alvarez 1B
+  4. Bo Jackson RF
+  5. Dillon Dingler C
+  6. Dickie Thon 2B
+  7. Jeremy Pena SS
+  8. Josh Harrison 3B
+  9. Carlos Gomez CF
+
+--- batting order vs LHP --- (5.12 runs/game; The Book's order 5.12)
+  1. Andy Pages LF
+  2. Carlos Gomez CF
+  3. Ryan Braun DH
+  4. Jeff Francoeur (VAR) RF
+  5. Jeremy Pena SS
+  6. Jose Oquendo 2B
+  7. Mike Zunino (VAR) C
+  8. Josh Harrison 3B
+  9. Joey Votto (VAR) 1B
+
+--- rotation ---
+SP1     Hyun-jin Ryu                86  R  2019   +18.2 fld  +9.9   SP STM  86  #87534
+SP2     Francisco Liriano           75  L  2010   +18.0 fld  +9.7   SP STM  77  #87528
+SP3     James Paxton                88  L  2017   +16.3 fld  +8.0   SP STM  67  #87545
+SP4     Braxton Ashcraft            86  L  2026   +15.5 fld  +7.2   SP STM  79  #87597
+SP5     Danny Jackson               88  R  1985   +13.0 fld  +4.7   SP STM  86  #87052
+
+--- bullpen ---
+CL      J.A. Happ                   87  L  2015   +12.5 fld  +4.2   SP STM  62  #86352
+RP1     Heath Bell                  88  R  2007    +6.9 fld  -1.4   RP STM  19  #87209
+RP2     Kelvim Escobar              78  S  2007   +13.6 fld  +5.3   SP STM  76  #87207
+RP3     Gregg Olson (VAR)           88  R  1989    +5.7 fld  -2.6   CL STM  21  #86946
+RP4     John Lackey                 80  R  2002   +11.3 fld  +3.0   SP STM  68  #87075
+RP5     Mike Matthews (VAR)         77  L  2001    +4.3 fld  -4.0   RP STM  14  #87296
+RP6     Billy Swift                 77  R  1991    +4.3 fld  -4.0   CL STM  24  #87292
+
+--- bench ---
+BN1     Jonathan Lucroy             79  R  2014    +4.9 fld  -7.0  park:R  #87536
+BN2     Ryan Braun                  74  R  2007    +2.3 fld  -9.7  park:R  #87222
+BN3     Jose Oquendo                73  S  1988    -6.2 fld -18.1  park:L  #85738
+BN4     Jeff Francoeur (VAR)        81  R  2005    -7.2 fld -19.2  park:R  #86300
+BN5     Mike Zunino (VAR)           75  R  2021   -21.8 fld -33.8  park:R  #86431
+
+--- depth chart vs RHP --- (Utility 1 / Utility 2 off the bench; a defensive sub where his glove is 3+ runs a season better)
+  C   Dillon Dingler             U1 Jonathan Lucroy 104          U2 Mike Zunino (VAR) 83        
+  1B  Pedro Alvarez              U1 Joey Votto (VAR) 77          U2 Jose Oquendo 87             
+  2B  Dickie Thon                U1 Jose Oquendo 139             U2 -                           
+  3B  Josh Harrison              U1 Jose Oquendo 114             U2 -                           
+  SS  Jeremy Pena                U1 Jose Oquendo 117             U2 -                           
+  LF  Andy Pages                 U1 Jose Oquendo 113             U2 -                           
+  CF  Carlos Gomez               U1 Jose Oquendo 94              U2 -                           
+  RF  Bo Jackson                 U1 Jeff Francoeur (VAR) 149     U2 Jose Oquendo 104             def sub Jeff Francoeur (VAR) (+4.6)
+  pinch hitters: Jonathan Lucroy, Ryan Braun, Jose Oquendo, Jeff Francoeur (VAR) · pinch runners: Ryan Braun (SPE 80), Jeff Francoeur (VAR) (SPE 68), Jose Oquendo (SPE 49)
+
+--- depth chart vs LHP --- (Utility 1 / Utility 2 off the bench; a defensive sub where his glove is 3+ runs a season better)
+  C   Mike Zunino (VAR)          U1 Jonathan Lucroy 104          U2 Dillon Dingler 133          
+  1B  Joey Votto (VAR)           U1 Pedro Alvarez 96             U2 -                            def sub Pedro Alvarez (+3.8)
+  2B  Jose Oquendo               U1 Dickie Thon 133              U2 -                           
+  3B  Josh Harrison              U1 Pedro Alvarez 75             U2 -                           
+  SS  Jeremy Pena                U1 Dickie Thon 115              U2 -                           
+  LF  Andy Pages                 U1 Bo Jackson 116               U2 -                           
+  CF  Carlos Gomez               U1 Bo Jackson 103               U2 -                           
+  RF  Jeff Francoeur (VAR)       U1 Bo Jackson 123               U2 -                           
+  pinch hitters: Bo Jackson, Dickie Thon, Jonathan Lucroy, Dillon Dingler · pinch runners: Bo Jackson (SPE 119), Dickie Thon (SPE 83), Dillon Dingler (SPE 45)
+
+26 players · value 2123 · λ 6.000 · 5 variants
+vs RHP lineup: 2 of 9 bat from the left side (the platoon edge); this park favours right-handed bats
+
+--- order inputs (rostered bats) ---
+  Pedro Alvarez          L EYE 115 (125/112)  POW 197 (72/244)  K  62  BABIP  85  GAP  73  SPE  25
+  Joey Votto             L EYE 218 (194/226)  POW  87 (84/88)  K 105  BABIP 174  GAP 155  SPE  40
+  Bo Jackson             R EYE  90 (144/77)  POW 219 (194/228)  K  51  BABIP 128  GAP  76  SPE 119
+  Andy Pages             R EYE 124 (144/117)  POW 129 (155/120)  K 102  BABIP 109  GAP  90  SPE  87
+  Carlos Gomez           R EYE 118 (148/109)  POW 117 (133/112)  K  83  BABIP 124  GAP  96  SPE 123
+  Josh Harrison          R EYE  53 (59/51)  POW  79 (59/85)  K 129  BABIP 146  GAP 130  SPE  96
+  Dickie Thon            R EYE  98 (134/90)  POW 100 (75/113)  K 104  BABIP  88  GAP  97  SPE  83
+  Jeremy Pena            R EYE  59 (65/56)  POW 130 (134/128)  K  81  BABIP 136  GAP  80  SPE 111
+  Dillon Dingler         R EYE  70 (79/68)  POW 127 (69/152)  K  85  BABIP  85  GAP  83  SPE  45
+  Jonathan Lucroy        R EYE 118 (114/120)  POW  66 (21/74)  K 129  BABIP 114  GAP 133  SPE  39
+  Ryan Braun             R EYE  82 (147/63)  POW 158 (200/144)  K  62  BABIP 106  GAP  93  SPE  80
+  Jose Oquendo           S EYE 121 (81/138)  POW  50 (90/16)  K 146  BABIP 120  GAP  84  SPE  49
+  Jeff Francoeur         R EYE  49 (32/54)  POW 128 (183/109)  K  63  BABIP 115  GAP 142  SPE  68
+  Mike Zunino            R EYE 121 (140/114)  POW 163 (198/149)  K  34  BABIP  72  GAP  72  SPE  38
+LEGAL — every rule check passes
+
+--- roster check ---
+  ✓ staff 5 SP / 7 RP / 14 bats (caps: 5 SP, 7 RP, 12 arms) · field's best quarter (267 teams): 5.1 SP / 6.5 RP / 14.8 bats
+  ✓ starters' stamina Hyun-jin Ryu 86, Francisco Liriano 77, James Paxton 67, Braxton Ashcraft 79, Danny Jackson 86 (era floor 50)
+  ✓ stamina guys in the pen (45+): J.A. Happ 62, Kelvim Escobar 76, John Lackey 68
+  ✓ C  backup: vs RHP Mike Zunino 83, Jonathan Lucroy 104 · vs LHP Dillon Dingler 133, Jonathan Lucroy 104
+  ✓ 1B backup: vs RHP Joey Votto 77, Jose Oquendo 87 · vs LHP Pedro Alvarez 96
+  ✓ 2B backup: vs RHP Jose Oquendo 139 · vs LHP Dickie Thon 133
+  ✓ 3B backup: vs RHP Jose Oquendo 114 · vs LHP Pedro Alvarez 75
+  ✓ SS backup: vs RHP Jose Oquendo 117 · vs LHP Dickie Thon 115
+  ✓ LF backup: vs RHP Jose Oquendo 113 · vs LHP Bo Jackson 116
+  ✓ CF backup: vs RHP Jose Oquendo 94 · vs LHP Bo Jackson 103
+  ✓ RF backup: vs RHP Jose Oquendo 104, Jeff Francoeur 149 · vs LHP Bo Jackson 123
+(20 of 26 have a live ask in the last shop snapshot)
+objective: 438.4 weighted runs (bats 62/38 R/L, SP 2.1149999999999998, RP 0.74, bench 0.1, C rest 0.3)
+points: lineup(both boards, 13 bats) 1046 · rotation 423 · bullpen 575 · bench-only 79
+
+!! ratings past the curves' fitted range — the model extrapolates here, treat the number as a direction not a measurement:
+   Joey Votto               BABIP 174 (fitted 17–164)
+   Francisco Liriano        pBABIP 47 (fitted 50–175)
