@@ -2,9 +2,377 @@
  "_comment": "PT tournament slot id (first 3 digits of an event id) -> the filer's series slug. Built by reading ids off the Your Tournaments screen; grows every capture. An event id is <slot><4-digit run>, so 2110168 = slot 211 run 168 = tryinglookbusy_168.csv. This is what removes hand-typed run numbers.",
  "_source": "read from OOTP's Your Tournaments list 2026-08-31; slugs from File OOTP Exports.command",
  "_cutover": {
-  "refresh": "2026-09 (Silver + Perfect Draft); Bronze/Iron refreshed ~2026-08-26; Gold refreshed 2026-09-07 (slots 128/129/130/131/132/166/184/191 restated, 198 new); Diamond refreshed 2026-09-09 (slots 133/135/136/167/180 restated, 134/185 renamed, 192 removed, 199 new); Open refreshed 2026-09-15 (137/140/141/193 restated, 138/139/186/194 renamed)",
+  "refresh": "2026-09 (Silver + Perfect Draft); Bronze/Iron refreshed ~2026-08-26; Gold refreshed 2026-09-07 (slots 128/129/130/131/132/166/184/191 restated, 198 new); Diamond refreshed 2026-09-09 (slots 133/135/136/167/180 restated, 134/185 renamed, 192 removed, 199 new); Open refreshed 2026-09-15 (137/140/141/193 restated, 138/139/186/194 renamed); refresh-2026-12.json: 108/200/125/190/113/181/118/120/164/182/189/185/199/138/139/186/194/145/148/158 renamed",
   "rule": "A slot is REUSED when a tournament is renamed. Every file in Archive/Completed predates the Sep refresh, so old slugs stay valid for existing files. New runs on a renamed slot must use the new slug.",
   "renames": {
+   "108": {
+    "old": null,
+    "oldName": "Q-LowG-UnH+Snap+RS-1999-Bo5-T16-ID449",
+    "new": "diamondanalyticsquick",
+    "newName": "Diamond Analytics Era to Live-Plus Quick",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "113": {
+    "old": "ironstrikesback",
+    "oldName": "Daily Iron Strikes Back",
+    "new": "iron1970present",
+    "newName": "Daily Iron 1970-Present",
+    "lastOldRun": 267,
+    "firstNewRun": 268,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "118": {
+    "old": "bronzecuriosity",
+    "oldName": "Daily Bronze Only Curiosities",
+    "new": "bronzeupto1945",
+    "newName": "Daily Bronze Up to 1945 (PTCS 8 Replay)",
+    "lastOldRun": 267,
+    "firstNewRun": 268,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "returnofthebronze",
+     "oldName": "Daily Return of the Bronze",
+     "new": "bronzecuriosity",
+     "newName": "Daily Bronze Only Curiosities",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json"
+    }
+   },
+   "120": {
+    "old": "bronzeonlycapdaily",
+    "oldName": "Daily Bronze Only Cap",
+    "new": "bronzecapdaily2",
+    "newName": "Daily Bronze Cap",
+    "lastOldRun": 268,
+    "firstNewRun": 269,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "bronzecapdaily",
+     "oldName": "Daily Bronze Cap",
+     "new": "bronzeonlycapdaily",
+     "newName": "Daily Bronze Only Cap",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json"
+    }
+   },
+   "122": {
+    "old": "lowbronzedaily",
+    "oldName": "Daily Low Bronze",
+    "new": "lowbronzeonlydaily",
+    "newName": "Daily Low Bronze Only",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json"
+   },
+   "125": {
+    "old": "silveronlycapdaily",
+    "oldName": "Daily Silver Only Cap",
+    "new": "silvercapdaily2",
+    "newName": "Daily Silver Cap",
+    "lastOldRun": 267,
+    "firstNewRun": 268,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "silvercapdaily",
+     "oldName": "Daily Silver Cap",
+     "new": "silveronlycapdaily",
+     "newName": "Daily Silver Only Cap",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
+    }
+   },
+   "128": {
+    "old": "earlygold",
+    "oldName": "Daily Early Gold",
+    "new": "lowgoldonly",
+    "newName": "Daily Low Gold Only",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json (Gold, 2026-09-07); run numbers not yet observed"
+   },
+   "134": {
+    "old": "lowdiamonddaily",
+    "oldName": "Daily Low Diamond",
+    "new": "lowdiamondonly",
+    "newName": "Daily Low Diamond Only",
+    "lastOldRun": 177,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json (Diamond, 2026-09-09); 1340177 ran Sep 7 under the old name"
+   },
+   "138": {
+    "old": "earlyyearscap",
+    "oldName": "Daily Early Years Cap",
+    "new": "keepingit100cap",
+    "newName": "Daily Keeping it 100 Cap",
+    "lastOldRun": 263,
+    "firstNewRun": 264,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "openlowcap",
+     "oldName": "Daily Open Low Cap",
+     "new": "earlyyearscap",
+     "newName": "Daily Early Years Cap",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
+    }
+   },
+   "139": {
+    "old": "allstarhardwareslots",
+    "oldName": "Daily All-Star Hardware Slots",
+    "new": "cap95to101",
+    "newName": "Daily 95-101 Cap",
+    "lastOldRun": 264,
+    "firstNewRun": 265,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "ptcs4cap",
+     "oldName": "Daily PTCS 4 Replay Cap",
+     "new": "allstarhardwareslots",
+     "newName": "All-Star Hardware Slots",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
+    }
+   },
+   "145": {
+    "old": "upto1969weekly",
+    "oldName": "Tuesday Dead Silver Walking",
+    "new": "silverchildhoodweekly",
+    "newName": "Tuesday Silver Childhood",
+    "lastOldRun": 37,
+    "firstNewRun": 38,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "148": {
+    "old": "1950tonow",
+    "oldName": "Wednesday 1950 to Now",
+    "new": "rookiehardwareweekly",
+    "newName": "Wednesday Rookie Hardware",
+    "lastOldRun": 37,
+    "firstNewRun": 38,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "158": {
+    "old": "bronzecapweekly",
+    "oldName": "Saturday Bronze Cap",
+    "new": "bronzerookieallstarscap",
+    "newName": "Saturday Bronze Rookie All-Stars Heroes Cap",
+    "lastOldRun": 38,
+    "firstNewRun": 39,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "164": {
+    "old": "bronze10to50",
+    "oldName": "Daily Bronze 1910-59",
+    "new": "bronze1946to2025",
+    "newName": "Daily Bronze 1946-2025",
+    "lastOldRun": 263,
+    "firstNewRun": 264,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "bronzesequel",
+     "oldName": "Daily Bronze The Sequel",
+     "new": "bronze10to50",
+     "newName": "Daily Bronze 1910-59",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json"
+    }
+   },
+   "165": {
+    "old": "silverslamboree",
+    "oldName": "Daily Silver Slamboree",
+    "new": "silversnapshots",
+    "newName": "Daily Silver Snapshots",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
+   },
+   "166": {
+    "old": "lgretro",
+    "oldName": "Daily Low Gold Retrospecticus",
+    "new": "goldenage",
+    "newName": "Daily Golden Age",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json (Gold, 2026-09-07); run numbers not yet observed"
+   },
+   "181": {
+    "old": "ptcs2iron",
+    "oldName": "Daily PTCS 2 Iron Replay",
+    "new": "ironupto1969",
+    "newName": "Daily Iron Up to 1969",
+    "lastOldRun": 251,
+    "firstNewRun": 252,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "ironheart",
+     "oldName": "Daily Iron Heart",
+     "new": "ptcs2iron",
+     "newName": "PTCS 2 Iron Replay",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json"
+    }
+   },
+   "182": {
+    "old": "bronzeootp",
+    "oldName": "Daily Bronze OOTP Era",
+    "new": "bronzeheart2",
+    "newName": "Daily Bronze Heart",
+    "lastOldRun": 251,
+    "firstNewRun": 252,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "bronzeheart",
+     "oldName": "Daily Bronze Heart",
+     "new": "bronzeootp",
+     "newName": "Daily Bronze OOTP Era",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json"
+    }
+   },
+   "183": {
+    "old": "silverheart",
+    "oldName": "Daily Silver Heart",
+    "new": "roaringsilvers",
+    "newName": "Daily Roaring Silvers",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
+   },
+   "185": {
+    "old": "diamondupto1969",
+    "oldName": "Daily Diamond Up to 1969",
+    "new": "diamond1970to99",
+    "newName": "Daily Diamond 1970-99",
+    "lastOldRun": 250,
+    "firstNewRun": 251,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "diamondheart",
+     "oldName": "Daily Diamond Heart",
+     "new": "diamondupto1969",
+     "newName": "Daily Diamond Up to 1969",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json (Diamond, 2026-09-09); run numbers not yet observed"
+    }
+   },
+   "186": {
+    "old": "liveplus",
+    "oldName": "Daily Live Plus",
+    "new": "open1920to69",
+    "newName": "Daily 1920-69",
+    "lastOldRun": 250,
+    "firstNewRun": 251,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "openheart",
+     "oldName": "Daily Open Heart",
+     "new": "liveplus",
+     "newName": "Daily Live Plus",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
+    }
+   },
+   "189": {
+    "old": "bronzeptcs3",
+    "oldName": "Daily Bronze PTCS 3 Replay Slots",
+    "new": "lowbronzecap",
+    "newName": "Daily Low Bronze Cap",
+    "lastOldRun": 194,
+    "firstNewRun": 195,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "bronzeptcs2",
+     "oldName": "Daily Bronze PTCS 2 Replay Slots",
+     "new": "bronzeptcs3",
+     "newName": "Daily Bronze PTCS 3 Replay Slots",
+     "lastOldRun": null,
+     "firstNewRun": 98
+    }
+   },
+   "190": {
+    "old": "silverfriendsslots",
+    "oldName": "Daily Silver & Friends Slots",
+    "new": "silveranalytics",
+    "newName": "Daily Silver Analytics Era to Live-Plus",
+    "lastOldRun": 194,
+    "firstNewRun": 195,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "silverandfriends",
+     "oldName": "Daily Silver & Friends Deadball Slots",
+     "new": "silverfriendsslots",
+     "newName": "Daily Silver & Friends Slots",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
+    }
+   },
+   "191": {
+    "old": "goldenchildhood",
+    "oldName": "Daily Sporer's Golden Childhood",
+    "new": "highsilverlowgoldcap",
+    "newName": "Daily High Silver-Low Gold Cap",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json (Gold, 2026-09-07); run numbers not yet observed"
+   },
+   "194": {
+    "old": "late1900s",
+    "oldName": "Daily Late 1900s",
+    "new": "open1970present",
+    "newName": "Daily 1970-Present",
+    "lastOldRun": 194,
+    "firstNewRun": 195,
+    "note": "from Tourney Data/refresh-2026-12.json",
+    "previous": {
+     "old": "neldaily",
+     "oldName": "Daily Negro Leagues",
+     "new": "late1900s",
+     "newName": "Daily Late 1900s",
+     "lastOldRun": null,
+     "firstNewRun": null,
+     "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
+    }
+   },
+   "199": {
+    "old": "diamond1990onward",
+    "oldName": "Daily Diamond 1990 Onward",
+    "new": "diamondstarspangled",
+    "newName": "Daily Diamond Star-Spangled Negro Leagues",
+    "lastOldRun": 88,
+    "firstNewRun": 89,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "200": {
+    "old": null,
+    "oldName": "",
+    "new": "deadballquickslots",
+    "newName": "Deadball Quick Slots",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-12.json"
+   },
+   "206": {
+    "old": "bagels",
+    "oldName": "EVCinNYC Bagels and Schmear",
+    "new": "bagelsschmearevcinnyc",
+    "newName": "Daily Bagels and Schmear with EVCinNYC",
+    "lastOldRun": null,
+    "firstNewRun": null,
+    "note": "from Tourney Data/refresh-2026-09.json"
+   },
    "211": {
     "old": "tryinglookbusy",
     "oldName": "Daily Trying to Look Busy - D&G",
@@ -21,6 +389,14 @@
     "lastOldRun": 167,
     "firstNewRun": 171
    },
+   "236": {
+    "old": "thursdayovernightundercove",
+    "oldName": "Thursday Overnight Under the Covers",
+    "new": "overnightcovers",
+    "newName": null,
+    "lastOldRun": null,
+    "firstNewRun": null
+   },
    "254": {
     "old": "eveningmixedbag",
     "oldName": "Daily Evening Mixed Bag",
@@ -36,221 +412,25 @@
     "newName": "Daily Perfectly Silver",
     "lastOldRun": null,
     "firstNewRun": 161
-   },
-   "189": {
-    "old": "bronzeptcs2",
-    "oldName": "Daily Bronze PTCS 2 Replay Slots",
-    "new": "bronzeptcs3",
-    "newName": "Daily Bronze PTCS 3 Replay Slots",
-    "lastOldRun": null,
-    "firstNewRun": 98
-   },
-   "125": {
-    "old": "silvercapdaily",
-    "oldName": "Daily Silver Cap",
-    "new": "silveronlycapdaily",
-    "newName": "Daily Silver Only Cap",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
-   },
-   "165": {
-    "old": "silverslamboree",
-    "oldName": "Daily Silver Slamboree",
-    "new": "silversnapshots",
-    "newName": "Daily Silver Snapshots",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
-   },
-   "183": {
-    "old": "silverheart",
-    "oldName": "Daily Silver Heart",
-    "new": "roaringsilvers",
-    "newName": "Daily Roaring Silvers",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
-   },
-   "190": {
-    "old": "silverandfriends",
-    "oldName": "Daily Silver & Friends Deadball Slots",
-    "new": "silverfriendsslots",
-    "newName": "Daily Silver & Friends Slots",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json; run numbers not yet observed"
-   },
-   "118": {
-    "old": "returnofthebronze",
-    "oldName": "Daily Return of the Bronze",
-    "new": "bronzecuriosity",
-    "newName": "Daily Bronze Only Curiosities",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "120": {
-    "old": "bronzecapdaily",
-    "oldName": "Daily Bronze Cap",
-    "new": "bronzeonlycapdaily",
-    "newName": "Daily Bronze Only Cap",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "122": {
-    "old": "lowbronzedaily",
-    "oldName": "Daily Low Bronze",
-    "new": "lowbronzeonlydaily",
-    "newName": "Daily Low Bronze Only",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "139": {
-    "old": "ptcs4cap",
-    "oldName": "Daily PTCS 4 Replay Cap",
-    "new": "allstarhardwareslots",
-    "newName": "All-Star Hardware Slots",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
-   },
-   "164": {
-    "old": "bronzesequel",
-    "oldName": "Daily Bronze The Sequel",
-    "new": "bronze10to50",
-    "newName": "Daily Bronze 1910-59",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "181": {
-    "old": "ironheart",
-    "oldName": "Daily Iron Heart",
-    "new": "ptcs2iron",
-    "newName": "PTCS 2 Iron Replay",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "182": {
-    "old": "bronzeheart",
-    "oldName": "Daily Bronze Heart",
-    "new": "bronzeootp",
-    "newName": "Daily Bronze OOTP Era",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "206": {
-    "old": "bagels",
-    "oldName": "EVCinNYC Bagels and Schmear",
-    "new": "bagelsschmearevcinnyc",
-    "newName": "Daily Bagels and Schmear with EVCinNYC",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json"
-   },
-   "236": {
-    "old": "thursdayovernightundercove",
-    "oldName": "Thursday Overnight Under the Covers",
-    "new": "overnightcovers",
-    "newName": null,
-    "lastOldRun": null,
-    "firstNewRun": null
-   },
-   "186": {
-    "old": "openheart",
-    "oldName": "Daily Open Heart",
-    "new": "liveplus",
-    "newName": "Daily Live Plus",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
-   },
-   "128": {
-    "old": "earlygold",
-    "oldName": "Daily Early Gold",
-    "new": "lowgoldonly",
-    "newName": "Daily Low Gold Only",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Gold, 2026-09-07); run numbers not yet observed"
-   },
-   "166": {
-    "old": "lgretro",
-    "oldName": "Daily Low Gold Retrospecticus",
-    "new": "goldenage",
-    "newName": "Daily Golden Age",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Gold, 2026-09-07); run numbers not yet observed"
-   },
-   "191": {
-    "old": "goldenchildhood",
-    "oldName": "Daily Sporer's Golden Childhood",
-    "new": "highsilverlowgoldcap",
-    "newName": "Daily High Silver-Low Gold Cap",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Gold, 2026-09-07); run numbers not yet observed"
-   },
-   "134": {
-    "old": "lowdiamonddaily",
-    "oldName": "Daily Low Diamond",
-    "new": "lowdiamondonly",
-    "newName": "Daily Low Diamond Only",
-    "lastOldRun": 177,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Diamond, 2026-09-09); 1340177 ran Sep 7 under the old name"
-   },
-   "185": {
-    "old": "diamondheart",
-    "oldName": "Daily Diamond Heart",
-    "new": "diamondupto1969",
-    "newName": "Daily Diamond Up to 1969",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Diamond, 2026-09-09); run numbers not yet observed"
-   },
-   "138": {
-    "old": "openlowcap",
-    "oldName": "Daily Open Low Cap",
-    "new": "earlyyearscap",
-    "newName": "Daily Early Years Cap",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
-   },
-   "194": {
-    "old": "neldaily",
-    "oldName": "Daily Negro Leagues",
-    "new": "late1900s",
-    "newName": "Daily Late 1900s",
-    "lastOldRun": null,
-    "firstNewRun": null,
-    "note": "from Tourney Data/refresh-2026-09.json (Open, 2026-09-15); run numbers not yet observed"
    }
   }
  },
  "_derived": "Slots without a hand-read entry were matched by title against the newest community dumps (pt27_*_dump_20260831.csv) on 2026-09-05. Hand-read entries always win: where they disagree the dump still carries the pre-refresh title.",
  "111": "ironlunch",
  "112": "lateiron",
- "113": "ironstrikesback",
+ "113": "iron1970present",
  "114": "dankdaily",
  "115": "ironcapdaily",
  "116": "liveirondaily",
  "117": "earlybronze",
- "118": "bronzecuriosity",
+ "118": "bronzeupto1945",
  "119": "latebronze",
- "120": "bronzeonlycapdaily",
+ "120": "bronzecapdaily2",
  "121": "livebronzedaily",
  "122": "lowbronzeonlydaily",
  "123": "earlysilver",
  "124": "latesilver",
- "125": "silveronlycapdaily",
+ "125": "silvercapdaily2",
  "126": "livesilverdaily",
  "127": "silverslotsdaily",
  "128": "lowgoldonly",
@@ -263,17 +443,17 @@
  "135": "diamondcapdaily",
  "136": "livediamonddaily",
  "137": "liveopendaily",
- "138": "earlyyearscap",
- "139": "allstarhardwareslots",
+ "138": "keepingit100cap",
+ "139": "cap95to101",
  "140": "wideopen",
  "141": "openslotsdaily",
  "142": "bronzeweekly",
  "143": "wonkyslots",
  "144": "goldfloorcapweekly",
- "145": "upto1969weekly",
+ "145": "silverchildhoodweekly",
  "146": "liveweekly",
  "147": "sandlot",
- "148": "1950tonow",
+ "148": "rookiehardwareweekly",
  "149": "diamondweekly",
  "150": "deadballweekly",
  "151": "silverweekly",
@@ -283,31 +463,31 @@
  "155": "lowironweekly",
  "156": "liveslotsweekly",
  "157": "ironweekly",
- "158": "bronzecapweekly",
+ "158": "bronzerookieallstarscap",
  "159": "diamondvariety",
  "160": "highironfloorgoldceilingweekly",
  "161": "openslotsweekly",
  "162": "openweekly",
  "163": "irondreamland",
- "164": "bronze10to50",
+ "164": "bronze1946to2025",
  "165": "silversnapshots",
  "166": "goldenage",
  "167": "diamondsforever",
  "180": "diamondslotsdaily",
- "181": "ptcs2iron",
- "182": "bronzeootp",
+ "181": "ironupto1969",
+ "182": "bronzeheart2",
  "183": "roaringsilvers",
  "184": "goldenheart",
- "185": "diamondupto1969",
- "186": "liveplus",
+ "185": "diamond1970to99",
+ "186": "open1920to69",
  "187": "c4q1",
  "188": "ironandfriends",
- "189": "bronzeptcs3",
- "190": "silverfriendsslots",
+ "189": "lowbronzecap",
+ "190": "silveranalytics",
  "191": "highsilverlowgoldcap",
  "192": "diamondandfriends",
  "193": "timetravelersslots",
- "194": "late1900s",
+ "194": "open1970present",
  "195": "nelslotsweekly",
  "197": "lowsilveronly",
  "198": "goldstandard",
@@ -369,5 +549,7 @@
  "262": "saturdayaroundhornafterdar",
  "263": "wednesdayaroundgold",
  "264": "thursdaymodifiedperfectlyiron",
- "199": "diamond1990onward"
+ "199": "diamondstarspangled",
+ "108": "diamondanalyticsquick",
+ "200": "deadballquickslots"
 }

@@ -213,3 +213,27 @@ test("armReads recovers an arm's vs-right read from the both-hands and vs-left r
   assert.ok(Math.abs(reads.vR - (blend + 0.66 * (rR - blend))) < 1e-9, `vR ${reads.vR}`);
   assert.ok(reads.vR > reads.all && reads.all > reads.vL, "weaker against lefties here");
 });
+
+test("an arm works both sides of the park: in a right-handed park a right-hander gains on a left-hander with the same ratings", async () => {
+  const { parkRow } = await import("./runenv-view");
+  const park = parkRow("Fenway Park", 1945)!;
+  assert.ok(park, "1945 Fenway on file");
+  const flat: Record<string, number> = { Stamina: 80 };
+  for (const k of ["Stuff", "Control", "pHR", "pBABIP"]) for (const s of ["", " vL", " vR"]) flat[k + s] = 110;
+  const arm = (id: number, throws: string) => ({ cardId: id, isPitcher: true, bats: null, throws, role: "SP", ratings: flat });
+  const pool = [arm(1, "L"), arm(2, "R")];
+  const era = eraTable["1948"] ?? eraTable["0"];
+  const o = { era: era.rates, park, leagueLhbShare: 0.35, roleTrust: 0.25 } as const;
+  const fit = envFitMaps(pool, o);
+  const gap = fit.runsR.get(2)! - fit.runsR.get(1)!;
+  assert.ok(gap > 0.5 && gap < 2, `right-hander's edge ${gap}`);
+  // No park, no edge: the hands differ only by the park they work in.
+  const none = envFitMaps(pool, { ...o, park: null });
+  assert.ok(Math.abs(none.runsR.get(2)! - none.runsR.get(1)!) < 1e-9);
+  // A left-hander sees the mix (35% lefties), so his offset is about nil: he prices as every arm does at that one share.
+  const atMix = envFitMaps(pool, { ...o, pitchLhbShare: 0.35 });
+  assert.ok(Math.abs(fit.runsR.get(1)! - atMix.runsR.get(1)!) < 0.05, `left-hander moved ${fit.runsR.get(1)! - atMix.runsR.get(1)!}`);
+  // The right-hander is better against lefties here (their side of the park is the pitcher's), and armReads still holds.
+  const reads = armReads(fit.runsR.get(2)!, fit.runsL.get(2)!, pitchLhbShareFor("R"));
+  assert.ok(reads.vL > reads.vR, `vL ${reads.vL} vR ${reads.vR}`);
+});

@@ -45,6 +45,9 @@ export interface EnvFitInput {
   throws: string | null;
 }
 
+/** How far an arm's split moves off his both-hands read (see runsOf in envFitMaps). */
+const SPLIT_TRUST = 0.66;
+
 /**
  * An arm's three reads from envFitMaps' two. runsR is the one number a roster
  * prices him on (his vL and vR lines blended by `pl`, pitchLhbShareFor his
@@ -302,7 +305,6 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
        * platoon arm large while flattening the small calls the data says carry
        * nothing.
        */
-      const SPLIT_TRUST = 0.66;
       return role + blend + SPLIT_TRUST * ((board === "L" ? rL : blend) - blend);
     }
     const env = batsLeftOn(c.bats, board) ? envLeft : envRight;
@@ -343,7 +345,23 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
   const extra = (c: EnvFitInput, board: "R" | "L"): number => {
     if (o.calibrate === false) return 0;
     const term = o.tournamentTerms ? tournamentTermRuns(c) : 0;
-    return c.isPitcher ? term : (batsLeftOn(c.bats, board) ? handOff.L : handOff.R) + term;
+    if (!c.isPitcher) return (batsLeftOn(c.bats, board) ? handOff.L : handOff.R) + term;
+    /**
+     * An arm works both sides of the park too. His lines are priced in the
+     * field's mixed park (envPitch), so without this a right-hander, who sees
+     * half his batters from the left, was charged the mixed park for all of
+     * them. He gets the same hand offsets a bat does, at the same trust, blended
+     * by the share of lefties his hand faces: a run a park gives the batter is a
+     * run it takes from the pitcher facing him. At the default shares a
+     * left-hander's offset is about nil (he sees 35% lefties, the mix), so the
+     * change moves right-handers against left-handers. 1945 Fenway, 1948 RE
+     * (0.94 R/G toward right-handed bats): a right-hander +1.0 runs per 700 on
+     * a left-hander; 1911 Polo Grounds +1.9; 2026 PNC Field (toward left-handed
+     * bats) -1.3. Raised by L.J. 2026-12-07 on Daily Low Gold Only.
+     */
+    const pl = o.pitchLhbShare ?? pitchLhbShareFor(c.throws);
+    const both = pl * handOff.L + (1 - pl) * handOff.R;
+    return term - (board === "R" ? both : both + SPLIT_TRUST * (handOff.L - both));
   };
   for (const c of pool) {
     let r = runsOf(c, "R"), l = runsOf(c, "L");

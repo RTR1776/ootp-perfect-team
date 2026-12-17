@@ -37,7 +37,7 @@ const val = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? a
 const DIR = path.resolve(val("dir") ?? "../Archive/Completed");
 const DRY = argv.includes("--dry");
 /** First run on file in each series' current format (Docs/Draft Helper 2026-10-26.md). */
-const CURRENT_SINCE: Record<string, number> = { "5ldeadball": 219, "6lpowerplay": 222 };
+const CURRENT_SINCE: Record<string, number> = { "5ldeadball": 219, "6lpowerplay": 272 };
 const OUT = path.resolve("src/data/draft-study.json");
 /** The last day the exports speak for: cards first listed after it can't be in them. Default yesterday (Chicago). */
 const THROUGH = val("through") ?? new Date(Date.now() - 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });

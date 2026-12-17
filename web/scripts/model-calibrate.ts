@@ -104,8 +104,15 @@ async function main() {
   })), { era: era.rates, park: null, roleTrust: 0.25, calibrate: false });
   const byId = new Map(universe.map((c) => [c.cardId, c]));
 
-  const lines = asRows(await db.execute(sql`
-    select series, card_id, is_variant, ratings, is_pitcher, pa, ip, woba, fip, (counters->>'BF')::float bf from observed_card_stats`));
+  // Read in parts: the whole table in one response passed Neon's 64 MB HTTP cap
+  // (HTTP 507) around 11-22, and every calibration since then failed on it.
+  const PARTS = 8;
+  const lines: any[] = [];
+  for (let k = 0; k < PARTS; k++) {
+    lines.push(...asRows(await db.execute(sql`
+      select series, card_id, is_variant, ratings, is_pitcher, pa, ip, woba, fip, (counters->>'BF')::float bf
+      from observed_card_stats where card_id % ${PARTS} = ${k}`)));
+  }
   /*
    * A variant line is scored at the ratings its copies played with (2026-10-17
    * audit: variants are a quarter of all play and run 4-5 points over the base

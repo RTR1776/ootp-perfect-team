@@ -13,6 +13,8 @@ test("each event lands in one picker group", () => {
   assert.equal(eventGroupOf(ev("Bronze Quick")), "Quicks");
   assert.equal(eventGroupOf(ev("Daily All-Gold", { isDraft: true })), "Perfect Drafts", "a draft is a draft, whatever its name");
   assert.equal(eventGroupOf(ev("PTCS 7 Diamond")), "Specials");
+  assert.equal(eventGroupOf(ev("PTCS 9 Championship - Iron")), "PTCS 9 Championship");
+  assert.equal(eventGroupOf(ev("PTCS 9 Championship - PD Daily", { isDraft: true })), "PTCS 9 Championship", "a championship's draft stays with its brackets");
 });
 
 test("EF and retired events are in no picker", () => {
@@ -27,4 +29,13 @@ test("groups come in the fixed order, and `first` leads", () => {
   assert.deepEqual(plain[0].items, ["Daily Iron", "Daily Iron Cap"], "catalogue order within a group");
   const drafts = groupEvents(catalog, (c) => c.name, { first: ["Perfect Drafts"] });
   assert.deepEqual(drafts.map((g) => g.label), ["Perfect Drafts", "Dailies — Iron", "Weeklies — Monday", "Specials"]);
+});
+
+test("a championship leads the picker, its brackets and drafts together", () => {
+  const catalog = [ev("Daily Iron"), ev("PTCS 9 Championship - Open"), ev("Monday Madness"), ev("PTCS 9 Championship - PD Daily", { isDraft: true }), ev("Daily All-Gold", { isDraft: true })];
+  const groups = groupEvents(catalog, (c) => c.name);
+  assert.deepEqual(groups.map((g) => g.label), ["PTCS 9 Championship", "Dailies — Iron", "Weeklies — Monday", "Perfect Drafts"]);
+  assert.deepEqual(groups[0].items, ["PTCS 9 Championship - Open", "PTCS 9 Championship - PD Daily"]);
+  const played = groupEvents(catalog, (c) => c.name, { first: ["Perfect Drafts"] });
+  assert.equal(played[1].label, "PTCS 9 Championship", "`first` still leads, the championship next");
 });

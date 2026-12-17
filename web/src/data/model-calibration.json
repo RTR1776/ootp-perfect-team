@@ -1,328 +1,340 @@
 {
-  "fittedAt": "2026-11-22",
+  "fittedAt": "2026-12-17",
   "minN": 300,
   "frame": "within-series: card's observed runs above its field vs model runs above the field's model mean; PT default engine, neutral park, roleTrust 0.25",
   "hit": {
-    "lines": 15819,
-    "cards": 1762,
-    "n": 33933457,
-    "slope": 0.4961,
-    "intercept": 0.348,
-    "r": 0.6299,
-    "rmse": 9.77,
-    "sdModel": 15.97,
-    "sdObs": 12.57,
+    "lines": 19081,
+    "cards": 1980,
+    "n": 41670066,
+    "slope": 0.4865,
+    "intercept": 0.35,
+    "r": 0.6295,
+    "rmse": 10.04,
+    "sdModel": 16.72,
+    "sdObs": 12.92,
     "applied": true,
     "bend": {
       "at": 16,
-      "below": 0.6544,
-      "above": 0.3438,
+      "below": 0.65,
+      "above": 0.3428,
       "heldOutBetter": 40,
       "heldOutOf": 40,
-      "gain": 0.2038,
+      "gain": 0.1974,
       "applied": true
     },
     "deciles": [
       {
-        "n": 1582,
-        "model": -29.4,
-        "observed": -17
+        "n": 1909,
+        "model": -30.4,
+        "observed": -16.9
       },
       {
-        "n": 1582,
-        "model": -18.4,
-        "observed": -11
+        "n": 1909,
+        "model": -19,
+        "observed": -11.5
       },
       {
-        "n": 1582,
-        "model": -12.8,
-        "observed": -7.1
+        "n": 1909,
+        "model": -13.4,
+        "observed": -7.3
       },
       {
-        "n": 1582,
-        "model": -8.6,
-        "observed": -3.9
+        "n": 1909,
+        "model": -9,
+        "observed": -3.7
       },
       {
-        "n": 1582,
-        "model": -4.7,
-        "observed": -1.2
+        "n": 1909,
+        "model": -5,
+        "observed": -1.3
       },
       {
-        "n": 1582,
-        "model": -1,
-        "observed": 1.1
+        "n": 1909,
+        "model": -1.1,
+        "observed": 0.9
       },
       {
-        "n": 1582,
-        "model": 2.8,
+        "n": 1909,
+        "model": 3,
         "observed": 2.9
       },
       {
-        "n": 1582,
-        "model": 7.2,
-        "observed": 4.9
+        "n": 1909,
+        "model": 7.5,
+        "observed": 4.8
       },
       {
-        "n": 1582,
-        "model": 13.2,
-        "observed": 7.9
+        "n": 1909,
+        "model": 13.8,
+        "observed": 8.3
       },
       {
-        "n": 1581,
-        "model": 31.1,
-        "observed": 13.8
+        "n": 1900,
+        "model": 33.9,
+        "observed": 14.7
       }
     ],
     "byRelease": [
       {
         "key": "2026-03",
-        "cards": 742,
-        "n": 7042087,
-        "resid": -2.7
+        "cards": 783,
+        "n": 7586835,
+        "resid": -2.8
       },
       {
         "key": "2026-04",
-        "cards": 124,
-        "n": 2842535,
-        "resid": 0.4
+        "cards": 126,
+        "n": 3121972,
+        "resid": 0.2
       },
       {
         "key": "2026-05",
-        "cards": 103,
-        "n": 2122246,
+        "cards": 110,
+        "n": 2297261,
         "resid": 0.2
       },
       {
         "key": "2026-06",
-        "cards": 126,
-        "n": 3245582,
+        "cards": 128,
+        "n": 3570836,
         "resid": 1.4
       },
       {
         "key": "2026-07",
-        "cards": 154,
-        "n": 6332492,
-        "resid": 1.2
+        "cards": 158,
+        "n": 7105068,
+        "resid": 1.4
       },
       {
         "key": "2026-08",
         "cards": 137,
-        "n": 5663888,
+        "n": 6699396,
         "resid": -0.2
       },
       {
         "key": "2026-09",
-        "cards": 167,
-        "n": 4551762,
-        "resid": 1.2
+        "cards": 171,
+        "n": 6005794,
+        "resid": 0.7
       },
       {
         "key": "2026-10",
-        "cards": 158,
-        "n": 1943645,
-        "resid": 0.5
+        "cards": 167,
+        "n": 3812745,
+        "resid": 0.3
       },
       {
         "key": "2026-11",
-        "cards": 51,
-        "n": 189220,
-        "resid": -1.2
+        "cards": 140,
+        "n": 1285100,
+        "resid": 1.4
+      },
+      {
+        "key": "2026-12",
+        "cards": 60,
+        "n": 185059,
+        "resid": 2.3
       }
     ],
     "byTier": [
       {
         "key": "B",
-        "cards": 348,
-        "n": 5870803,
+        "cards": 382,
+        "n": 7844909,
         "resid": 0.7
       },
       {
         "key": "D",
-        "cards": 275,
-        "n": 7708534,
-        "resid": 0.1
+        "cards": 299,
+        "n": 8733046,
+        "resid": 0.2
       },
       {
         "key": "G",
-        "cards": 340,
-        "n": 6636831,
-        "resid": -0.3
+        "cards": 369,
+        "n": 7668448,
+        "resid": -0.5
       },
       {
         "key": "I",
-        "cards": 289,
-        "n": 2936836,
-        "resid": -1
+        "cards": 356,
+        "n": 4188338,
+        "resid": -0.8
       },
       {
         "key": "P",
-        "cards": 179,
-        "n": 4131824,
-        "resid": -0.3
+        "cards": 203,
+        "n": 4993206,
+        "resid": -0.1
       },
       {
         "key": "S",
-        "cards": 331,
-        "n": 6648629,
-        "resid": 0.2
+        "cards": 371,
+        "n": 8242119,
+        "resid": 0.1
       }
     ]
   },
   "pit": {
-    "lines": 13424,
-    "cards": 1519,
-    "n": 35374896,
-    "slope": 0.6255,
-    "intercept": 0.149,
-    "r": 0.6689,
-    "rmse": 5.89,
-    "sdModel": 8.47,
-    "sdObs": 7.92,
+    "lines": 16279,
+    "cards": 1684,
+    "n": 43412635,
+    "slope": 0.6131,
+    "intercept": 0.154,
+    "r": 0.6695,
+    "rmse": 6,
+    "sdModel": 8.82,
+    "sdObs": 8.08,
     "applied": true,
     "deciles": [
       {
-        "n": 1343,
-        "model": -19.5,
-        "observed": -11.2
+        "n": 1628,
+        "model": -20,
+        "observed": -11.8
       },
       {
-        "n": 1343,
-        "model": -11.4,
-        "observed": -8.1
+        "n": 1628,
+        "model": -11.7,
+        "observed": -8
       },
       {
-        "n": 1343,
-        "model": -7.4,
-        "observed": -4.6
+        "n": 1628,
+        "model": -7.6,
+        "observed": -4.5
       },
       {
-        "n": 1343,
-        "model": -4.4,
-        "observed": -2.6
+        "n": 1628,
+        "model": -4.5,
+        "observed": -2.9
       },
       {
-        "n": 1343,
-        "model": -1.8,
+        "n": 1628,
+        "model": -1.9,
         "observed": -1.3
       },
       {
-        "n": 1343,
+        "n": 1628,
         "model": 0.6,
         "observed": 0.5
       },
       {
-        "n": 1343,
-        "model": 2.9,
-        "observed": 1.9
+        "n": 1628,
+        "model": 3,
+        "observed": 2.2
       },
       {
-        "n": 1343,
-        "model": 5.2,
-        "observed": 3.7
+        "n": 1628,
+        "model": 5.5,
+        "observed": 3.6
       },
       {
-        "n": 1343,
-        "model": 8.2,
-        "observed": 5.4
+        "n": 1628,
+        "model": 8.5,
+        "observed": 5.7
       },
       {
-        "n": 1337,
-        "model": 13.8,
-        "observed": 9.2
+        "n": 1627,
+        "model": 14.6,
+        "observed": 9.4
       }
     ],
     "byRelease": [
       {
         "key": "2026-03",
-        "cards": 802,
-        "n": 10782049,
-        "resid": 0
-      },
-      {
-        "key": "2026-04",
-        "cards": 74,
-        "n": 3546049,
-        "resid": 0.8
-      },
-      {
-        "key": "2026-05",
-        "cards": 91,
-        "n": 1685593,
+        "cards": 848,
+        "n": 12035536,
         "resid": -0.1
       },
       {
+        "key": "2026-04",
+        "cards": 76,
+        "n": 3862575,
+        "resid": 0.9
+      },
+      {
+        "key": "2026-05",
+        "cards": 96,
+        "n": 1893295,
+        "resid": 0
+      },
+      {
         "key": "2026-06",
-        "cards": 97,
-        "n": 2824288,
+        "cards": 100,
+        "n": 3161898,
         "resid": -1.8
       },
       {
         "key": "2026-07",
-        "cards": 110,
-        "n": 5744249,
-        "resid": 1.1
+        "cards": 114,
+        "n": 6702425,
+        "resid": 1.4
       },
       {
         "key": "2026-08",
-        "cards": 103,
-        "n": 3900186,
-        "resid": -0.6
+        "cards": 106,
+        "n": 4499158,
+        "resid": -0.4
       },
       {
         "key": "2026-09",
-        "cards": 112,
-        "n": 4908231,
-        "resid": 0
+        "cards": 113,
+        "n": 6377778,
+        "resid": -0.2
       },
       {
         "key": "2026-10",
-        "cards": 94,
-        "n": 1744246,
-        "resid": -0.9
+        "cards": 96,
+        "n": 3242105,
+        "resid": -1.1
       },
       {
         "key": "2026-11",
-        "cards": 36,
-        "n": 240005,
-        "resid": -0.9
+        "cards": 95,
+        "n": 1434170,
+        "resid": 0.8
+      },
+      {
+        "key": "2026-12",
+        "cards": 40,
+        "n": 203695,
+        "resid": 0.3
       }
     ],
     "byTier": [
       {
         "key": "B",
-        "cards": 363,
-        "n": 6109390,
-        "resid": 0.1
+        "cards": 387,
+        "n": 8142793,
+        "resid": 0.2
       },
       {
         "key": "D",
-        "cards": 166,
-        "n": 7746029,
-        "resid": 0.4
+        "cards": 177,
+        "n": 8827253,
+        "resid": 0.3
       },
       {
         "key": "G",
-        "cards": 258,
-        "n": 6951940,
+        "cards": 277,
+        "n": 8060754,
         "resid": -0.1
       },
       {
         "key": "I",
-        "cards": 329,
-        "n": 3221912,
-        "resid": -0.2
+        "cards": 386,
+        "n": 4460336,
+        "resid": 0
       },
       {
         "key": "P",
-        "cards": 133,
-        "n": 4613460,
+        "cards": 156,
+        "n": 5491382,
         "resid": -0.1
       },
       {
         "key": "S",
-        "cards": 270,
-        "n": 6732165,
+        "cards": 301,
+        "n": 8430117,
         "resid": -0.2
       }
     ]

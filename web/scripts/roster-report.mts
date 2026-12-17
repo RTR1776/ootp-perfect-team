@@ -36,6 +36,11 @@ const f3 = (n: number) => n.toFixed(3).replace(/^0/, "");
 const f1 = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}`;
 
 const [t] = await sql`select id, name, series, env_year, stadium, ratings_min, ratings_max from tournaments where id = ${TID}`;
+/* --year / --stadium: report a build made on other rules than the catalogue's, e.g. a run still
+   on the old format after a refresh (12-09 Ice to See You: catalogue 1968 Connie Mack, screen
+   Default RE 1977 Wrigley). --year 0 is the PT default RE. */
+if (val("year") != null) t.env_year = Number(val("year")) || null;
+if (val("stadium") != null) t.stadium = val("stadium");
 const era = (eraFor(t.env_year ?? 2010)?.row ?? eraTable["0"]);
 const park = t.stadium ? parkFor(t.stadium).row : null;
 

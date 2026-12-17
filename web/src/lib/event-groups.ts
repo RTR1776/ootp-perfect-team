@@ -1,5 +1,6 @@
 /**
  * The tournament catalogue grouped for the event pickers (Build, Played):
+ * a PTCS championship first (its brackets and its two drafts together), then
  * dailies by tier, weeklies by day, quicks, drafts, specials last.
  *
  * EF events (default-rules H2H/4T) are hidden. Retired events stay in the
@@ -18,6 +19,10 @@ export interface CatalogRow { name: string; isDraft: boolean; retired: boolean }
 export function eventGroupOf(t: CatalogRow): string | null {
   if (/^EF\b/.test(t.name)) return null;
   if (t.retired) return null;
+  // A championship's brackets and drafts sit together, ahead of everything (L.J. 12-08:
+  // "current tourneys and PTCS 9 builds up top together"). A finished one is retired.
+  const champ = t.name.match(/^(PTCS \d+ Championship)\b/)?.[1];
+  if (champ) return champ;
   if (t.isDraft) return "Perfect Drafts";
   if (/\bQuick\b/i.test(t.name)) return "Quicks";
   const day = t.name.match(DAY_RE)?.[1];
@@ -57,6 +62,9 @@ export function groupEvents<C extends CatalogRow, T>(
     byGroup.set(g, [...(byGroup.get(g) ?? []), item(c)]);
   }
   const first = opts.first ?? [];
-  const order = [...first, ...EVENT_GROUP_ORDER.filter((g) => !first.includes(g))];
+  // Championship groups (named for their PTCS) lead, newest first.
+  const champs = [...byGroup.keys()].filter((g) => /^PTCS \d+ Championship$/.test(g))
+    .sort((a, b) => Number(b.match(/\d+/)![0]) - Number(a.match(/\d+/)![0]));
+  const order = [...first, ...champs.filter((g) => !first.includes(g)), ...EVENT_GROUP_ORDER.filter((g) => !first.includes(g))];
   return order.filter((g) => byGroup.has(g)).map((g) => ({ label: g, items: byGroup.get(g)! }));
 }

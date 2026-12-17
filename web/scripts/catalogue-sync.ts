@@ -67,10 +67,20 @@ async function main() {
   };
 
   await db.execute(sql`alter table tournaments add column if not exists slot integer`);
-  const rows = asRows<any>(await db.execute(sql`select id, name, series, slot, is_draft, entrants, restrictions from tournaments`));
+  const rows = asRows<any>(await db.execute(sql`select id, name, series, slot, is_draft, entrants, restrictions, retired from tournaments`));
   const bySeries = new Map(rows.map((r) => [r.series, r]));
   const byName = new Map(rows.map((r) => [r.name.trim().toLowerCase(), r]));
-  const bySlot = new Map(rows.filter((r) => r.slot != null).map((r) => [r.slot, r]));
+  /**
+   * A renamed slot has two rows (the retired old one, the live new one); the
+   * live one is the slot's row. Last-one-wins picked either at random, and the
+   * rename guard below then ran against whichever it got.
+   */
+  const bySlot = new Map<number, any>();
+  for (const r of rows) {
+    if (r.slot == null) continue;
+    const prev = bySlot.get(r.slot);
+    if (!prev || (prev.retired && !r.retired)) bySlot.set(r.slot, r);
+  }
 
   let inserted = 0, renamed = 0, slotted = 0, ruled = 0, resized = 0;
   for (const [slot, s] of [...slots].sort((a, b) => a[0] - b[0])) {
@@ -114,8 +124,16 @@ async function main() {
     // The refresh post runs ahead of the dumps: a slot the post renamed keeps
     // showing its old title until the renamed event has actually run. Do not
     // rename the row back to the old title in the meantime.
+    // Renames come from the September post and from slot-map.json's _cutover
+    // (the December post's renames land there). On 2026-12-07 the 12-07 dump,
+    // whose runs were all still the old format, renamed three December rows
+    // back (95-101 Cap, Bronze Up to 1945, Diamond 1970-99) because only the
+    // September file was read here.
     const renamedTo = ((): string | null => {
       for (const tier of ["silver", "iron", "bronze", "gold", "diamond", "open", "perfectDraft"]) { const e = refresh[tier]?.[String(slot)]; if (e?.new && e?.old?.trim().toLowerCase() === s.title.toLowerCase()) return e.new; }
+      const c = ren as { oldName?: string; newName?: string; previous?: { oldName?: string } } | undefined;
+      const olds = [c?.oldName, c?.previous?.oldName].filter((x): x is string => !!x).map((x) => x.trim().toLowerCase());
+      if (c?.newName && olds.includes(s.title.toLowerCase())) return c.newName;
       return null;
     })();
     if (renamedTo && row.name.trim().toLowerCase() === renamedTo.toLowerCase()) continue;
