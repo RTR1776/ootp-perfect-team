@@ -11,6 +11,7 @@
 - **1977–93 survives the fix.** In all four leak-free runs, starters 1 / pen 3 beats every pair at the measured leverage (pen/starters 1.2–1.33). Those pairs win 0–5 of 40 held-out half-samples. The pen/starters ratio from the regression is 3.1, with a 90% range of 2.5–3.8; leverage's 1.2 is far outside it. So Hader first in Books round 1 is what the archive backs at team level.
 - **1994–2009 does not survive the fix.** Leak-free, starters 1.25 / pen 2 beats the current 1 / 2.5 in 37–40/40 in all four runs (+0.0008 to +0.0012 r), and pen 3 loses in 0–4/40. The 10-25 adoption of 1 / 2.5 (38/40) rode on the leak: leak-free, the current weights don't beat production either (production wins 26–33/40). The regression ratio is 1.5–1.65, so 1.25 / 2 (1.6) sits on it.
 - **The pen weight is not a leverage number.** Measured pen/starter pLi is 1.21 (1977–93) and 1.12 (1994–2009). The fitted ratios are larger, and section 3 shows why they can be: the model's runs don't arrive at par by role. Leverage is only one factor in the fitted ratio.
+- **WAR shares and cap events (sections 5–6).** WAR-matched weights lose held out in every band. `CAPPED_PEN_WEIGHT` 1.85 holds, and our cap builds already spend less on the pen than the field.
 - **In practice.** Books round 1 is unchanged (1977–93 is unchanged). In 1994–2009 events, starters gain a little against the pen. In the one 1994–2009 event rebuilt (Daily Diamond 1970-99, 1998) the 26 cards and the staff order come out identical under both weights.
 
 Evidence below. Everything is reproducible from `web/` (commands at the end).
@@ -201,16 +202,80 @@ Pen 3 doesn't strip the rotation or stack short arms. It keeps Martinez in the p
 
 **Scope.** In these collection builds the pair moves about one card. In drafts it can decide the first pick, because a Perfect closer and a Perfect starter or bat compete for one slot.
 
+## 5. Real-baseball WAR shares (L.J.'s direction, 12-17)
+
+L.J. asked for a lower pen weight, starters above relievers, and bats / starters / pen closer to real WAR shares (about 57 / 33 / 10). I tested that directly.
+
+**Implied share.** For each band I measured how much of the model's team score each group carries: share = cov(group term, score) / var(score), within export, leak-free (centred quality), weighted by games. Shares sum to 100%. "WAR-matched" is the starter / pen pair whose shares come closest to 57 / 33 / 10, with gloves and framing unchanged. Held-out r is against the current weights, export halves (series halves in brackets), 40 half-samples.
+
+| Band | Current S / R | Current share bats / SP / pen | WAR-matched S / R | WAR-matched held-out Δr | wins /40 |
+|---|---|---|---|---|---|
+| ≤1945 | 1.5 / 2 | 69 / 26 / 5 | 2.1 / 3.0 | −0.0020 | 0 (–) |
+| 1946–76 | 1.5 / 2 | 45 / 43 / 12 | 0.95 / 1.4 | −0.0002 | 17 (18) |
+| 1977–93 | 1 / 3 | 47 / 26 / 27 | 1.05 / 1.1 | −0.0042 | 0 (0) |
+| 1994–2009 | 1 / 2.5 | 42 / 29 / 29 | 0.85 / 0.75 | −0.0039 | 0 (3) |
+| 1994–2009, PR | 1.25 / 2 | 42 / 37 / 22 | | +0.0008 | 38 (37) |
+| 2010+ | 1.5 / 2 | 51 / 31 / 18 | 1.45 / 1.1 | −0.0018 | 0 (0) |
+
+Other 1977–93 pairs against 1 / 3: 1 / 2.5 −0.0003, 1 / 2 −0.0011, 1.5 / 2 −0.0024, 1.5 / 1.5 −0.0038. All lose.
+
+- **WAR-matched weights lose held out in every band where they differ from today.** The loss is largest exactly where the pen share is largest (1977–2009). In 1946–76 and before 1946 the model already sits near or below a 10% pen share.
+- **Why the archive disagrees with WAR.** WAR shares describe real MLB rosters, where a pen is 7–8 replacement-ish arms. A PT pen is chosen, and its spread between teams is much wider than MLB's: one team runs five 100-plus relievers, the next runs 60s. Share of explained win variance is not share of total value. A group with a big spread between teams explains more of the win spread even at modest per-batter value. Section 3 adds that the model's pen runs arrive at 2–3× their face value in actual runs allowed, so part of R is a scale correction, not a value claim.
+- **Drafts under WAR-matched 1977–93 weights (1.05 / 1.1).** Books round 1 becomes Ruth +12.7 over Trout 102, Trout 103 −13.7, W. Johnson −13.8; Hader falls to 9th (−37.9). Nothing pick 1: Versalles over H. Ramírez by 0.4 (a coin flip either way). 6L round 1 (2001 environment): Jody Davis, then Jaso, under current, PR and WAR weights alike.
+- **Verdict.** Moving to WAR shares would make the draft tool and the roster builder agree with baseball intuition and disagree with how PT teams actually win. The archive says no in 1977–2009 and 2010+. The one change it supports (1994–2009 starters 1.25 / pen 2) does move toward L.J.'s direction: starters up, pen down, pen share 29% → 22%.
+
+## 6. Cap and slots events
+
+The question: everyone saves cap points on cheap relievers; are we overvaluing pitching there? Cap and slots events already cap the pen at `CAPPED_PEN_WEIGHT` 1.85 (`teamWeights(year, {rationed})` takes min(R, 1.85); starters are not capped).
+
+**How teams spend.** Exports list only cards that played, so this is played value, 25,140 teams in 383 cap/slots exports.
+
+| Group | Per card: bats / SP / pen | Share of played value |
+|---|---|---|
+| Cap field (7,327 teams) | 69.3 / 73.1 / 63.1 | 55 / 21 / 24 |
+| Cap top quarter by win% | 69.4 / 73.3 / 62.0 | 55 / 21 / 24 |
+| Slots field (17,813) | 77.2 / 83.2 / 70.8 | 56 / 21 / 23 |
+| Slots top quarter | 77.1 / 83.6 / 70.0 | 56 / 20 / 23 |
+| **Our cap builds (28, all 26 cards)** | **66.2 / 72.3 / 54.7** | 60 / 20 / 20 |
+| Our slots builds (16) | 78.8 / 87.3 / 72.4 | 58 / 20 / 22 |
+
+- Winners spend the same way as the field, within a point per card. Their pen cards run about 1 point cheaper.
+- **We already go cheap on the pen in cap: 54.7 per pen card against the field's 63.1, eight points lower.** Our starters match the field and our bats run three points lower. In slots we sit 1–4 points above the field in every group, because slots ration cards by tier rather than points.
+- So "we overvalue pitching in caps" is not what our saved cap rosters show. They already put less into the pen than the teams we play.
+
+**Does pen value predict winning once total value is held?** A regression of win% on summed card value by group came out with negative starter coefficients in every cell, which cannot be real. The cap makes the three sums collinear (more for one group means less for the others), and played-card sums depend on games played. I did not use it. The harness test below answers the same question without that problem: it holds bats and starters at their model runs and asks how much weight the pen term should carry.
+
+**Leak-free held-out test of the capped pen weight.** Units are series whose current format is cap or slots. Each row is against today's capped weights (R 1.85). Export halves, series halves in brackets.
+
+| Format, band | Teams / exports / series | R 1.0 | R 1.5 | R 2.0 | R 2.5 | Starters 1.25, R 1.85 |
+|---|---|---|---|---|---|---|
+| Cap ≤1976 | 1,217 / 19 / 4 | +0.0019 37 (24) | +0.0011 40 (32) | −0.0006 0 | −0.0028 0 | |
+| Cap 1994–2009 | 1,368 / 20 / 4 | −0.0002 20 | +0.0004 26 (20) | −0.0003 7 | −0.0018 6 | **+0.0035 40 (40)** |
+| Cap 2010+ | 4,746 / 53 / 9 | −0.0045 0 | −0.0013 0 | +0.0004 37 (37) | +0.0009 31 (32) | |
+| Slots ≤1976 | 4,315 / 63 / 5 | −0.0004 12 | −0.0000 18 | −0.0000 14 | −0.0003 10 | |
+| Slots 1977–93 | 3,875 / 73 / 3 | | −0.0004 14 (0) | +0.0001 21 (32) | | −0.0017 0 (12) |
+| Slots 1994–2009 | 4,446 / 54 / 3 | | −0.0006 8 (8) | +0.0001 25 (20) | | **+0.0010 38 (40)** |
+| Slots 2010+ | 5,242 / 101 / 7 | −0.0008 9 | −0.0001 16 | −0.0001 11 | −0.0006 8 | |
+
+- **1.85 sits on a flat stretch.** No direction holds across cells. Lower helps a little in cap before 1977 (4 series), higher helps a little in cap 2010+, and everything else is within ±0.0006. The biggest, best-sampled cells (slots 2010+, cap 2010+) say do not go lower.
+- **The PR's 1994–2009 starter rise carries into cap and slots and wins there too** (cap +0.0035, 40/40; slots +0.0010, 38–40/40). Starters are not capped, so under the PR a 1994–2009 capped event scores starters 1.25 / pen 1.85.
+- **Caveat on formats.** The format tag is the series' current one; most archived exports carry no format of their own. On the few exports whose archived format is known (1–2 series per cell) the signs flip between cells. Treat these as "no evidence to move 1.85", not as a fitted value.
+- **Implied pen share in capped events** is already 12–25% (bats 46–78%), well under the 27–29% of uncapped 1977–2009.
+
+**Verdict: keep `CAPPED_PEN_WEIGHT` 1.85.** The cheap-pen habit L.J. sees is already in our cap builds.
+
 ## Recommendation
 
 1. **1977–93: keep starters 1 / pen 3.** It is the best pair in every construction, leak-free included. Hader (or Uehara) first in Books round 1 follows from that.
 2. **1994–2009: starters 1.25 / pen 2** (PR). It clears 37/40 in all four leak-free runs. The change is small (+0.001 r) and undoes a 10-25 choice that rode on the leak.
-   - Cap and slots events are unaffected: the pen there stays at `CAPPED_PEN_WEIGHT` 1.85.
+   - In cap and slots events the pen stays at `CAPPED_PEN_WEIGHT` 1.85; the starter rise to 1.25 applies there too and wins held out (section 6).
    - Card Fit's cache key is bumped (`fit-v9`) so prices refresh.
-3. **Fit the harness leak-free from now on.**
+3. **Do not move to WAR-share weights.** They lose held out in every band where they differ from today (section 5). The 1994–2009 change is the step in L.J.'s direction that the archive backs.
+4. **Keep `CAPPED_PEN_WEIGHT` 1.85.** Our cap builds already spend eight points per pen card less than the field (section 6).
+5. **Fit the harness leak-free from now on.**
    - Any refit of team weights should use fixed shares or centred quality, not raw pitSP / pitRP.
    - Build the share in teams.mts on the same rule as pitSP. Today `bfSP` counts any pitcher with a start, while pitSP needs GS ≥ half of G. The checker re-ran with matched rules and nothing moved, but the gap should be closed.
-4. **Follow-ups:**
+6. **Follow-ups:**
    - **2010+ starter weight.** Leak-free, 1.25 / 2 beats production 1.5 / 2 in 38–40/40. This moves the PT default and needs its own review.
    - **The closer slot.** Have teams.mts emit the top-VAL reliever's term (`pitCL`) and fit it against the rest of the pen. Add the card-level reliever-vs-starter slope test from section 3. Together these say whether a Hader-type closer earns R × 1.6 or the pen weight is partly a proxy. That is what decides Books round 1.
 
