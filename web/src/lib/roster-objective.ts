@@ -92,7 +92,10 @@ export const PEN_LEVERAGE: Record<number, number[]> = {
  * seven-man pen runs 1.61 at CL to 0.58 at the back, against 1.19 to 0.70 on
  * batters alone. The pen's total is left alone on purpose: the team weights
  * (calibration.ts TEAM_WEIGHTS, pen 2 against starters 1.5) were fitted on
- * win% and already carry the pen's average leverage of 1.2. A slot is never
+ * win% and already carry the pen's average leverage of 1.2, along with the
+ * model's own per-role scale: the fitted pen / starter ratio runs 1.33–3 by
+ * era against a measured leverage of 1.1–1.2, so it is not a leverage number
+ * (Docs/Pen Weight vs Leverage 2026-12-17.md). A slot is never
  * weighted above the one before it (a running minimum), so the best arm
  * always belongs at CL. Under three relievers the slots are equal.
  */
