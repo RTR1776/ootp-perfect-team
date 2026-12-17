@@ -162,11 +162,27 @@ export const ARM_ERA_SPREAD: { from: number; to: number; factor: number }[] = [
  * overall, better in 40/40; 1977–93 +0.0076, 1994–2009 +0.0034.
  * `frm` weights catcher framing (fielding.ts framingRuns), which was added at 1
  * outside the glove's weight; it stays 1 where production holds.
+ *
+ * STARTERS / PEN, 2026-12-17 (Docs/Pen Weight vs Leverage 2026-12-17.md;
+ * scripts/model-review/penweights-leverage.py, 95,810 team-events in 1,124 exports).
+ * The 10-25 fit scored raw pitSP / pitRP, which leak the result: pens run below
+ * par per batter and a shelled rotation hands batters to the pen, so a losing
+ * team's pen term reads worse whatever its quality, and the pen weight comes
+ * out high. With the leak taken out (shares fixed at the export mean, or
+ * per-batter quality centred before the actual share), four ways (export or
+ * series halves):
+ *   1977–93: starters 1 / pen 3 still wins; every pair at the measured leverage
+ *     (pen/starters 1.2–1.33) loses, 0–5/40. pen/starters 3.1 [2.5, 3.8]. Unchanged.
+ *   1994–2009: starters 1.25 / pen 2 beats 1 / 2.5 in 37–40/40 (+0.0008 to
+ *     +0.0012); pen 3 loses 0–4/40. Changed to 1.25 / 2.
+ * Measured leverage (pLi, every archived export) is pen 1.12–1.21 × starters;
+ * the fitted ratio also carries the model's per-role scale, so it is not a
+ * leverage number.
  */
 export const TEAM_WEIGHTS: { from: number; to: number; def: number; frm: number; pit: number; sp: number; rp: number }[] = [
   { from: 0, to: 1976, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 },
   { from: 1977, to: 1993, def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 3 },
-  { from: 1994, to: 2009, def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 2.5 },
+  { from: 1994, to: 2009, def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 2 },
   { from: 2010, to: 9999, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 },
 ];
 
