@@ -181,12 +181,18 @@ export const ARM_ERA_SPREAD: { from: number; to: number; factor: number }[] = [
  *   1977–93 pen 3 → 2.5 on L.J.'s call 12-17 ("definitely lower pen weight ...
  *     SP are more important than RP"): held out 1 / 2.5 is -0.0003 against 1 / 3
  *     (5/40 and 12/40), the cheapest step down; 1 / 2 cost -0.0011.
+ *   - 12-17 (L.J.: "no way I would pick a RP in the first round over any bat"): pen = starters x
+ *     measured pen/SP pLi (1.156 / 1.209 / 1.123 / 1.170 by band, Docs/Pen Weight vs Leverage).
+ *     Card-level calibration (model-calibrate --dump, split by role) settles section 3 of that doc:
+ *     observed-vs-model slope RP 0.59, CL 0.62, SP 0.65, so a modelled reliever run is worth what a
+ *     starter run is. The team-level pen excess (2-3x) is a proxy for roster quality the model
+ *     doesn't see; it predicts team wins but overprices any one reliever.
  */
 export const TEAM_WEIGHTS: { from: number; to: number; def: number; frm: number; pit: number; sp: number; rp: number }[] = [
-  { from: 0, to: 1976, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 },
-  { from: 1977, to: 1993, def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 2.5 },
-  { from: 1994, to: 2009, def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 2 },
-  { from: 2010, to: 9999, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 },
+  { from: 0, to: 1976, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 1.73 },
+  { from: 1977, to: 1993, def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 1.21 },
+  { from: 1994, to: 2009, def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 1.4 },
+  { from: 2010, to: 9999, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 1.75 },
 ];
 
 /**

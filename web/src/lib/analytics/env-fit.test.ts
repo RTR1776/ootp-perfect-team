@@ -92,10 +92,10 @@ test("glove runs carry the per-position calibration: tournament prices in fieldi
 
 test("tournament team weights: gloves and pitching against a bat run", async () => {
   const { teamWeights } = await import("./calibration");
-  const prod = { def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 };
-  for (const y of [1920, 1970, 2010, 2024, null]) assert.deepEqual(teamWeights(y), prod, `production holds in ${y}`);
-  assert.deepEqual(teamWeights(1985), { def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 2.5 }, "1977–93: gloves and starters down, pen 2.5 (L.J. 12-17; held out -0.0003 vs 3)");
-  assert.deepEqual(teamWeights(2000), { def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 2 }, "1994–2009: starters 1.25 / pen 2 (12-17, leak-free held out 37–40/40)");
+  for (const y of [2010, 2024, null]) assert.deepEqual(teamWeights(y), { def: 2, frm: 1, pit: 2, sp: 1.5, rp: 1.75 }, `2010+ in ${y}: pen = starters x pLi 1.17`);
+  for (const y of [1920, 1970]) assert.deepEqual(teamWeights(y), { def: 2, frm: 1, pit: 2, sp: 1.5, rp: 1.73 }, `pre-1977 in ${y}: pen = starters x pLi 1.156`);
+  assert.deepEqual(teamWeights(1985), { def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 1.21 }, "1977–93: pen = starters x pLi 1.209 (L.J. 12-17; card-level RP slope = SP slope)");
+  assert.deepEqual(teamWeights(2000), { def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 1.4 }, "1994–2009: pen = starters x pLi 1.123 (12-17)");
 });
 
 test("park hand offset: a lefty loses and a righty gains where the park suppresses lefties, and nothing without a park", () => {
