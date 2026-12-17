@@ -178,10 +178,13 @@ export const ARM_ERA_SPREAD: { from: number; to: number; factor: number }[] = [
  * Measured leverage (pLi, every archived export) is pen 1.12–1.21 × starters;
  * the fitted ratio also carries the model's per-role scale, so it is not a
  * leverage number.
+ *   1977–93 pen 3 → 2.5 on L.J.'s call 12-17 ("definitely lower pen weight ...
+ *     SP are more important than RP"): held out 1 / 2.5 is -0.0003 against 1 / 3
+ *     (5/40 and 12/40), the cheapest step down; 1 / 2 cost -0.0011.
  */
 export const TEAM_WEIGHTS: { from: number; to: number; def: number; frm: number; pit: number; sp: number; rp: number }[] = [
   { from: 0, to: 1976, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 },
-  { from: 1977, to: 1993, def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 3 },
+  { from: 1977, to: 1993, def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 2.5 },
   { from: 1994, to: 2009, def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 2 },
   { from: 2010, to: 9999, def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 },
 ];

@@ -164,13 +164,12 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     confirmed: [
       "13 rounds of 12 cards, in this order (L.J.'s 11-22 draft screens): Bronze C keep 2; Bronze 1B/DH, 2B, 3B, SS, LF, CF, RF keep 1 each; Iron bats keep 3; Bronze SP keep 5; Bronze RP keep 5; Silver keep 2; Gold keep 2. The Silver and Gold packs mix bats and arms.",
       "2001 run environment with DH (the game's Your Tournaments screen, runs 2180276-77, 12-14/15; it was 1996 on 10-25), 128 teams, Bo7 with a Bo9 final.",
+      "Park 2026 Truist Park (event screen 12-17, run 2180279; it was 1984 Olympic Stadium in the catalogue before).",
       "Tier split unchanged in December: 19 Bronze, 3 Iron, 2 Silver, 2 Gold on all 146 full teams in runs 276-277.",
       "DH: pitchers took ~1% of plate appearances in every export on file.",
       "26 rounds: 2 Bronze C; one Bronze 1B/DH, 2B, 3B, SS, LF, CF and RF; 5 Bronze SP; 5 Bronze RP; 3 Iron bats (no C); 2 Silver; 2 Gold (exact on all 304 full teams, 10-22..10-25).",
     ],
-    assumed: [
-      "Park: 1984 Olympic Stadium, from the catalogue.",
-    ],
+    assumed: [],
   },
   "5ldeadball": {
     series: "5ldeadball",
@@ -385,21 +384,23 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     rounds: [
       { key: "P101", label: "Perfect 101+", tier: "Perfect", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMin: 101 },
       { key: "P100", label: "Perfect 100", tier: "Perfect", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMax: 100 },
-      { key: "D", label: "Diamond", tier: "Diamond", groups: ALL_GROUPS, count: 3, pack: "mixed" },
-      { key: "G", label: "Gold", tier: "Gold", groups: ALL_GROUPS, count: 4, pack: "mixed" },
-      { key: "S", label: "Silver", tier: "Silver", groups: ALL_GROUPS, count: 6, pack: "mixed" },
-      { key: "B", label: "Bronze", tier: "Bronze", groups: ALL_GROUPS, count: 6, pack: "mixed" },
-      { key: "I", label: "Iron", tier: "Iron", groups: ALL_GROUPS, count: 5, pack: "mixed" },
+      { key: "D", label: "Diamond 90-99", tier: "Diamond", groups: ALL_GROUPS, count: 3, pack: "mixed" },
+      { key: "G", label: "Gold 80-89", tier: "Gold", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+      { key: "S", label: "Silver 70-79", tier: "Silver", groups: ALL_GROUPS, count: 6, pack: "mixed" },
+      { key: "B", label: "Bronze 60-69", tier: "Bronze", groups: ALL_GROUPS, count: 6, pack: "mixed" },
+      { key: "I", label: "Iron 40-59", tier: "Iron", groups: ALL_GROUPS, count: 5, pack: "mixed" },
     ],
+    screens: screensOf(["P101", 1], ["P100", 1], ["D", 1], ["D", 2], ["G", 2], ["G", 2], ["S", 2], ["S", 2], ["S", 2], ["B", 2], ["B", 2], ["B", 2], ["I", 5]),
     packSize: 12,
+    keep: 2,
     confirmed: [
+      "Event screen 12-17 (run 2380039): 1987, no DH, 1987 Shea Stadium, 256 teams, Bo7, Historical cards only. 13 rounds of 12 cards: Perfect 101+ pick 1, Perfect 100 pick 1, Diamond pick 1 then pick 2, Gold pick 2 twice, Silver pick 2 three times, Bronze pick 2 three times, Iron 40-59 pick 5.",
       "26 cards: 2 Perfect (one 101-104, one 100), 3 Diamond, 4 Gold, 6 Silver, 6 Bronze, 5 Iron on all 107 full teams of run 38 (12-10 export).",
       "1987 run environment (L.J.'s run-38 game save); no DH (pitchers took 7.4% of plate appearances).",
       "No Live cards (0 of 1,441 drafted); every other card type and year is in.",
     ],
     assumed: [
-      "Rounds go top down, Perfect first, one pick each; the odd Diamond and Iron counts rule out keep-2 throughout. Change counts on the page if the screens differ.",
-      "Packs of 12, mixed positions. Park not on file (neutral). One run on file, so the year may rotate week to week: check the event screen.",
+      "Each pack mixes positions.",
     ],
   },
   fridaydraftaboutnothing: {
@@ -417,12 +418,13 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     ],
     packSize: 12,
     confirmed: [
+      "Event screen 12-17 (run 2390039): 1989, DH, 1927 Yankee Stadium, 256 teams, Bo7, Bronze cards only in every round.",
       "26 Bronze on all 86 full teams of run 38 (12-11 export); positions free (teams carry 1-4 catchers, 1-4 at each spot).",
       "1989 run environment (L.J.'s run-38 game save); DH on (pitchers took 0.4% of plate appearances).",
       "Live cards are in (319 of 401 Bronze Live drafted).",
     ],
     assumed: [
-      "Packs of 12, mixed positions, one pick a round. Park not on file (neutral). One run on file, so the year may rotate: check the event screen.",
+      "Packs of 12, mixed positions, one pick a round (the screen says Bronze every round, not how many kept).",
     ],
   },
 };

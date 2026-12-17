@@ -94,7 +94,7 @@ test("tournament team weights: gloves and pitching against a bat run", async () 
   const { teamWeights } = await import("./calibration");
   const prod = { def: 2, frm: 1, pit: 2, sp: 1.5, rp: 2 };
   for (const y of [1920, 1970, 2010, 2024, null]) assert.deepEqual(teamWeights(y), prod, `production holds in ${y}`);
-  assert.deepEqual(teamWeights(1985), { def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 3 }, "1977–93: gloves and starters down, pen up (held out 40/40)");
+  assert.deepEqual(teamWeights(1985), { def: 1.25, frm: 0.5, pit: 2, sp: 1, rp: 2.5 }, "1977–93: gloves and starters down, pen 2.5 (L.J. 12-17; held out -0.0003 vs 3)");
   assert.deepEqual(teamWeights(2000), { def: 1.25, frm: 0.5, pit: 2, sp: 1.25, rp: 2 }, "1994–2009: starters 1.25 / pen 2 (12-17, leak-free held out 37–40/40)");
 });
 
