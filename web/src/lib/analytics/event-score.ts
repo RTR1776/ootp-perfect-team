@@ -18,7 +18,9 @@ import { unstable_cache } from "next/cache";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cards, importBatches, seriesMeta, uploads } from "@/db/schema";
-import { envFitMaps } from "@/lib/analytics/env-fit";
+import { V5 } from "./challenger-v5";
+import { OBS_K_OWN_SERIES } from "./calibration";
+import { envFitMaps, observedShift, tournamentTermRuns } from "@/lib/analytics/env-fit";
 import { blendRuns, bothHands, loadObservedRuns, OBS_K_DEFAULT } from "@/lib/analytics/observed-blend";
 import { eraTable, parkFor, PT_DEFAULT_ENV_YEAR } from "@/lib/analytics/tournament-env";
 import { LHP_SHARE_DEFAULT } from "@/lib/roster-objective";
@@ -85,13 +87,22 @@ export async function computeEventScores(ev: EventRef | null): Promise<{ rows: P
     const r = fits.runsR.get(id), l = fits.runsL.get(id);
     return r == null || l == null ? null : (1 - lhpShare) * r + lhpShare * l;
   };
-  const observed = await loadObservedRuns(universe.map((c) => c.cardId), both, bothHands(fits));
+  const own = V5 && ev?.series ? { series: ev.series, ownSeriesOnly: true } : undefined;
+  const terms = new Map(universe.map(c => [c.cardId, tournamentTermRuns({
+    isPitcher: !!c.isPitcher, ratings: (c.ratings ?? {}) as Record<string, number>,
+  })]));
+  const level = (fn: (id: number) => number | null | undefined) => (id: number) => {
+    const score = fn(id);
+    return score == null ? null : score - (terms.get(id) ?? 0);
+  };
+  const ref = bothHands(fits);
+  const observed = await loadObservedRuns(universe.map(c => c.cardId), own ? level(both) : both, own ? level(ref) : ref, [], own);
   const rows: Packed[] = [];
   for (const c of universe) {
     const r = fits.runsR.get(c.cardId), l = fits.runsL.get(c.cardId), m = both(c.cardId);
     if (r == null || l == null || m == null) continue;
     const o = observed.get(c.cardId);
-    rows.push([c.cardId, r, l, m, blendRuns(m, o, OBS_K_DEFAULT), o?.n ?? 0]);
+    rows.push([c.cardId, r, l, m, own && o ? m + observedShift(r, l, o, OBS_K_OWN_SERIES, !!c.isPitcher) : blendRuns(m, o, OBS_K_DEFAULT), o?.n ?? 0]);
   }
   return { rows, eraYear, parkLabel: park.label, lhpShare, lhbShare };
 }
@@ -105,7 +116,7 @@ export async function scoreCatalogForEvent(ev: EventRef | null): Promise<EventSc
   const [shop] = await db.select({ id: uploads.id }).from(uploads).where(eq(uploads.kind, "shop_list")).orderBy(desc(uploads.uploadedAt), desc(uploads.id)).limit(1);
   const [batch] = await db.select({ id: importBatches.id }).from(importBatches).where(eq(importBatches.status, "published")).orderBy(desc(importBatches.id)).limit(1);
   // The event's environment is in the key too: a catalogue edit (a new park or era) must not wait out the hour.
-  const key = ["event-score", String(ev?.id ?? 0), `${ev?.envYear ?? ""}|${ev?.stadium ?? ""}|${ev?.series ?? ""}|${tournamentEraYear(ev ?? { envYear: null })}`, String(shop?.id ?? 0), String(batch?.id ?? 0)];
+  const key = ["event-score", V5 ? "challenger-v5" : "legacy", String(ev?.id ?? 0), `${ev?.envYear ?? ""}|${ev?.stadium ?? ""}|${ev?.series ?? ""}|${tournamentEraYear(ev ?? { envYear: null })}`, String(shop?.id ?? 0), String(batch?.id ?? 0)];
   const packed = await unstable_cache(() => computeEventScores(ev), key, { revalidate: 3600, tags: ["event-score"] })();
   const byId = new Map(packed.rows.map((p) => [p[0], p]));
   return {

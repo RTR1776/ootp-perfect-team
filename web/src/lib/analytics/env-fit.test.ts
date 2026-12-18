@@ -1,3 +1,4 @@
+import { v2Adjustment } from "./challenger-v2";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { armReads, envFitMaps, PITCH_LHB_SHARE, pitchLhbShareFor } from "./env-fit";
@@ -16,7 +17,13 @@ test("the era correction pays BABIP what play returned, leaves an average card a
   const era = eraTable["1975"] ?? eraTable["0"];
   const pool = [bat(1, { BABIP: 150 }), bat(2, { Power: 150 }), bat(3, {}), { cardId: 4, isPitcher: true, bats: null, throws: null, role: "SP", ratings: { Stuff: 120, Control: 120, pHR: 120, pBABIP: 120, "Stuff vL": 120, "Control vL": 120, "pHR vL": 120, "pBABIP vL": 120, "Stuff vR": 120, "Control vR": 120, "pHR vR": 120, "pBABIP vR": 120 } }];
   const plain = envFitMaps(pool, { era: era.rates, park: null });
-  const fixed = envFitMaps(pool, { era: era.rates, park: null, eraYear: 1975 });
+  const opts = { era: era.rates, park: null, eraYear: 1975 };
+  const fixed = envFitMaps(pool, { ...opts, challengerV2: false });
+  const challenger = envFitMaps(pool, { ...opts, challengerV2: true });
+  for (const c of pool) {
+    const delta = challenger.runsR.get(c.cardId)! - fixed.runsR.get(c.cardId)!;
+    assert.ok(Math.abs(delta - v2Adjustment(c, 1975, "R")) < 1e-9);
+  }
   const gain = (id: number) => fixed.runsR.get(id)! - plain.runsR.get(id)!;
   assert.ok(gain(1) > 2, `BABIP card gains ${gain(1)}`);
   assert.ok(gain(1) > gain(2), "BABIP is the under-priced rating in 1961-76 play");

@@ -20,6 +20,8 @@ import { staffStaminaRuns } from "@/lib/roster-objective";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cards, cardSnapshots, collectionCards, importBatches, rosters, rosterSlots, seriesMeta, tournaments, uploads } from "@/db/schema";
+import { V5 } from "./analytics/challenger-v5";
+import { V4 } from "./analytics/challenger-v4";
 import { envFitMaps, observedShift, tournamentTermRuns, type EnvFitInput } from "@/lib/analytics/env-fit";
 import { bothHands, loadObservedBook, observedRunsFrom, type ObservedBook, type ObservedRuns } from "@/lib/analytics/observed-blend";
 import { eraFor, eraTable, parkFor } from "@/lib/analytics/tournament-env";
@@ -135,7 +137,7 @@ export async function fitVersion(): Promise<string[]> {
     db.select({ at: sql<string>`max(${tournaments.updatedAt})::text` }).from(tournaments),
     db.select({ at: sql<string>`max(${rosters.updatedAt})::text`, n: sql<number>`count(*)::int` }).from(rosters),
   ]);
-  return [batch?.id, collection?.id, shop?.id, ev?.at, ro?.at, ro?.n].map((x) => String(x ?? 0));
+  return [V5 ? "challenger-v5" : "legacy", batch?.id, collection?.id, shop?.id, ev?.at, ro?.at, ro?.n].map((x) => String(x ?? 0));
 }
 
 /**
@@ -358,7 +360,7 @@ export function scoreFitEvent(w: FitWorld, t: FitTournament, legal: Set<number>,
     const arm = inp.isPitcher ? { stamina: inp.ratings["Stamina"] ?? null, pen: runs[0] - staffStaminaRuns(inp) } : {};
     forms.set(inp.cardId, {
       id: inp.cardId, cardId: c.cardId, name: c.name, variant: inp.cardId < 0, isPitcher: inp.isPitcher,
-      role, runsR: r, runsL: l, pos, ...(frame != null ? { frame } : {}), val: c.cardValue, ...arm,
+      role, runsR: r, runsL: l, pos, range: {"OF Range": inp.ratings["OF Range"], "Infield Range": inp.ratings["Infield Range"]}, ...(frame != null ? { frame } : {}), val: c.cardValue, ...arm,
     });
   }
   // A two-way arm carries its bat: with no DH a starter bats in his starts (roster-objective starterBat).
@@ -371,6 +373,7 @@ export function scoreFitEvent(w: FitWorld, t: FitTournament, legal: Set<number>,
   const built = t.series && !w.staleSeries.has(t.id) ? (fieldConstruction as { series: Record<string, SeriesBuild> }).series[t.series] : undefined;
   const staff = staffPerTeam(built);
   const ctx: FitCtx = {
+    challengerV4: V4, format: t.mode,
     eraYear: envYear ?? 2010,
     dh: t.dh === true, lhp, glove: gloveScale(era.rates) * tw.def, frm: tw.frm, pit: tw.pit, pitSp: tw.sp, pitRp: tw.rp,
     spWeight: built?.spWeight ?? null, rpWeight: built?.rpWeight ?? null,

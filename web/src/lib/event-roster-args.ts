@@ -22,6 +22,7 @@ import { topShape, type SeriesBuild } from "@/lib/field-construction";
 import fieldConstruction from "@/data/field-construction.json";
 
 export interface CatalogueEvent {
+  mode?: string | null;
   id: number;
   name: string;
   envYear: number | null;
@@ -52,6 +53,7 @@ export function eventRosterArgs(t: CatalogueEvent, opts: { seriesStale: boolean 
     cardTypes?: string[] | null; cards?: number | null; noLimitedEdition?: boolean | null; notes?: string[] | null; valueWindowFrom?: string;
   };
   const args: string[] = [], problems: string[] = [], notes: string[] = [];
+  if (t.mode) args.push("--format", t.mode);
   if (t.isDraft) problems.push("a draft");
 
   args.push("--year", String(t.envYear ?? 2010));

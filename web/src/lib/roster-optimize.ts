@@ -55,6 +55,7 @@ export interface OptimizeOptions {
    * start it reaches 175.1 in 17 s, which is what lets /build run it in the
    * browser. Not the same roster — most of the gain, not all of it.
    */
+  shifts?: ReadonlyMap<number,number>;
   candidateLimit?: number;
   /**
    * The objective's exact per-slot value (RosterObjective.slotValue). With it,
@@ -368,6 +369,11 @@ export function optimizeRoster(
     if (o.candidateLimit && o.pairMoves && list.length > o.candidateLimit) {
       const rank = o.pairMoves.rank;
       const top = [...list].sort((a, b) => rank(k, b) - rank(k, a)).slice(0, o.candidateLimit);
+      // Preserve the best ratings-only alternatives even when history moves them below the cutoff.
+      if (o.shifts?.size) {
+        const raw = (c: FillCard) => rank(k,c) - (o.shifts?.get(c.cardId) ?? 0);
+        top.push(...[...list].sort((a,b) => raw(b)-raw(a)).slice(0,8));
+      }
       const keep = new Set(top.map((c) => c.cardId));
       list = list.filter((c) => keep.has(c.cardId) || rostered.has(c.cardId) || keepIds.has(c.cardId));
     }

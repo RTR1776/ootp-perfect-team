@@ -39,6 +39,7 @@
  *
  * Pure; lib/card-fit-load.ts scores the cards.
  */
+import { penPlan, rangeRuns } from "./analytics/challenger-v4";
 import { fieldingRuns, framingRuns } from "@/lib/analytics/fielding";
 import { LJ_FLOOR, posFloorAt } from "@/lib/pos-floor";
 import { LONG_MAN_STAMINA } from "@/lib/roster-audit";
@@ -60,6 +61,7 @@ export const GAIN_FLOOR = 0.1;
 
 /** One card form scored in one event. A variant's form has id = -cardId. */
 export interface ScoredForm {
+  range?: Record<string,number>;
   id: number;
   cardId: number;
   name: string;
@@ -86,6 +88,8 @@ export interface ScoredForm {
 }
 
 export interface FitCtx {
+  challengerV4?: boolean;
+  format?: string | null;
   /** The event's run-environment year: framing pays by era (fielding.ts framingRate). */
   eraYear?: number | null;
   dh: boolean;
@@ -142,6 +146,15 @@ export function staffValue(role: "SP" | "RP", arms: readonly ScoredForm[], ctx: 
   if (!n) return 0;
   const w = armWeight(role, n, ctx);
   const tilt = role === "SP" ? rotationTilt(n) : penTilt(n);
+  if (role === "RP" && ctx.challengerV4) {
+    const shares = penTilt(n,false);
+    const sp = (ctx.spWeight ?? 1) * (ctx.fieldSp || 5);
+    const relief = (ctx.rpWeight ?? RP_WEIGHT_DEFAULT) * (ctx.fieldRp || n);
+    const plan = penPlan(ctx.format, shares, tilt.map((v,i) => v/shares[i]),
+      Math.min(85,Math.max(28,150*relief/Math.max(1,sp+relief))));
+    return [...arms].sort((a,b) => armRuns(b,role)-armRuns(a,role)).reduce((s,f,i) =>
+      s + w*plan.tilt[i]*(armRuns(f,role)-plan.cost[i](f.stamina ?? 30)),0);
+  }
   const per = arms.map((f) => w * armRuns(f, role) + (role === "SP" ? starterBat(f, ctx) / n : 0));
   return per.sort((a, b) => b - a).reduce((s, v, i) => s + tilt[i] * v, 0);
 }
@@ -174,7 +187,7 @@ export function batAt(f: ScoredForm, spot: LineupSpot, board: Board, ctx: FitCtx
   if (spot === "DH") return ctx.dh ? runs : null;
   const rating = f.pos[spot];
   if (rating == null || rating <= 0 || rating < posFloorAt(LJ_FLOOR, spot)) return null;
-  return runs + ctx.glove * fieldingRuns(spot, rating) + (spot === "C" ? (ctx.frm ?? 1) * framingRuns(f.frame, ctx.eraYear) : 0);
+  return runs + ctx.glove * (fieldingRuns(spot, rating) + (ctx.challengerV4 && f.range ? rangeRuns(spot,{...f.range,["Pos Rating "+spot]:rating}) : 0)) + (spot === "C" ? (ctx.frm ?? 1) * framingRuns(f.frame, ctx.eraYear) : 0);
 }
 
 /**

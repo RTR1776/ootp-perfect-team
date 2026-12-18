@@ -1,3 +1,7 @@
+import { V4, rangeRuns } from "@/lib/analytics/challenger-v4";
+import { V5 } from "./challenger-v5";
+import { v3Adjustment } from "./challenger-v3";
+import { v2Adjustment } from "./challenger-v2";
 /**
  * Environment-aware fit maps — the same `FitMaps` shape `roster-fill.ts`
  * consumes, but with the offence term coming from the /runenv model instead of
@@ -167,6 +171,11 @@ export interface EnvFitOptions {
    * previous output) and for anything that wants the raw curve number.
    */
   calibrate?: boolean;
+  /** Override the opt-in V2 residual model for side-by-side scoring. */
+  challengerV2?: boolean;
+  /** Pitcher RA correction on top of V2. Explicit V2 calls stay on V2. */
+  challengerV3?: boolean;
+  challengerV4?: boolean;
   /**
    * Only the runs maps: skip the percentile boards (fitR/fitL, atR/atL come
    * back empty). About three times faster over the whole catalogue, for a
@@ -190,6 +199,7 @@ export interface EnvFitOptions {
 }
 
 export interface EnvFits extends FitMaps {
+  shifts?: Map<number, number>;
   /** Modelled runs per 700 PA on each board, for reporting and sanity checks. */
   runsR: Map<number, number>;
   runsL: Map<number, number>;
@@ -271,6 +281,12 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
   const envRight = solveSide(o.era, o.park, 0);
   const envPitch = solveSide(o.era, o.park, o.leagueLhbShare ?? 0.35);
 
+  const useV4 = o.challengerV4 ?? (o.challengerV2 == null && o.challengerV3 == null && V4);
+  const shifts = new Map<number, number>();
+  const useV3 = (useV4 || (o.challengerV3 ?? (o.challengerV2 == null && process.env.OOTP_CHALLENGER_V3 === "1")))
+    && o.calibrate !== false && o.eraYear != null;
+  const useV2 = useV3 || (o.challengerV2 ?? (process.env.OOTP_CHALLENGER_V2 === "1"));
+
   /** Runs above a league-average card per 700 PA, on one board. */
   const runsOf = (c: EnvFitInput, board: "R" | "L"): number | null => {
     if (c.isPitcher) {
@@ -284,7 +300,7 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
        * batters faced where a starter misses by ~1 (roleRuns). cardRuns is runs
        * ALLOWED, these are runs SAVED, so the adjustment subtracts.
        */
-      const role = -roleRuns(c.role, c.ratings["Stamina"]) * (o.roleTrust ?? 1);
+      const role = -roleRuns(c.role, c.ratings["Stamina"]) * (o.roleTrust ?? (useV3 ? .25 : 1));
       // A starter faces both hands; the vs-LHP board is the pure-left read.
       const pl = o.pitchLhbShare ?? pitchLhbShareFor(c.throws);
       const blend = pl * rL + (1 - pl) * rR;
@@ -373,8 +389,17 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
     }
     if (r != null) r += eraFix(c, "R") + extra(c, "R");
     if (l != null) l += eraFix(c, "L") + extra(c, "L");
+    if (useV2 && o.calibrate !== false && o.eraYear != null) {
+      if (r != null) r += v2Adjustment(c, o.eraYear, "R", o.pitchLhbShare ?? undefined);
+      if (l != null) l += v2Adjustment(c, o.eraYear, "L", o.pitchLhbShare ?? undefined);
+    }
+    if (useV3 && c.isPitcher) {
+      const adjustment = v3Adjustment(c, o.park, o.pitchLhbShare ?? undefined) * (V5 && useV4 ? .35 : 1);
+      if (r != null) r += adjustment;
+      if (l != null) l += adjustment;
+    }
     const ob = o.observed?.get(c.cardId);
-    if (ob && r != null && l != null) { const shift = observedShift(r, l, ob, K, c.isPitcher); r += shift; l += shift; }
+    if (ob && r != null && l != null) { const shift = observedShift(r, l, ob, K, c.isPitcher); if (useV4) shifts.set(c.cardId, shift); r += shift; l += shift; }
     if (r != null) runsR.set(c.cardId, r);
     if (l != null) runsL.set(c.cardId, l);
   }
@@ -404,7 +429,7 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
         const posRating = c.ratings[`Pos Rating ${pos}`] ?? 0;
         if (pos !== "DH" && posRating <= 0) continue;
         if (posRating < posFloorAt(o.minPosRating, pos)) continue;
-        off.set(c.cardId, v);
+        off.set(c.cardId, v + (useV4 ? rangeRuns(pos,c.ratings) : 0));
         def.set(c.cardId, pos === "DH" ? 0 : posRating);
       }
       // DH is offence only, exactly as roster-fill scores it.
@@ -415,10 +440,10 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
     return out;
   };
 
-  if (o.runsOnly) return { fitR: new Map(), fitL: new Map(), atR: {}, atL: {}, runsR, runsL, envLeft, envRight, envPitch };
+  if (o.runsOnly) return { fitR: new Map(), fitL: new Map(), atR: {}, atL: {}, runsR, runsL, shifts, envLeft, envRight, envPitch };
   return {
     fitR: board(runsR), fitL: board(runsL),
     atR: at(runsR), atL: at(runsL),
-    runsR, runsL, envLeft, envRight, envPitch,
+    runsR, runsL, shifts, envLeft, envRight, envPitch,
   };
 }

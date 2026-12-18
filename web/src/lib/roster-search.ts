@@ -97,6 +97,9 @@ export function searchCard(c: FillCard): FillCard {
 
 export interface SearchRequest {
   /** The event's run-environment year, for framing (fielding.ts framingRate). */
+  challengerV4?: boolean;
+  format?: string | null;
+  shifts?: [number,number][];
   eraYear?: number | null;
   mode: "quick" | "deep";
   /** Quick mode: no climb starts after this many ms (the first always runs). Default QUICK.budgetMs. */
@@ -180,6 +183,7 @@ export function searchStarts(d: SearchRequest): { label: string; slots: FillResu
 }
 
 /** Run the whole search, posting progress before each climb and "done" at the end. */
+
 export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, now: () => number = () => performance.now()): void {
   const t0 = now();
   const quick = d.mode === "quick";
@@ -188,7 +192,7 @@ export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, no
   const locks = new Set(d.locks);
   const starts = searchStarts(d);
   const obj = rosterObjective(d.pool, {
-    eraYear: d.eraYear, shape: d.shape, runsR: new Map(d.runsR), runsL: new Map(d.runsL), lhpShare: d.lhpShare,
+    challengerV4: d.challengerV4, format: d.format, eraYear: d.eraYear, shape: d.shape, runsR: new Map(d.runsR), runsL: new Map(d.runsL), lhpShare: d.lhpShare,
     spWeight: d.spWeight, rpWeight: d.rpWeight, fieldSp: d.fieldSp, fieldRp: d.fieldRp, gloveScale: d.gloveScale, framingWeight: d.framingWeight, staminaTerm: d.staminaTerm, penLeverage: d.penLeverage,
     mustIds: locks.size ? locks : undefined,
   });
@@ -202,7 +206,7 @@ export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, no
     const r = optimizeRoster(slots, d.pool, d.rules, d.shape, {
       objective: obj.objective, slotValue: obj.slotValue, minDefShare: 0.6, posFloor: LJ_FLOOR,
       pairMoves: { aTop: cfg.aTop, bCheapest: cfg.bCheapest, rank: obj.rank }, maxPasses: cfg.maxPasses,
-      candidateLimit: cfg.candidateLimit, keep: locks, minCatchers: d.minCatchers, minShortstops: d.minShortstops ?? 0, minLongMen: d.minLongMen ?? 0, backups: d.backups ?? false,
+      shifts: d.shifts ? new Map(d.shifts) : undefined, candidateLimit: cfg.candidateLimit, keep: locks, minCatchers: d.minCatchers, minShortstops: d.minShortstops ?? 0, minLongMen: d.minLongMen ?? 0, backups: d.backups ?? false,
       // The cap tier rides with the staff tier: Search longer's polish, not Optimise (roster-optimize capTier).
       staffTier: cfg.staffTier, capTier: cfg.staffTier,
     });

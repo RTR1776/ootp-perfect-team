@@ -30,6 +30,7 @@ import { EMPTY_PROJ, projectCard, projectionEnvs, projOf } from "@/lib/analytics
 import { LHP_SHARE_DEFAULT } from "@/lib/roster-objective";
 import { eraFor, eraTable, parkFor, solveFor } from "@/lib/analytics/tournament-env";
 import { envFitMaps, referenceFits } from "@/lib/analytics/env-fit";
+import { V4, rangeRuns } from "@/lib/analytics/challenger-v4";
 import { bothHands, loadObservedRuns } from "@/lib/analytics/observed-blend";
 import { eraBand } from "@/lib/analytics/calibration";
 import { dataConfidence, type Confidence } from "@/lib/data-confidence";
@@ -373,7 +374,7 @@ export default async function BuildPage({
          every fielding position (bat + glove there) come along too. */
       const byPos = FIELD_POS.flatMap((pos) => scored
         .filter((x) => !(x.c.isPitcher ?? false))
-        .map((x) => ({ x, v: x.runs + fieldingRuns(pos, ((x.c.ratings ?? {}) as Record<string, number>)[`Pos Rating ${pos}`] ?? 0), ok: (((x.c.ratings ?? {}) as Record<string, number>)[`Pos Rating ${pos}`] ?? 0) >= 40 }))
+        .map((x) => ({ x, v: x.runs + (V4 ? rangeRuns(pos, (x.c.ratings ?? {}) as Record<string,number>) : 0) + fieldingRuns(pos, ((x.c.ratings ?? {}) as Record<string, number>)[`Pos Rating ${pos}`] ?? 0), ok: (((x.c.ratings ?? {}) as Record<string, number>)[`Pos Rating ${pos}`] ?? 0) >= 40 }))
         .filter((y) => y.ok)
         .sort((a, b) => b.v - a.v)
         .slice(0, 8)
@@ -382,7 +383,7 @@ export default async function BuildPage({
       // badge tracks shop uploads rather than the clock.
       const newSince = universe.reduce((m, c) => Math.max(m, c.firstSeenAt.getTime()), 0) - 7 * 86_400_000;
       const picked = new Map<number, (typeof scored)[number]>();
-      for (const x of [...top(false, 60), ...top(true, 40), ...byPos]) picked.set(x.c.cardId, x);
+      for (const x of [...top(false, 60), ...top(true, 40), ...byPos, ...(V4 ? scored.filter(x => x.c.firstSeenAt.getTime() >= newSince) : [])]) picked.set(x.c.cardId, x);
       upgrades = [...picked.values()].map(({ c, runs }) => {
         const r = (c.ratings ?? {}) as Record<string, number>;
         const isP = c.isPitcher ?? false;
@@ -535,7 +536,7 @@ const KEEP_RATINGS = [
   "Pos Rating C", "Pos Rating 1B", "Pos Rating 2B", "Pos Rating 3B",
   "Pos Rating SS", "Pos Rating LF", "Pos Rating CF", "Pos Rating RF",
   // Catcher framing is priced by the optimiser (roster-objective framingRuns) and the Field view's Def.
-  "CatcherFrame",
+  "CatcherFrame", "GB", "Hold", "OF Range", "Infield Range",
 ];
 
 function trimRatings(r: Record<string, number>): Record<string, number> {

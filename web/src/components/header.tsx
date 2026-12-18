@@ -6,6 +6,7 @@
  */
 
 import * as React from "react";
+import { V5 } from "@/lib/analytics/challenger-v5";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -37,6 +38,7 @@ export function Header() {
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">
+          {V5 && <span className="text-xs text-muted-foreground" title="Active projection engine">Challenger V5</span>}
           <ThemeToggle />
         </div>
       </header>

@@ -71,7 +71,7 @@ export async function propose(ids:number[],end:string,seeds:ModelPack["seeds"],s
       const keysFor=(p:RegExp)=>keys.filter(k=>p.test(k)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
       const shape={lineupPos:rules.dh?[...HIT_POS,"DH"]:[...HIT_POS],spKeys:keysFor(/^SP/),rpKeys:keysFor(/^(CL|RP)/),benchKeys:keysFor(/^BN/),
         bats:new Set(Object.values(board).filter(id=>!byId.get(id)?.isPitcher)).size};
-      const obj=rosterObjective(pool,{shape,runsR,runsL,eraYear:ctx.eraYear,lhpShare:ctx.lhp,gloveScale:ctx.glove,framingWeight:ctx.frm,staminaTerm:true,
+      const obj=rosterObjective(pool,{challengerV4:ctx.challengerV4,format:ctx.format,shape,runsR,runsL,eraYear:ctx.eraYear,lhpShare:ctx.lhp,gloveScale:ctx.glove,framingWeight:ctx.frm,staminaTerm:true,
         spWeight:(ctx.spWeight??1)*(ctx.pitSp??1),rpWeight:(ctx.rpWeight??RP_WEIGHT_DEFAULT)*(ctx.pitRp??1),fieldSp:ctx.fieldSp,fieldRp:ctx.fieldRp});
       const before=obj.objective(board);
       state.rosterId=saved?.id;

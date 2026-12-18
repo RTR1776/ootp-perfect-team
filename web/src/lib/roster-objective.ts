@@ -169,7 +169,13 @@ export function staffStaminaRuns(c: { isPitcher?: boolean | null; ratings?: Reco
 }
 const FIELD_POS = /^(C|1B|2B|3B|SS|LF|CF|RF)$/;
 
+import { V5 } from "./analytics/challenger-v5";
+import { contactProfile, rangeRuns, penPlan } from "./analytics/challenger-v4";
+
 export interface ObjectiveOptions {
+  challengerV4?: boolean;
+  challengerV5?: boolean;
+  format?: string | null;
   /** The event's run-environment year: framing pays by era (fielding.ts framingRate). */
   eraYear?: number | null;
   shape: FillShape;
@@ -249,7 +255,21 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
   const share = (field: number | null | undefined, ours: number) => (field != null && field > 0 && ours > 0 ? field / ours : 1);
   const rpW = (o.rpWeight ?? RP_WEIGHT_DEFAULT) * share(o.fieldRp, shape.rpKeys.length);
   const bnW = Math.min(o.benchWeight ?? BENCH_WEIGHT_DEFAULT, shape.benchKeys.length > 0 ? BENCH_SLOTS / shape.benchKeys.length : Infinity);
-  const tilt = new Map(penTilt(shape.rpKeys.length, o.penLeverage ?? true).map((w, i) => [shape.rpKeys[i], w]));
+  const final = o.challengerV5 ?? V5;
+  const joint = o.challengerV4 === true || !!o.challengerV5;
+  const premiums = new Map<string,Map<number,number>>();
+  if (joint) for(const p of shape.lineupPos) {
+    const cache = new Map<number,number>();
+    for(const c of pool) if(!c.isPitcher)cache.set(c.cardId,rangeRuns(p,c.ratings,final));
+    premiums.set(p,cache);
+  }
+  const n = shape.rpKeys.length;
+  const shares = penTilt(n, false);
+  const ordinary = penTilt(n, o.penLeverage ?? true);
+  const plan = joint ? penPlan(o.format, shares, ordinary.map((v,i) => v / shares[i]),
+    Math.min(85, Math.max(28, 150 * rpW * n / Math.max(1, rpW*n + (o.spWeight ?? 1)*(o.fieldSp || shape.spKeys.length))))) : null;
+  const profiles = new Map(joint ? pool.filter(c => c.isPitcher).map(c => [c.cardId, contactProfile(c.ratings)] as const) : []);
+  const tilt = new Map((plan?.tilt ?? ordinary).map((w, i) => [shape.rpKeys[i], w]));
   const spTilt = new Map(rotationTilt(shape.spKeys.length).map((w, i) => [shape.spKeys[i], w]));
   const spW = (o.spWeight ?? 1) * share(o.fieldSp, shape.spKeys.length);
   const noDh = !shape.lineupPos.includes("DH");
@@ -267,10 +287,11 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     const c = byId.get(cardId);
     if (!c || c.isPitcher) return 0;
     // Framing is not in ZR, so it is not scaled with balls in play (fielding.ts TOURNEY_FRAMING).
-    return (o.gloveScale ?? 1) * fieldingRuns(pos, c.ratings[`Pos Rating ${pos}`] ?? 0) + (pos === "C" ? (o.framingWeight ?? 1) * framingRuns(c.ratings.CatcherFrame, o.eraYear) : 0);
+    return (o.gloveScale ?? 1) * (fieldingRuns(pos, c.ratings[`Pos Rating ${pos}`] ?? 0) + (premiums.get(pos)?.get(cardId) ?? 0)) + (pos === "C" ? (o.framingWeight ?? 1) * framingRuns(c.ratings.CatcherFrame, o.eraYear) : 0);
   };
 
   /** The staff-stamina runs inside an arm's runsR (env-fit `extra`), to take back out in the pen. */
+  const fatigue = (key: string, id: number) => plan?.cost[shape.rpKeys.indexOf(key)]?.(byId.get(id)?.ratings.Stamina ?? 30) ?? 0;
   const penStamina = (id: number): number => (o.staminaTerm ? staffStaminaRuns(byId.get(id)) : 0);
   const spSet = new Set(shape.spKeys), rpSet = new Set(shape.rpKeys), bnSet = new Set(shape.benchKeys);
   const otherKeys = [...shape.spKeys, ...shape.rpKeys, ...shape.benchKeys];
@@ -278,7 +299,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     if (key.startsWith("R:")) return (1 - lhp) * ((runsR.get(id) ?? 0) + defAt(id, key.slice(2)));
     if (key.startsWith("L:")) return lhp * ((runsL.get(id) ?? 0) + defAt(id, key.slice(2)));
     if (spSet.has(key)) return spW * (spTilt.get(key) ?? 1) * (runsR.get(id) ?? 0) + starterBat(key, id);
-    if (rpSet.has(key)) return rpW * (tilt.get(key) ?? 1) * ((runsR.get(id) ?? 0) - penStamina(id));
+    if (rpSet.has(key)) return rpW * (tilt.get(key) ?? 1) * ((runsR.get(id) ?? 0) - penStamina(id) - fatigue(key,id));
     if (bnSet.has(key)) return bnW * (runsR.get(id) ?? 0);
     return 0;
   };
@@ -365,6 +386,27 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     return out;
   };
 
+  // Price only the extra range exposure caused by this pitching mix.
+  const defenseFit = (r: FillResult) => {
+    let inf = 0, out = 0, weight = 0;
+    for (const key of staff) {
+      const profile = profiles.get(r[key]);
+      if (!profile) continue;
+      const w = spSet.has(key) ? spW * (spTilt.get(key) ?? 1) : rpW * (tilt.get(key) ?? 1);
+      inf += w * profile.inf;
+      out += w * profile.out;
+      weight += w;
+    }
+    if (!weight) return 0;
+    let value = 0;
+    for (const p of shape.lineupPos) {
+      const map = premiums.get(p)!;
+      const range = (1-lhp)*(map.get(r["R:"+p]) ?? 0) + lhp*(map.get(r["L:"+p]) ?? 0);
+      value += range * (p.endsWith("F") ? out : inf);
+    }
+    return (o.gloveScale ?? 1) * value / weight;
+  };
+  const staff = [...shape.spKeys, ...shape.rpKeys];
   const objective = (r: FillResult): number => {
     let total = 0;
     if (o.mustIds?.size) {
@@ -377,7 +419,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
       if (b != null) total += slotValue(`L:${p}`, b);
     }
     for (const k of otherKeys) { const c = r[k]; if (c != null) total += slotValue(k, c); }
-    return total + dualCorrection(r) + catcherRestLoss(r);
+    return total + (joint ? defenseFit(r) : 0) + dualCorrection(r) + catcherRestLoss(r);
   };
 
   /**
@@ -388,7 +430,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
    * value, and the short relievers were the ones the lists cut (2026-11-12).
    */
   const rank = (key: string, c: FillCard): number => {
-    if (rpSet.has(key)) return (runsR.get(c.cardId) ?? -1e6) - penStamina(c.cardId);
+    if (rpSet.has(key)) return (runsR.get(c.cardId) ?? -1e6) - penStamina(c.cardId) - fatigue(key,c.cardId);
     const pos = key.includes(":") ? key.split(":")[1] : "";
     const d = FIELD_POS.test(pos) ? defAt(c.cardId, pos) : 0;
     return (key.startsWith("L:") ? (runsL.get(c.cardId) ?? -1e6) : (runsR.get(c.cardId) ?? -1e6)) + d;

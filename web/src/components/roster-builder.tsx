@@ -52,6 +52,8 @@ import { defaultToVariant, formRatings, hasVariantSplitRatings } from "@/lib/car
 import { EMPTY_PROJ, projectCard, projectionEnvs, projOf, type Proj } from "@/lib/analytics/projections";
 import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, staffStaminaRuns } from "@/lib/roster-objective";
 import { searchCard, toPlainFits, type SearchBest, type SearchMessage, type SearchRequest } from "@/lib/roster-search";
+import { V5 } from "@/lib/analytics/challenger-v5";
+import { V4, rangeRuns } from "@/lib/analytics/challenger-v4";
 import { fieldingRuns, gloveScale } from "@/lib/analytics/fielding";
 import { date, ip, signed, stamp } from "@/lib/format";
 import {
@@ -401,7 +403,7 @@ function peekFrom(
 
 function CardPeek({ p, scale }: { p: Peek; scale: number }) {
   const [artOk, setArtOk] = useState(true);
-  useEffect(() => setArtOk(true), [p.cardId]);
+
   return (
     <div
       className="pointer-events-none fixed z-50 flex w-[390px] gap-3 rounded-lg border border-border bg-background p-3 shadow-xl"
@@ -498,7 +500,6 @@ export function RosterBuilder({
   const [defense, setDefense] = useState(1);
   const [presets, setPresets] = useState<BuildPreset[]>(() => [...BUILT_IN_PRESETS]);
   const [presetName, setPresetName] = useState("Standard");
-  /* eslint-disable react-hooks/set-state-in-effect -- browser-only settings, read once after hydration (the server can't see localStorage) */
   useEffect(() => {
     // Browser-only: the saved presets and the last one used (its toggles and glove lean, not its pen).
     const list = loadPresets();
@@ -507,7 +508,6 @@ export function RosterBuilder({
     setPresetName(p.name);
     setTwoCatchers(p.twoCatchers); setTwoShortstops(p.twoShortstops); setTwoLong(p.twoLong); setBackups(p.backups); setDefense(p.defense);
   }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
   const toggleIn = (set: Set<number>, id: number) => { const n = new Set(set); if (n.has(id)) n.delete(id); else n.add(id); return n; };
   const toggleLock = (id: number) => { setLocks((s) => toggleIn(s, id)); setBans((s) => { const n = new Set(s); n.delete(id); return n; }); };
   const toggleBan = (id: number) => { setBans((s) => toggleIn(s, id)); setLocks((s) => { const n = new Set(s); n.delete(id); return n; }); };
@@ -572,7 +572,7 @@ export function RosterBuilder({
   const [view, setView] = useState<View>("FIELD");
   const [search, setSearch] = useState("");
   const [posFilter, setPosFilter] = useState<string>("ALL");
-  const [sortBy, setSortBy] = useState<string>("proj");
+  const [sortBy, setSortBy] = useState<string>(V5 ? "runs" : "proj");
   const [projectionDetails, setProjectionDetails] = useState(false);
   const [rosterName, setRosterName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -678,6 +678,11 @@ export function RosterBuilder({
   const runsOf = (id: number): number | null => {
     if (!envFits) return null;
     const r = envFits.runsR.get(id), l = envFits.runsL.get(id);
+    const card = byId.get(id);
+    if (V5 && card?.isPitcher && r != null) {
+      const relief = card.role ? card.role !== "SP" : (card.ratings.Stamina ?? 0) <= 25;
+      return r - (relief ? staffStaminaRuns(card) : 0);
+    }
     return r == null || l == null ? null : (1 - lhpShare) * r + lhpShare * l;
   };
 
@@ -806,9 +811,13 @@ export function RosterBuilder({
   const tableRuns = (c: BuilderCard) => {
     const r = runsOf(c.cardId);
     if (r == null || !runsWithGlove) return r;
-    return r + glove * fieldingRuns(posFilter, c.ratings[`Pos Rating ${posFilter}`] ?? 0);
+    return r + glove * (fieldingRuns(posFilter, c.ratings[`Pos Rating ${posFilter}`] ?? 0) + (V4 ? rangeRuns(posFilter,c.ratings) : 0));
   };
 
+  const rawRuns = (c: BuilderCard) => {
+    const score = tableRuns(c);
+    return score == null ? null : score - (envFits?.shifts?.get(c.cardId) ?? 0);
+  };
   /* table rows ------------------------------------------------------ */
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -832,6 +841,7 @@ export function RosterBuilder({
         case "pvl": return c.proj.vL ?? miss;
         case "pvr": return c.proj.vR ?? miss;
         case "fit": return fitR.get(c.cardId) ?? -1;
+        case "ratings": return rawRuns(c) ?? -1e6;
         case "runs": return tableRuns(c) ?? -1e6;
         case "obs": return (wantPitcher ? c.obs?.fip : c.obs?.woba) ?? miss;
         case "pa": return (wantPitcher ? c.obs?.ip : c.obs?.pa) ?? 0;
@@ -873,7 +883,7 @@ export function RosterBuilder({
       sub: `${c.isPitcher ? c.role ?? "P" : c.pos} · VAL ${c.val ?? "?"}${c.bats ? ` · bats ${c.bats}` : ""}${c.variant ? " · VAR" : ""}`,
       isPitcher: c.isPitcher,
       ratings: c.ratings,
-      stat: projLine(c.isPitcher, c.proj),
+      stat: projLine(c.isPitcher, V5 ? { ...c.proj, runsAll: runsOf(c.cardId) } : c.proj),
       extra,
     }));
   };
@@ -885,7 +895,7 @@ export function RosterBuilder({
       sub: `${u.pos} · VAL ${u.val ?? "?"}${u.tier ? ` · ${u.tier}` : ""}`,
       isPitcher: u.isPitcher,
       ratings: u.ratings,
-      stat: projLine(u.isPitcher, u.proj),
+      stat: projLine(u.isPitcher, V5 ? { ...u.proj, runsAll: u.runs } : u.proj),
       extra: `L10 ${fmtPts(u.last10)} · ask ${fmtPts(u.ask)}`,
     }));
   };
@@ -1024,8 +1034,8 @@ export function RosterBuilder({
   const fieldSp = meta?.construction?.spWeight != null ? fieldStaff?.sp ?? null : null;
   const fieldRp = meta?.construction?.rpWeight != null ? fieldStaff?.rp ?? null : null;
   const objective = useMemo(() => envFits
-    ? rosterObjective(formPool as FillCard[], { eraYear: env?.eraYear ?? tournament?.envYear ?? 2010, shape: fillShape, runsR: envFits.runsR, runsL: envFits.runsL, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true })
-    : null, [envFits, formPool, fillShape, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, glove, teamW.frm]);
+    ? rosterObjective(formPool as FillCard[], { challengerV4: V4, format: tournament?.mode, eraYear: env?.eraYear ?? tournament?.envYear ?? 2010, shape: fillShape, runsR: envFits.runsR, runsL: envFits.runsL, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true })
+    : null, [envFits, formPool, fillShape, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, glove, teamW.frm, env?.eraYear, tournament?.envYear, tournament?.mode]);
   const boardRuns = (source: Record<SlotKey, number | null>): number | null => {
     if (!objective) return null;
     const complete: Record<string, number> = {};
@@ -1214,6 +1224,7 @@ export function RosterBuilder({
         mode, board: current, pool: searchPool, rules: tournament as RosterRules,
         // The optimizer enforces the physical roster limit independently of the bat limit.
         shape: { ...fillShape, bats: fillShape.bats + shared }, fits: toPlainFits(fits),
+        challengerV4: V4, format: tournament?.mode, shifts: [...(envFits.shifts ?? [])],
         eraYear: env?.eraYear ?? tournament?.envYear ?? 2010,
         runsR: [...envFits.runsR], runsL: [...envFits.runsL], lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true,
         locks: keep, minCatchers: twoCatchers ? 2 : 0, minShortstops: twoShortstops ? 2 : 0, minLongMen: twoLong ? 2 : 0, backups,
@@ -1268,7 +1279,7 @@ export function RosterBuilder({
           label: "Use it",
           onClick: () => {
             if (lastTid.current !== runTid || latest.current.slotOrder.length !== slotOrder.length) return;
-            latest.current.bulk({ type: "set", next: { slots: orderStaff(best.slots, (id) => envFits.runsR.get(id) ?? -Infinity, (id) => (envFits.runsR.get(id) ?? -Infinity) - staffStaminaRuns(formPool.find((c) => c.cardId === id) as FillCard | undefined)) }, label }, { say: ({ runs, inOut }) => `Search result${runs ? `: ${runs}` : ""}. ${inOut}`, detail });
+            latest.current.bulk({ type: "set", next: { slots: V4 ? best.slots : orderStaff(best.slots, (id) => envFits.runsR.get(id) ?? -Infinity, (id) => (envFits.runsR.get(id) ?? -Infinity) - staffStaminaRuns(formPool.find((c) => c.cardId === id) as FillCard | undefined)) }, label }, { say: ({ runs, inOut }) => `Search result${runs ? `: ${runs}` : ""}. ${inOut}`, detail });
           },
         },
       });
@@ -1283,7 +1294,7 @@ export function RosterBuilder({
     const staffValue = (id: number) => envFits.runsR.get(id) ?? -Infinity;
     const formById = new Map(formPool.map((c) => [c.cardId, c]));
     const penValue = (id: number) => staffValue(id) - staffStaminaRuns(formById.get(id) as FillCard | undefined);
-    bulk({ type: "set", next: { slots: orderStaff(best.slots, staffValue, penValue) }, label }, {
+    bulk({ type: "set", next: { slots: V4 ? best.slots : orderStaff(best.slots, staffValue, penValue) }, label }, {
       say: ({ runs, inOut }) => `${breaks ? "Legal board" : "Better board"}${runs ? `: ${runs}` : ""}. ${inOut}${tail ? ` ${tail}` : ""}`,
       detail,
     });
@@ -1912,7 +1923,7 @@ export function RosterBuilder({
                 {(["FIELD", "HIT", "PIT", "UPG"] as View[]).map((v) => (
                   <button
                     key={v}
-                    onClick={() => { setView(v); setPosFilter("ALL"); setSortBy("proj"); }}
+                    onClick={() => { setView(v); setPosFilter("ALL"); setSortBy(V5 ? "runs" : "proj"); }}
                     className={cn(
                       "rounded-md border border-border px-3 py-1 text-xs font-semibold",
                       view === v ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
@@ -1998,7 +2009,7 @@ export function RosterBuilder({
                       aria-controls="pool-projections"
                       aria-expanded={projectionDetails}
                       onClick={() => {
-                        if (projectionDetails && !["runs", "proj"].includes(sortBy)) setSortBy("proj");
+                        if (projectionDetails && !["runs", "proj"].includes(sortBy)) setSortBy(V5 ? "runs" : "proj");
                         setProjectionDetails((shown) => !shown);
                       }}
                       className="min-h-9 rounded-md border border-border px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
@@ -2014,6 +2025,7 @@ export function RosterBuilder({
                           {th(view === "PIT" ? "Role" : "Pos", { right: false })}
                           {projectionDetails && th("VAL", { id: "val" })}
                           {projectionDetails && th("Fit", { id: "fit", title: "0–99 percentile within this legal pool (bats: with best-position defence)" })}
+                          {V4 && th("Ratings only", {id: "ratings", title: "Runs before blending tournament history, including glove for a selected position"})}
                           {th(runsWithGlove ? "Runs + glove" : "Runs", { id: "runs", title: "Calibrated runs per 700 PA in this event's era and park, blended with this tournament's observed play by sample size" })}
                           {th(view === "PIT" ? "pFIP" : "pwOBA", { id: "proj", title: "Projected in this event's era and park (curve model, calibrated)" })}
                           {projectionDetails && th("vL", { id: "pvl", title: "Projection vs LHP/LHB" })}
@@ -2053,6 +2065,7 @@ export function RosterBuilder({
                               <td className="px-1.5">{c.isPitcher ? c.role ?? "P" : c.pos}</td>
                               {projectionDetails && <td className="px-1.5 text-right">{c.val ?? "—"}</td>}
                               {projectionDetails && <td className="px-1.5 text-right">{fitR.get(c.cardId) ?? "—"}</td>}
+                              {V4 && <td className="px-1.5 text-right">{fr(rawRuns(c))}</td>}
                               <td className="px-1.5 text-right font-semibold" title={env?.observed.some(([id]) => id === c.cardId) ? "model blended with this card's tournament play" : "model only — no tournament play on record"}>{fr(tableRuns(c))}</td>
                               <td className="px-1.5 text-right">{c.isPitcher ? fmt2(c.proj.all) : fmt3(c.proj.all)}</td>
                               {projectionDetails && <>
@@ -2370,7 +2383,7 @@ export function RosterBuilder({
 
             </div>
           </div>
-          {peek && <CardPeek p={peek} scale={ratingScale} />}
+          {peek && <CardPeek key={peek.cardId} p={peek} scale={ratingScale} />}
         </>
       )}
     </div>
@@ -2506,7 +2519,7 @@ function HowTheNumbersWork({ env, tournament, hasMeasuredHands, ratingScale }: {
       <ul className="list-disc space-y-1.5 pl-4">
         <li><b>Runs</b> are calibrated model runs per 700 PA in this event&apos;s era and park, with this tournament&apos;s own observed play blended in by sample size: n/(n+K), K = 1,300 PA for bats and 900 batters faced for arms. Each run counts by its age, half as much every 30 days, against that run&apos;s own field, so play from when a card was meta fades as newer cards arrive. Play in other tournaments is left out. {hands} <b>Fit</b> is the 0–99 percentile of Runs within this legal pool.</li>
         <li><b>pWOBA / pFIP</b> are the projected lines here. <b>Obs</b> and <b>PA / IP</b> are this tournament only.</li>
-        <li><b>Reset to recommended</b> is the greedy fill. <b>Optimise</b> hill-climbs from your board and a few other starts on runs, with gloves priced in runs under the glove floor (70, LF 50, none at 1B), then polishes its best two boards over every card you own. <b>Search longer</b> tries more starts and a wider search, and polishes its best three: it matches Claude's full builds. Both keep locked cards and skip banned ones.</li>
+        <li><b>Reset to recommended</b> is the greedy fill. <b>Optimise</b> hill-climbs from your board and a few other starts on runs, with gloves priced in runs under the glove floor (70, LF 50, none at 1B), then polishes its best two boards over every card you own. <b>Search longer</b> tries more starts and a wider search, and polishes its best three: it uses the full search settings. Both keep locked cards and skip banned ones.</li>
         <li><b>Rules:</b> the value window, card years, card sets and slot tiers are checked in the pool; the cap, the variant limit and the roster size on the board. Legal means legal under the rules on file.</li>
         <li><b>Shop:</b> legal cards you don&apos;t own, ranked on the runs each would add to this board (one-card swap, glove at the spot, lineups weighted by the field&apos;s pitcher hand, relief at 0.31). Prices are from your latest shop upload; new drops are badged NEW for a week. Two buys at the same spot don&apos;t add.</li>
         <li>Hover a name for the card face (a full bar = {ratingScale}, the game&apos;s current ceiling); drag a name onto a slot to roster him. A variant is scored on the ratings your collection export recorded for that copy.</li>

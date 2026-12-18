@@ -87,6 +87,8 @@ import { OBS_HALF_LIFE_DAYS, OBS_K_DEFAULT } from "./calibration";
 /** Runs per unit of wOBA in a modern environment; roster-fill uses the same. */
 const WOBA_SCALE = 1.25;
 
+import { V5, fieldHistory, type History } from "./challenger-v5";
+
 type Row = Record<string, unknown>;
 const asRows = (r: unknown): Row[] => (Array.isArray(r) ? (r as Row[]) : ((r as { rows?: Row[] }).rows ?? []));
 const num = (v: unknown): number => (v == null ? 0 : Number(v));
@@ -114,7 +116,7 @@ export async function loadObservedRuns(
   event?: ObservedEvent,
 ): Promise<Map<number, ObservedRuns>> {
   if (!cardIds.length) return new Map();
-  return observedRunsFrom(await loadObservedBook(cardIds, excludeSeries), modelRuns, reference, event);
+  return observedRunsFrom(await loadObservedBook(cardIds, excludeSeries, OBS_HALF_LIFE_DAYS, event?.ownSeriesOnly ? event.series : null), modelRuns, reference, event);
 }
 
 /**
@@ -125,6 +127,8 @@ export async function loadObservedRuns(
  * out, every card's lines are loaded.
  */
 export interface ObservedBook {
+  history?: Map<string,History[]>;
+  halfLife?: number;
   lines: Row[];
   base: Map<string, { woba: number; fip: number }>;
   played: Row[];
@@ -175,16 +179,31 @@ export function fieldFloor(book: ObservedBook, ev: { series?: string | null; rat
   return level == null ? null : level - FIELD_MARGIN;
 }
 
-export async function loadObservedBook(cardIds?: readonly number[], excludeSeries: readonly string[] = [], halfLife = OBS_HALF_LIFE_DAYS): Promise<ObservedBook> {
+export async function loadObservedBook(cardIds?: readonly number[], excludeSeries: readonly string[] = [], halfLife = OBS_HALF_LIFE_DAYS, single?: string | null): Promise<ObservedBook> {
   const today = dayNow();
   const dw = decayed(1, today, halfLife), ddev = decayed(2, today, halfLife);
   const empty: ObservedBook = { lines: [], base: new Map(), played: [], strength: new Map() };
   if (cardIds && !cardIds.length) return empty;
   const only = cardIds ? sql` and card_id in (${sql.join(cardIds.map((id) => sql`${id}`), sql`, `)})` : sql``;
   const skip = excludeSeries.length ? sql` and series not in (${sql.join(excludeSeries.map((s) => sql`${s}`), sql`, `)})` : sql``;
-  const lines = asRows(await db.execute(sql`
-    select card_id, series, is_pitcher, pa, ip, woba, fip, (counters->>'BF')::float bf, ${dw} dw, ${ddev} ddev
-    from observed_card_stats where true${only}${skip}`));
+  const daily = V5 ? sql`, by_day` : sql``;
+  // Keep multi-series Neon HTTP responses bounded when daily histories are included.
+  const readSeries = async (query: (filter: ReturnType<typeof sql>) => Promise<unknown>) => {
+    if (single) return asRows(await query(sql` and series = ${single}`));
+    const all = asRows(await db.execute(sql`select distinct series from observed_card_stats order by series`));
+    const chunks: Row[][] = [];
+    for (let i = 0; i < all.length; i += 12) chunks.push(all.slice(i,i+12));
+    const rows: Row[] = [];
+    for (let i = 0; i < chunks.length; i += 3) {
+      const parts = await Promise.all(chunks.slice(i,i+3).map(chunk =>
+        query(sql` and series in (${sql.join(chunk.map(r => sql`${str(r.series)}`), sql`, `)})`).then(asRows)));
+      for (const part of parts) rows.push(...part);
+    }
+    return rows;
+  };
+  const lines = await readSeries(filter => db.execute(sql`
+    select card_id, series, is_pitcher, pa, ip, woba, fip, (counters->>'BF')::float bf, ${dw} dw, ${ddev} ddev${cardIds ? sql`` : daily}
+    from observed_card_stats where true${filter}${only}${skip}`));
   if (!lines.length) return empty;
   const seriesIn = sql.join([...new Set(lines.map((l) => str(l.series)))].map((s) => sql`${s}`), sql`, `);
   // Series baselines from the same table, so they carry the same exclusions:
@@ -213,9 +232,9 @@ export async function loadObservedBook(cardIds?: readonly number[], excludeSerie
   }
   // Every card that played those series, for each field's level. With no
   // card filter the lines are that already.
-  const played = cardIds ? asRows(await db.execute(sql`
-    select series, card_id, is_pitcher, pa, (counters->>'BF')::float bf, ${dw} dw
-    from observed_card_stats where series in (${seriesIn})`)) : lines;
+  const played = cardIds ? await readSeries(filter => db.execute(sql`
+    select series, card_id, is_pitcher, pa, (counters->>'BF')::float bf, ${dw} dw${daily}
+    from observed_card_stats where series in (${seriesIn})${filter}`)) : lines;
   const str_ = asRows(await db.execute(sql`
     select o.series, sum(case when o.is_pitcher then coalesce((o.counters->>'BF')::float, 0) else coalesce(o.pa, 0) end * c.card_value)
          / nullif(sum(case when o.is_pitcher then coalesce((o.counters->>'BF')::float, 0) else coalesce(o.pa, 0) end), 0) s
@@ -223,7 +242,14 @@ export async function loadObservedBook(cardIds?: readonly number[], excludeSerie
     where o.series in (${seriesIn}) and c.card_value is not null group by 1`));
   const strength = new Map<string, number>();
   for (const r of str_) if (r.s != null && Number.isFinite(num(r.s))) strength.set(str(r.series), num(r.s));
-  return { lines, base, played, strength };
+  const history = new Map<string,History[]>();
+  if(V5)for(const r of played){
+    if(!Array.isArray(r.by_day))continue;
+    const key=str(r.series);
+    if(!history.has(key)) history.set(key,[]);
+    history.get(key)!.push({id:num(r.card_id),pitcher:!!r.is_pitcher,days:r.by_day});
+  }
+  return { history, halfLife, lines, base, played, strength };
 }
 
 /** loadObservedRuns on a loaded book, in the run environment `modelRuns` scores. */
@@ -266,10 +292,13 @@ export function observedRunsFrom(
     a.series.add(s);
     acc.set(card[i], a);
   }
+  const history=event?.ownSeriesOnly && event.series ? book.history?.get(event.series) : null;
+  const adjusted=history?.length ? fieldHistory(history,modelRuns,dayNow(),book.halfLife) : undefined;
   for (const [id, a] of acc) {
     if (a.den <= 0) continue;
     const m = reference?.(id);
-    out.set(id, { runs: (a.num / a.den) * 700, n: a.den, series: a.series.size, model: m != null && Number.isFinite(m) ? m : null });
+    const x=adjusted?.get(id);
+    out.set(id, { runs: x?.runs ?? (a.num / a.den) * 700, n: x?.n ?? a.den, series: a.series.size, model: m != null && Number.isFinite(m) ? m : null });
   }
   return out;
 }

@@ -24,6 +24,7 @@ import { LJ_FLOOR, describePosFloor, parsePosFloor, posFloorAt, type PosFloor } 
 import { fieldingRuns, framingRuns, gloveScale } from "@/lib/analytics/fielding";
 import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, BENCH_WEIGHT_DEFAULT, CATCHER_REST_SHARE, staffStaminaRuns } from "@/lib/roster-objective";
 import { seriesMeta } from "@/db/schema";
+import { V4 } from "@/lib/analytics/challenger-v4";
 import { envFitMaps, batsLeftOn, referenceFits } from "@/lib/analytics/env-fit";
 import { loadObservedRuns } from "@/lib/analytics/observed-blend";
 import { OBS_K_OWN_SERIES, OBS_HALF_LIFE_DAYS, type ObsK } from "@/lib/analytics/calibration";
@@ -614,6 +615,7 @@ async function main() {
    * by the floor, so a +9 bat beat a +38 glove at second every time.
    */
   const objectiveOpts = {
+    challengerV4: V4, format: val("format"),
     eraYear: ERA_YEAR, shape, runsR: fits.runsR, runsL: fits.runsL, lhpShare: LHP_SHARE, rpWeight: RP_WEIGHT, benchWeight: BENCH_WEIGHT, spWeight: SP_WEIGHT, fieldSp: FIELD_SP, fieldRp: FIELD_RP, gloveScale: GLOVE, framingWeight: FRAMING, mustIds, staminaTerm: PEN_STAMINA, penLeverage: PEN_LEVERAGE,
     catcherRest: C_REST, posFloor: MIN_POS,
   };
@@ -729,7 +731,7 @@ async function main() {
     shape = boardShape(shape, given);
     ({ objective, rank, defAt, slotValue } = objFor(shape));
     // The staff as it would be set (orderStaff, as every build prints it): CL the best reliever, SP1 the best starter.
-    const s = orderStaff(given, (id) => fits.runsR.get(id) ?? -Infinity, penValueOf);
+    const s = V4 ? given : orderStaff(given, (id) => fits.runsR.get(id) ?? -Infinity, penValueOf);
     if (Object.keys(s).some((k) => s[k] !== given[k])) console.log("staff ordered best first (SP1, CL) before scoring");
     if (!PEN_LEVERAGE) console.log("pen weighed by batters faced only (--no-leverage)");
     if (!PEN_STAMINA) console.log("pen arms keep the staff-stamina term (--pen-stamina)");
@@ -780,7 +782,7 @@ async function main() {
     let seedScore: number | null = null;
     const climbOpts = {
       objective, slotValue, minDefShare: MIN_DEF, posFloor: MIN_POS, pairMoves: { aTop: 10, bCheapest: 12, rank }, maxPasses: 80,
-      candidateLimit: CANDIDATE_LIMIT ?? undefined, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS,
+      shifts: fits.shifts, candidateLimit: CANDIDATE_LIMIT ?? undefined, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS,
       // A fixed pool (--pool-ids: a drafted 26) leaves only the arrangement open: solve it exactly.
       exactBoards: POOL_IDS.length > 0,
     };
@@ -835,7 +837,7 @@ async function main() {
       for (const mode of ["quick", "deep"] as const) {
         const t0 = Date.now();
         let done: SearchBest | null = null;
-        runSearch({ mode, board: slots, pool, rules, shape, fits: toPlainFits(fits), runsR: [...fits.runsR], runsL: [...fits.runsL],
+        runSearch({ challengerV4: V4, format: val("format"), shifts: [...(fits.shifts ?? [])], mode, board: slots, pool, rules, shape, fits: toPlainFits(fits), runsR: [...fits.runsR], runsL: [...fits.runsL],
           lhpShare: LHP_SHARE, spWeight: SP_WEIGHT, rpWeight: RP_WEIGHT, fieldSp: FIELD_SP, fieldRp: FIELD_RP, gloveScale: GLOVE, framingWeight: FRAMING, staminaTerm: PEN_STAMINA, penLeverage: PEN_LEVERAGE, locks: [], minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS },
           (m) => { if (m.type === "done") done = m.best; }, () => Date.now());
         const b = done as SearchBest | null;
@@ -981,7 +983,7 @@ async function main() {
           if (playersOn(seed) !== SIZE) { console.log(`dual: from ${c.name} in both roles${freed ? ` (${freed})` : ""}: the try holds ${playersOn(seed)} players, not ${SIZE}: skipped`); continue; }
           const r = optimizeRoster(seed, pool, rules, dshape, {
             objective: dobj.objective, slotValue: dobj.slotValue, minDefShare: MIN_DEF, posFloor: MIN_POS, pairMoves: { aTop: 10, bCheapest: 12, rank: dobj.rank }, maxPasses: 80,
-            candidateLimit: CANDIDATE_LIMIT ?? undefined, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS,
+            shifts: fits.shifts, candidateLimit: CANDIDATE_LIMIT ?? undefined, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS,
             // It competes with the polished board above, so it gets the same staff tier.
             staffTier: POLISH_N > 0, capTier: POLISH_N > 0,
           });
@@ -1055,7 +1057,7 @@ async function main() {
   // Rotation and pen best-first: the game starts SP1 most and closes with CL.
   const poolById = new Map(pool.map((c) => [c.cardId, c]));
   // The pen is ranked without the staff-stamina term (roster-objective staminaTerm).
-  slots = orderStaff(slots, (id) => fits.runsR.get(id) ?? -Infinity, penValueOf);
+  if (!V4) slots = orderStaff(slots, (id) => fits.runsR.get(id) ?? -Infinity, penValueOf);
   /*
    * The printout walks the shape, and the load file is made from the printout (current-rosters), so the
    * shape must hold every slot on the board. The climb and the dual phase keep it so; anything still outside
