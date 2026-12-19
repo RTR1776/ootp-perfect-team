@@ -99,6 +99,21 @@ export interface DraftCtx {
   benchW: number;
   /** Glove floor off a card's listed position; L.J.'s by default. */
   floor?: PosFloor;
+  /**
+   * A 7th reliever may take the last bench bat's spot (formats.ts
+   * DraftFormat.flexRp): he does when his pen value, at the 7-man pen's last
+   * share (penTilt(rp + 1)), beats that bat's bench value, unless `longMen` of
+   * the six already have stamina `longStamina`+ (long men cover those innings).
+   */
+  flexRp?: { longStamina: number; longMen: number };
+  /**
+   * The roster builder's bench rule (roster-optimize missingBackups, L.J.
+   * 10-17): every fielding spot but C (the backup-C rule has it) needs a man
+   * not fielding against that hand (bench or DH) rated at the spot's glove
+   * floor. Each spot without one costs `penalty` runs, split by the boards'
+   * shares. Off unless the format asks (formats.ts DraftFormat.benchBackups).
+   */
+  benchBackups?: { penalty: number };
 }
 
 /** A backup catcher's share of a lineup slot: he catches when the starter rests (assumed, ~1 game in 10). */
@@ -153,6 +168,18 @@ const quantile = (xs: number[], q: number): number => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.max(0, Math.floor(q * (s.length - 1))))];
 };
+
+/** Fielding spots the bench rule covers (DraftCtx.benchBackups); catcher has its own rule. */
+const COVER = ["1B", "2B", "3B", "SS", "LF", "CF", "RF"] as const;
+
+/** Can this bat back up `pos`: rated at or above the spot's glove floor there (his listed spot included). */
+export function coversAt(c: DraftCard, pos: string, ctx: DraftCtx): boolean {
+  const r = c.pos[pos as FieldPos];
+  return !c.isPitcher && r != null && r > 0 && r >= posFloorAt(ctx.floor ?? LJ_FLOOR, pos);
+}
+
+/** A 7th reliever's share in a pen of rp + 1 (penTilt's last slot), the first rp keeping theirs. */
+const flexTilt = (rp: number): number => penTilt(rp + 1)[rp] ?? 0;
 
 /** Value at a lineup slot on one board before replacement; null where the card can't play it. */
 export function slotRuns(c: DraftCard, slot: string, board: "R" | "L", ctx: DraftCtx): number | null {
@@ -319,6 +346,10 @@ export interface Plan {
   rotMinIdx: number;
   penMin: number;
   penFull: boolean;
+  /** With a flex spot open (DraftCtx.flexRp): what a 7th reliever must add to hold it (the 15th bat's bench value, or the 7th's own when he has it); else null. */
+  flexBar: number | null;
+  /** Fielding spots with no backup off the field on each board (DraftCtx.benchBackups); empty when the rule is off. */
+  uncovered: { R: string[]; L: string[] };
 }
 
 export function teamPlan(E: Engine, team: readonly number[]): Plan {
@@ -339,10 +370,6 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
 
   const startsR = new Set(R.slots.filter((i) => i >= 0));
   const benchPool = bats.filter((i) => !startsR.has(i)).sort((a, b) => E.benchC[b] - E.benchC[a] || a - b);
-  const bench = benchPool.slice(0, ctx.bench);
-  const benchSum = bench.reduce((s, i) => s + E.benchC[i], 0);
-  const benchFull = bench.length >= ctx.bench && ctx.bench > 0;
-  const benchMin = benchFull ? E.benchC[bench[bench.length - 1]] : 0;
 
   const catcher = R.slots[0];
   let backup = -1, backupContrib = 0;
@@ -357,19 +384,53 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
   let rot = 0;
   rotation.forEach((i, s) => { rot += E.rotTilt[s] * E.rotKey[i]; });
   const inRot = new Set(rotation);
-  const pen = arms.filter((i) => !inRot.has(i) && E.penC[i] > 0).sort((a, b) => E.penC[b] - E.penC[a] || a - b).slice(0, ctx.rp);
+  const penAll = arms.filter((i) => !inRot.has(i) && E.penC[i] > 0).sort((a, b) => E.penC[b] - E.penC[a] || a - b);
+  const pen = penAll.slice(0, ctx.rp);
   let penV = 0;
   pen.forEach((i, s) => { penV += E.penTilt[s] * E.penC[i]; });
   penV *= ctx.rpW;
 
-  const parts = { lineup, rotation: rot, pen: penV, bench: ctx.benchW * benchSum, backup: backup >= 0 ? BACKUP_C_WEIGHT * backupContrib : -BACKUP_C_MISSING };
+  // The flex spot: a 7th reliever or the last bench bat, whichever adds more (DraftCtx.flexRp).
+  const fx = ctx.flexRp;
+  let benchCap = ctx.bench;
+  let flexBar: number | null = null;
+  if (fx && pen.length >= ctx.rp && penAll.length > ctx.rp && ctx.bench > 0) {
+    const longs = pen.filter((i) => (E.cards[i].stamina ?? 0) >= fx.longStamina).length;
+    if (longs < fx.longMen) {
+      const seventh = penAll[ctx.rp];
+      const v7 = ctx.rpW * flexTilt(ctx.rp) * E.penC[seventh];
+      const lastBat = benchPool[ctx.bench - 1];
+      const vBat = lastBat != null ? ctx.benchW * E.benchC[lastBat] : 0;
+      if (v7 > vBat) { pen.push(seventh); penV += v7; benchCap = ctx.bench - 1; flexBar = v7; } else flexBar = vBat;
+    }
+  }
+
+  const bench = benchPool.slice(0, benchCap);
+  const benchSum = bench.reduce((s, i) => s + E.benchC[i], 0);
+  const benchFull = bench.length >= benchCap && benchCap > 0;
+  const benchMin = benchFull ? E.benchC[bench[bench.length - 1]] : 0;
+
+  // The bench rule: each fielding spot with nobody off the field that hand who can play it.
+  const uncovered: { R: string[]; L: string[] } = { R: [], L: [] };
+  let cover = 0;
+  if (ctx.benchBackups) {
+    for (const board of ["R", "L"] as const) {
+      const slots = board === "R" ? R.slots : L.slots;
+      const fielding = new Set(slots.filter((i, k) => i >= 0 && E.lineup[k] !== "DH"));
+      const off = bats.filter((i) => !fielding.has(i));
+      for (const pos of COVER) if (!off.some((i) => coversAt(E.cards[i], pos, ctx))) uncovered[board].push(pos);
+    }
+    cover = -ctx.benchBackups.penalty * ((1 - ctx.lhp) * uncovered.R.length + ctx.lhp * uncovered.L.length);
+  }
+
+  const parts = { lineup, rotation: rot, pen: penV, bench: ctx.benchW * benchSum, backup: (backup >= 0 ? BACKUP_C_WEIGHT * backupContrib : -BACKUP_C_MISSING) + cover };
   const rotFull = rotation.length >= ctx.sp;
   return {
     value: parts.lineup + parts.rotation + parts.pen + parts.bench + parts.backup,
     parts, R: R.slots, L: L.slots, rotation, pen, bench, backup,
     incR, incL, mvR, mvL, benchMin, benchFull, backupContrib,
     rotMin: rotFull ? E.rotKey[rotation[rotation.length - 1]] : 0, rotFull, rotMinIdx: rotFull ? rotation[rotation.length - 1] : -1,
-    penMin: pen.length >= ctx.rp ? E.penC[pen[pen.length - 1]] : 0, penFull: pen.length >= ctx.rp,
+    penMin: pen.length >= ctx.rp ? E.penC[pen[ctx.rp - 1]] : 0, penFull: pen.length >= ctx.rp, flexBar, uncovered,
   };
 }
 
@@ -385,6 +446,7 @@ export function quickGain(E: Engine, i: number, plan: Plan): number {
   if (c.isPitcher) {
     const penEntry = (runsOver: number) => ctx.rpW * Math.max(0, runsOver - (plan.penFull ? plan.penMin : 0));
     let g = penEntry(E.penC[i]);
+    if (plan.flexBar != null) g = Math.max(g, ctx.rpW * flexTilt(ctx.rp) * Math.max(0, E.penC[i]) - plan.flexBar);
     if (c.role === "SP" && E.rotKey[i] > 0) {
       if (!plan.rotFull) g = Math.max(g, E.rotKey[i]);
       else if (E.rotKey[i] > plan.rotMin) {
@@ -404,6 +466,11 @@ export function quickGain(E: Engine, i: number, plan: Plan): number {
   }
   let g = (1 - ctx.lhp) * bestR + ctx.lhp * bestL;
   if (bestR <= 0) g += ctx.benchW * Math.max(0, E.benchC[i] - (plan.benchFull ? plan.benchMin : 0));
+  // Off the field on a board, he backs up every open spot he can play there.
+  if (ctx.benchBackups) {
+    if (bestR <= 0) g += ctx.benchBackups.penalty * (1 - ctx.lhp) * plan.uncovered.R.filter((p) => coversAt(c, p, ctx)).length;
+    if (bestL <= 0) g += ctx.benchBackups.penalty * ctx.lhp * plan.uncovered.L.filter((p) => coversAt(c, p, ctx)).length;
+  }
   const cc = E.catchC[i];
   if (!Number.isNaN(cc)) {
     // A second man who can catch ends the no-backup charge, whichever of the two starts.

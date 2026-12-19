@@ -23,11 +23,11 @@ export function ScreenStrip({ f, picksMade, packSize }: { f: DraftFormat; picksM
         const on = at?.no === k + 1;
         return (
           <span key={k}
-            title={`Round ${k + 1}: pick ${s.keep} of ${packSize} cards (${r?.label ?? s.round})${on ? `, pick ${at!.taken + 1} of ${s.keep} next` : done ? ", done" : ""}`}
+            title={`Round ${k + (f.firstRound ?? 1)}: pick ${s.keep} of ${packSize} cards (${r?.label ?? s.round})${on ? `, pick ${at!.taken + 1} of ${s.keep} next` : done ? ", done" : ""}`}
             className={cn("inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[11px]",
               on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground", done && "opacity-40")}>
             <span className="inline-block size-1.5 rounded-full" style={{ backgroundColor: r ? TIER_COLORS[r.tier] : undefined }} />
-            {k + 1}
+            {k + (f.firstRound ?? 1)}
             {s.keep > 1 && <span className="text-[9px]">×{s.keep}</span>}
           </span>
         );

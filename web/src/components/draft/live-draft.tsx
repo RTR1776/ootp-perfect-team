@@ -96,13 +96,20 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
   const input = React.useRef<HTMLInputElement>(null);
 
   const idxOf = React.useCallback((id: number) => E.byId.get(id), [E]);
-  const team = React.useMemo(() => saved.picks.map(idxOf).filter((i): i is number => i != null), [saved.picks, idxOf]);
+  /** Cards the game hands every drafter before the first pick (formats.ts DraftFormat.seed): on the team, no round used. */
+  const seedIdx = React.useMemo(() => (f.seed ?? []).map((s) => idxOf(s.id)).filter((i): i is number => i != null), [f.seed, idxOf]);
+  const picked = React.useMemo(() => saved.picks.map(idxOf).filter((i): i is number => i != null), [saved.picks, idxOf]);
+  const team = React.useMemo(() => [...seedIdx, ...picked], [seedIdx, picked]);
   const pack = React.useMemo(() => saved.pack.map(idxOf).filter((i): i is number => i != null), [saved.pack, idxOf]);
-  const { rem, used, unplaced } = React.useMemo(() => replay(f, team.map((i) => E.cards[i])), [f, team, E]);
+  const { rem, used, unplaced } = React.useMemo(() => {
+    const r = replay(f, picked.map((i) => E.cards[i]));
+    const seedUsed = (f.seed ?? []).filter((s) => idxOf(s.id) != null).map((s) => `seed:${s.round}`);
+    return { ...r, used: [...seedUsed, ...r.used] };
+  }, [f, picked, E, idxOf]);
   /** The game's round this pick comes from, when the event screen listed them (PTMS 3). */
-  const at = screenAt(f, team.length);
+  const at = screenAt(f, picked.length);
   /** Cards kept from the pack on screen: that round's own count where the rounds are listed (PTMS 3 PD 3 keeps 1 in some, 2 in others), else the page's setting. */
-  const keep = keepFor(f, team.length, saved.keep);
+  const keep = keepFor(f, picked.length, saved.keep);
   const kindOf = React.useCallback((r: RoundKind) => saved.kinds[r.key] ?? r.pack, [saved.kinds]);
   const taken = React.useMemo(() => new Set(team.map((i) => E.cards[i].player ?? E.cards[i].id)), [team, E]);
 
@@ -190,7 +197,7 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
               </Link>
             ))}
             <span className="ml-1 text-xs text-muted-foreground">
-              {f.envYear} run environment · {data.env.park} · {f.dh ? "DH" : "no DH"} · {f.cards} cards · {f.teams} teams, {f.mode}{f.starts ? ` · starts ${f.starts}` : ""}
+              {f.envYear} run environment · {data.env.park} · {f.dh ? "DH" : "no DH"} · {f.cards} cards · {f.pool ? `${f.pool}-team pools` : `${f.teams} teams`}, {f.mode}{f.starts ? ` · starts ${f.starts}` : ""}
             </span>
             <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">
               <label className="flex items-center gap-1 text-muted-foreground" title="Cards a round's screen shows. Sets what the rounds left are expected to bring.">
@@ -215,9 +222,9 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
                 <PackKindSwitch rounds={f.rounds.filter((r) => r.pack !== "fixed")} kindOf={kindOf}
                   set={(kinds) => update((s) => ({ ...s, kinds: { ...s.kinds, ...kinds }, group: null }))} />
               )}
-              <button className="rounded border border-border px-2 py-1 hover:text-foreground disabled:opacity-40" disabled={!team.length}
+              <button className="rounded border border-border px-2 py-1 hover:text-foreground disabled:opacity-40" disabled={!picked.length}
                 onClick={() => update((s) => ({ ...s, picks: s.picks.slice(0, -1), pack: [], round: null, group: null }))}>Undo pick</button>
-              <ConfirmButton size="sm" prompt="Start a new draft?" confirmLabel="New draft" disabled={!team.length && !pack.length}
+              <ConfirmButton size="sm" prompt="Start a new draft?" confirmLabel="New draft" disabled={!picked.length && !pack.length}
                 onConfirm={() => update((s) => ({ ...freshDraft(s.packSize), kinds: s.kinds, counts: s.counts }))}>New draft</ConfirmButton>
             </div>
           </div>
@@ -250,11 +257,11 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
             )}
             {f.screens && !done && at && (
               <p className="text-sm">
-                Round {at.no} of {f.screens.length}
+                Round {at.no + (f.firstRound ?? 1) - 1} of {f.screens.length + (f.firstRound ?? 1) - 1}
                 <span className="text-muted-foreground"> · pick {at.taken + 1} of {at.screen.keep} from {saved.packSize}</span>
               </p>
             )}
-            <ScreenStrip f={f} picksMade={team.length} packSize={saved.packSize} />
+            <ScreenStrip f={f} picksMade={picked.length} packSize={saved.packSize} />
             <div className="flex flex-col gap-1">
               {f.rounds.map((r) => {
                 const left = rem[r.key] ?? 0;
@@ -306,7 +313,7 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
           <CardContent className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="label-eyebrow">
-                {round ? `${at && at.screen.round === round.key ? `Round ${at.no} · ` : ""}${round.label}${group ? ` · ${group}` : ""}${at && at.screen.round === round.key ? ` · keep ${at.screen.keep}` : ""}` : "Which round?"}
+                {round ? `${at && at.screen.round === round.key ? `Round ${at.no + (f.firstRound ?? 1) - 1} · ` : ""}${round.label}${group ? ` · ${group}` : ""}${at && at.screen.round === round.key ? ` · keep ${at.screen.keep}` : ""}` : "Which round?"}
               </span>
               {busy && <span className="text-[11px] text-muted-foreground">thinking…</span>}
               {current && <span className="ml-auto text-[11px] text-muted-foreground">{current.ms.toFixed(0)} ms</span>}
@@ -362,7 +369,7 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
         <Card className="order-3 min-w-0">
           <CardContent className="flex flex-col gap-3 p-4">
             <TeamPanel E={E} data={data} format={f} view={current ?? view} team={team} used={used} pct={pct}
-              onRemove={(k) => update((s) => ({ ...s, picks: s.picks.filter((_, j) => j !== k), pack: [], round: null, group: null }))} />
+              onRemove={(k) => { const j = k - seedIdx.length; if (j >= 0) update((s) => ({ ...s, picks: s.picks.filter((_, x) => x !== j), pack: [], round: null, group: null })); }} />
           </CardContent>
         </Card>
       </div>
@@ -515,7 +522,7 @@ function TeamPanel({ E, data, format: f, view, team, used, pct, onRemove }: {
   const complete = team.length >= f.cards;
   const fv = data.study?.fieldValues;
   const field = fv?.length ? { median: Math.round(fv[50]), top: Math.round(fv[90]) } : null;
-  const label = (key: string | null) => f.rounds.find((r) => r.key === key)?.label ?? "no round";
+  const label = (key: string | null) => key?.startsWith("seed:") ? `R${key.slice(5)} fixed` : f.rounds.find((r) => r.key === key)?.label ?? "no round";
   const mine = new Set(team);
   const plan = view?.finish.plan;
   const expectedFrom = new Map(view?.finish.expected.map((e) => [e.idx, e.round]) ?? []);
@@ -557,7 +564,9 @@ function TeamPanel({ E, data, format: f, view, team, used, pct, onRemove }: {
               <span className="w-5 font-mono text-muted-foreground">{k + 1}</span>
               <CardName c={E.cards[i]} />
               <span className={cn("ml-auto shrink-0 text-[11px]", used[k] ? "text-muted-foreground" : "text-negative")}>{used[k] ? label(used[k]) : "fits no round"}</span>
-              <button aria-label={`Remove ${E.cards[i].name}`} className="text-muted-foreground hover:text-foreground" onClick={() => onRemove(k)}>×</button>
+              {used[k]?.startsWith("seed:") ? <span className="w-[0.6rem]" /> : (
+                <button aria-label={`Remove ${E.cards[i].name}`} className="text-muted-foreground hover:text-foreground" onClick={() => onRemove(k)}>×</button>
+              )}
             </li>
           ))}
         </ol>

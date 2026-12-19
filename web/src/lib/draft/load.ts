@@ -83,6 +83,9 @@ export function draftCtx(f: DraftFormat, o: {
       spW: (o.spWeight ?? 1) * tw.sp * share(o.staff?.sp, sp),
       rpW: (o.rpWeight ?? RP_WEIGHT_DEFAULT) * tw.rp * share(o.staff?.rp, rp),
       benchW: Math.min(BENCH_WEIGHT_DEFAULT, bench > 0 ? BENCH_SLOTS / bench : BENCH_WEIGHT_DEFAULT),
+      ...(f.flexRp ? { flexRp: f.flexRp } : {}),
+      ...(f.floor ? { floor: f.floor } : {}),
+      ...(f.benchBackups ? { benchBackups: f.benchBackups } : {}),
     },
   };
 }
@@ -105,7 +108,8 @@ export async function loadDraft(series: string, field?: FieldRead): Promise<Draf
 export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldRead; custom?: { stadium: string | null } } = {}): Promise<DraftData | null> {
   const { field, custom } = src;
   const [t] = format.eventId > 0 ? await db.select().from(tournaments).where(eq(tournaments.id, format.eventId)) : [];
-  if (!t && !custom) return null;
+  // A format with its own park needs no catalogue row (Merry Fishmas): it is read like a set-up draft.
+  if (!t && !custom && !format.stadium) return null;
   // The slug the field's exports are filed under: the format's own, or the picked catalogue row's.
   const series = custom ? t?.series ?? "" : format.series;
   const [meta] = series ? await db.select().from(seriesMeta).where(eq(seriesMeta.series, series)) : [];
@@ -121,7 +125,7 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   }
 
   const era = eraFor(format.envYear)?.row ?? eraTable["0"];
-  const park = parkFor(custom ? custom.stadium : t?.stadium ?? null);
+  const park = parkFor(custom ? custom.stadium : t?.stadium ?? format.stadium ?? null);
   // The field's hands off the current format's exports (the study) before the importer's older read.
   const lhp = study?.lhpBfShare ?? meta?.lhpBfShare ?? LHP_SHARE_DEFAULT;
   const lhb = study?.lhbPaShare ?? meta?.lhbPaShare ?? 0.35;
@@ -141,7 +145,7 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   const rules: RosterRules = {
     name: t?.name ?? format.name, dh: format.dh, ratingsMin: custom ? null : t?.ratingsMin ?? null, ratingsMax: custom ? null : t?.ratingsMax ?? null,
     cardYearMin: t?.cardYearMin ?? null, cardYearMax: t?.cardYearMax ?? null, isDraft: true,
-    restrictions: (t?.restrictions ?? {}) as RosterRules["restrictions"],
+    restrictions: (t?.restrictions ?? (format.cardTypes ? { cardTypes: format.cardTypes } : {})) as RosterRules["restrictions"],
   };
   const universe = await db.select({
     cardId: cards.cardId, name: cards.name, tier: cards.tier, cardValue: cards.cardValue, position: cards.position,
@@ -151,7 +155,9 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   // Only the tiers the rounds draw from: a set-up draft has no value window, and a
   // Perfect + Bronze draft never deals a Diamond, so it shouldn't set replacement levels.
   const tiersIn = new Set<string>(format.rounds.map((r) => r.tier));
-  const legal = universe.filter((c) => isTier(c.tier) && tiersIn.has(c.tier) && cardEligibility({
+  // Seeded cards are on every team whatever their tier (a Perfect Trout in a Gold-to-Iron draft).
+  const seeded = new Set(format.seed?.map((s) => s.id) ?? []);
+  const legal = universe.filter((c) => seeded.has(c.cardId) || isTier(c.tier) && tiersIn.has(c.tier) && cardEligibility({
     cardId: c.cardId, name: c.name, val: c.cardValue, year: c.year, isPitcher: c.isPitcher, role: c.pitcherRole,
     cardType: c.cardType, le: c.cardSubType === "LE", ratings: c.ratings, baseOwned: false, variantOwned: false,
   }, rules).errors.length === 0);

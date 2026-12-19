@@ -32,6 +32,7 @@
  * at about 6-9 cards; L.J.'s 07-06 note says packs usually show 6.
  */
 import type { Tier } from "@/lib/tiers";
+import type { PosFloor } from "@/lib/pos-floor";
 
 export const BAT_GROUPS = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"] as const;
 /** A card's pack group: its listed position, or SP / RP (closers with the relievers). */
@@ -124,6 +125,31 @@ export interface DraftFormat {
    * each round's own count (keepFor); this is then only the fallback.
    */
   keep?: number;
+  /**
+   * Cards every drafter is handed before the first pick: rounds whose packs
+   * are fixed (Merry Fishmas R1 "pick 4 of 4", R2 "pick 6 of 6"). They are on
+   * the team from the start, count toward `cards`, use up no round in
+   * `rounds`, and `screens` starts after them (`firstRound` numbers it).
+   */
+  seed?: { id: number; round: number; label: string }[];
+  /** The game's round number of the first screen in `screens`, when seeded rounds come before it. */
+  firstRound?: number;
+  /** Teams in each round-robin pool, when the event plays in pools (the header shows it instead of `teams`). */
+  pool?: number;
+  /**
+   * A 7th reliever may take the last bench bat's spot (L.J. 12-19 for Merry
+   * Fishmas: "5 SP and 6, maybe 7 RP, unless several of them are long men"):
+   * engine.ts DraftCtx.flexRp.
+   */
+  flexRp?: { longStamina: number; longMen: number };
+  /** Glove floors off a card's listed position, over the engine's 60 everywhere (engine.ts DraftCtx.floor). */
+  floor?: PosFloor;
+  /** The builder's bench rule: a backup at every fielding spot at its floor (engine.ts DraftCtx.benchBackups). */
+  benchBackups?: { penalty: number };
+  /** The park, for an event with no catalogue row (eventId 0). */
+  stadium?: string;
+  /** The card-set rule, for an event with no catalogue row (roster-rules cardTypes). */
+  cardTypes?: string[];
   /** One line each: what the data or L.J. has confirmed, and what is assumed. */
   confirmed: string[];
   assumed: string[];
@@ -134,6 +160,72 @@ const bronzeAt = (g: DraftGroup, count = 1, also: DraftGroup[] = []): RoundKind 
 });
 
 const screensOf = (...list: [string, number][]): Screen[] => list.map(([round, keep]) => ({ round, keep }));
+
+/** Every set but Live (card-sets.ts 2-10): the game's "Historical" pools, as the Books' screen and its exports (0 Live of 1,441) read. */
+export const HISTORICAL_SETS = ["Negro League Star+Rookie Sensation+All-Time Legend+Historical All-Star+Future Legend+Snapshot+Unsung Heroes+Hardware Heroes+Veteran Presence"];
+
+/**
+ * Merry Fishmas Pop-up (L.J.'s event screens, 12-19): rounds 1-2 hand every
+ * drafter the same ten cards, then eight rounds of 12 Historical cards, keep 2.
+ */
+function fishmas(): DraftFormat {
+  return {
+    series: "merryfishmas",
+    eventId: 0,
+    name: "Merry Fishmas Pop-up",
+    short: "Merry Fishmas",
+    cards: 26,
+    envYear: 1993,
+    dh: true,
+    teams: 16,
+    pool: 16,
+    mode: "quadruple round robin, 8 advance to a Bo9 bracket",
+    starts: "Thu 12-24 12:59 PM",
+    flexRp: { longStamina: 45, longMen: 2 },
+    // L.J.'s build floors (Docs/New Cards Workflow.md; current-rosters default since 10-26) and the builder's
+    // bench rule. Not at the builder's 25 a spot: in a draft that outbid Gold starters for backups (Bo Jackson
+    // +26.7 in R3 for pushing Bass to the bench); 4 left CF uncovered; 8 covers every spot and keeps the Gold boards.
+    floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
+    benchBackups: { penalty: 8 },
+    ordered: true,
+    stadium: "1993 Joe Robbie Stadium",
+    cardTypes: HISTORICAL_SETS,
+    seed: [
+      { id: 85794, round: 1, label: "Steve Trout SP CHC 1985 (68, LE)" },
+      { id: 87337, round: 1, label: "Cherokee Fisher SP BL1 1872 (82, Raising the Deadball)" },
+      { id: 86878, round: 1, label: "Catfish Hunter SP NYY 1975 (92, HOF 2)" },
+      { id: 85781, round: 1, label: "Dizzy Trout SP DET 1944 (97, Historical All-Star)" },
+      { id: 82752, round: 2, label: "Mike Trout CF LAA 2018 (103, PTWC 1st Place)" },
+      { id: 83758, round: 2, label: "Muddy Ruel C WS1 1926 (78, Snapshot)" },
+      { id: 86937, round: 2, label: "Kevin Bass RF HOU 1986 (83, LE)" },
+      { id: 82900, round: 2, label: "Bob Fisher 2B STL 1918 (70, Unsung Heroes)" },
+      { id: 87566, round: 2, label: "Christian Yelich LF MIA 2016 (83, Hardware Heroes)" },
+      { id: 87598, round: 2, label: "Otto Lopez SS MIA 2026 (77, PT Elite 2)" },
+    ],
+    firstRound: 3,
+    rounds: [
+      { key: "G", label: "Gold Historical", tier: "Gold", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+      { key: "S", label: "Silver Historical", tier: "Silver", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+      { key: "B", label: "Bronze Historical", tier: "Bronze", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+      { key: "I", label: "Iron Historical", tier: "Iron", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+    ],
+    screens: screensOf(["G", 2], ["G", 2], ["S", 2], ["S", 2], ["B", 2], ["B", 2], ["I", 2], ["I", 2]),
+    packSize: 12,
+    keep: 2,
+    confirmed: [
+      "Event summary 12-19 (L.J.): 1993 run environment, DH, 1993 Joe Robbie Stadium (AVG 1.032/1.028 L/R, HR 1.033/1.019, 2B .990, 3B 1.082), quadruple round robin in 16-team pools, 8 advance to a best-of-9 bracket, Thu 12-24 12:59 PM.",
+      "Glove floors SS 85, CF 90, 2B 85, RF 75, 60 elsewhere (L.J.'s build floors), and the builder's bench rule: a backup off the field at every spot but C (C has its own rule) at that floor, 8 runs a spot short (the builder's 25 outbid Gold starters for backups; 4 left CF open).",
+      "Staff (L.J.): 5 SP and 6, maybe 7 RP, unless several are long men. A 7th reliever takes the 15th bat's spot only when he adds more; with 2+ long men (stamina 45+) in the six, he doesn't.",
+      "R1 pick 4 of 4 and R2 pick 6 of 6: the same ten cards for everyone (4 SP; C, 2B, SS, LF, CF, RF), seeded here.",
+      "R3-10 pick 2 of 12: Gold, Gold, Silver, Silver, Bronze, Bronze, Iron, Iron Historical. 26 cards.",
+    ],
+    assumed: [
+      "Historical = every set but Live (card types 2-10). The seeded PT Elite Otto Lopez (2026, type 9) fits that reading.",
+      "Packs mix positions. \"Several\" long men read as 2 or more. A 7th reliever is priced at the 7-man pen's last (lowest-leverage) share, with the first six unchanged.",
+      "No export of this event yet: the field's hands and staff weights are defaults, and no card is flagged out of the pool.",
+    ],
+  };
+}
 
 export const DRAFT_FORMATS: Record<string, DraftFormat> = {
   "6lpowerplay": {
@@ -403,6 +495,7 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
       "Each pack mixes positions.",
     ],
   },
+  merryfishmas: fishmas(),
   fridaydraftaboutnothing: {
     series: "fridaydraftaboutnothing",
     eventId: 9100239,
@@ -477,7 +570,7 @@ export function withCounts(f: DraftFormat, counts: Record<string, number> | null
   if (!counts || !f.rounds.some((r) => counts[r.key] != null && counts[r.key] !== r.count)) return f;
   const rounds = f.rounds.map((r) => (counts[r.key] != null ? { ...r, count: Math.max(0, Math.round(counts[r.key])) } : r));
   // The screen list no longer adds up, so it goes: keep falls back to the format's (or the page's).
-  return { ...f, rounds, cards: rounds.reduce((a, r) => a + r.count, 0), screens: undefined };
+  return { ...f, rounds, cards: (f.seed?.length ?? 0) + rounds.reduce((a, r) => a + r.count, 0), screens: undefined };
 }
 
 /**

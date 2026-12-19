@@ -58,6 +58,9 @@ async function main() {
     const baseName = label.replace(/\s+VAR$/i, "");
     const c = cid ? u.shopById.get(Number(cid)) : u.shop.filter((s) => !s.isPitcher && normName(s.name) === normName(baseName)).sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
     if (!c) throw new Error(`no card for --add "${spec}"`);
+    // A candidate is read from the shop either way; say when he doesn't own it, so a missing warning means owned.
+    if (!u.owned.some((o) => o.cardId === c.cardId))
+      warn.push(`${label.trim()}: not in the collection uploaded ${u.collectionOn ?? "—"} (card ${c.cardId}); a buy, not a free move`);
     const exported: Record<string, number> = {};
     for (const part of (over ?? "").split(",").map((s) => s.trim()).filter(Boolean)) {
       const i = part.lastIndexOf(":");

@@ -264,3 +264,59 @@ test("with the game's rounds listed, each pick left is priced at its own round: 
   const at8 = playOut(E, one, [], { B: 1 }, { packSize: 8 }).value;
   assert.ok(at12 > at8, `best of 12 ${at12.toFixed(2)} over best of 8 ${at8.toFixed(2)}`);
 });
+
+test("flex spot: a 7th reliever takes the last bench bat's spot only when he adds more, and not behind two long men", () => {
+  const fctx: DraftCtx = { ...ctx, sp: 1, rp: 2, bench: 2, benchW: 0.1, rpW: 1, flexRp: { longStamina: 45, longMen: 2 } };
+  const lineup = (["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"] as const).map((p) => bat(`starter ${p}`, p, 20, 20, { [p]: 70 }));
+  const sp = arm("ace", "SP", 20, { stamina: 70 });
+  const short = (n: string, runs: number, stamina = 30) => arm(n, "RP", runs, { stamina });
+  const benchA = bat("bench A", "LF", 10, 10, { LF: 60 }), benchB = bat("bench B", "RF", -15, -15, { RF: 60 });
+  const r1 = short("r1", 15), r2 = short("r2", 12), r3 = short("r3", 10);
+  const cards = pool([...lineup, bat("dh", "DH", 15, 15, {}), sp, r1, r2, r3, benchA, benchB]);
+  const E = makeEngine(cards, fctx);
+  const id = (c: DraftCard) => E.byId.get(c.id)!;
+  const team = [...lineup, cards.find((c) => c.name === "dh")!, sp, r1, r2, r3, benchA, benchB].map(id);
+  const plan = teamPlan(E, team);
+  assert.equal(plan.pen.length, 3, "the 7th-reliever stand-in beats a bench bat near replacement");
+  assert.equal(plan.bench.length, 1);
+  assert.ok(plan.bench.includes(id(benchA)), "the better bench bat keeps his spot");
+  const tilt = penTilt(3)[2];
+  assert.ok(Math.abs(plan.flexBar! - fctx.rpW * tilt * E.penC[id(r3)]) < 1e-9);
+
+  // The same staff with two long men: no third reliever.
+  const l1 = short("long 1", 25, 50), l2 = short("long 2", 22, 60);
+  const cards2 = pool([...lineup, bat("dh", "DH", 15, 15, {}), sp, l1, l2, r3, benchA, benchB]);
+  const E2 = makeEngine(cards2, fctx);
+  const id2 = (c: DraftCard) => E2.byId.get(c.id)!;
+  const plan2 = teamPlan(E2, [...lineup, cards2.find((c) => c.name === "dh")!, sp, l1, l2, r3, benchA, benchB].map(id2));
+  assert.equal(plan2.pen.length, 2);
+  assert.equal(plan2.bench.length, 2);
+  assert.equal(plan2.flexBar, null);
+
+  // Without flexRp nothing changes.
+  const E3 = makeEngine(cards, { ...fctx, flexRp: undefined });
+  const plan3 = teamPlan(E3, team.map((i) => E3.byId.get(E.cards[i].id)!));
+  assert.equal(plan3.pen.length, 2);
+  assert.equal(plan3.flexBar, null);
+});
+
+test("bench rule: each fielding spot needs a man off the field at its floor; a utility bench bat covers every spot he can play", () => {
+  const bctx: DraftCtx = { ...ctx, sp: 1, rp: 1, bench: 2, floor: { default: 60, SS: 85 }, benchBackups: { penalty: 8 } };
+  const lineup = (["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"] as const).map((p) => bat(`st ${p}`, p, 20, 20, { [p]: 90 }));
+  const dh = bat("dh", "DH", 15, 15, {});
+  const util = bat("util", "SS", -10, -10, { "1B": 70, "2B": 70, "3B": 70, SS: 80 });
+  const of = bat("fourth OF", "CF", -10, -10, { LF: 70, CF: 70, RF: 70 });
+  const cards = pool([...lineup, dh, util, of, arm("sp", "SP", 10), arm("rp", "RP", 5)]);
+  const E = makeEngine(cards, bctx);
+  const id = (c: DraftCard) => E.byId.get(c.id)!;
+  const base = [...lineup, dh, cards.find((c) => c.name === "sp")!, cards.find((c) => c.name === "rp")!].map(id);
+  const none = teamPlan(E, base);
+  assert.deepEqual(none.uncovered.R, ["1B", "2B", "3B", "SS", "LF", "CF", "RF"]);
+  const both = teamPlan(E, [...base, id(util), id(of)]);
+  assert.deepEqual(both.uncovered.R, ["SS"], "SS 80 is under the SS 85 floor");
+  assert.equal(both.parts.backup - none.parts.backup, 8 * 6, "six spots covered, both boards");
+  const gain = quickGain(E, id(util), teamPlan(E, [...base, id(of)]));
+  assert.ok(gain >= 8 * 3 - 1e-9, "the utility man is worth the three spots he covers");
+  const off = makeEngine(cards, { ...bctx, benchBackups: undefined });
+  assert.deepEqual(teamPlan(off, base.map((i) => off.byId.get(E.cards[i].id)!)).uncovered, { R: [], L: [] });
+});

@@ -43,6 +43,7 @@ const SECTIONS = {
   draft: [
     { href: "/draft/live", label: "Live draft", hint: "Each pick: what to take, with the rounds still to come priced in (5L Deadball, 6L Power Play)" },
     { href: "/draft", label: "Board", hint: "Every legal card for any event, one column per position" },
+    { href: "/draft/prep", label: "Prep", hint: "Before a draft with fixed opening rounds (Merry Fishmas): what is covered, scarcity by position and tier, each round's board" },
   ],
 } satisfies Record<string, SectionTab[]>;
 
