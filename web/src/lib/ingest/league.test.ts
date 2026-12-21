@@ -65,6 +65,11 @@ test("the split marker reads in every spelling L.J.'s files use", () => {
   assert.equal(split("pel_vL.csv"), "vL");
   assert.equal(split("hd451_vr (1).csv"), "vR");
   assert.equal(split("ld404vR_statistics_x.csv"), "vR");
+  assert.equal(split("PEL2065_vLcsv.csv"), "vL");
+  assert.equal(split("hd452_statistics_player_statistics_-_sortable_stats_cwhit_export_R.csv"), "vR");
+  assert.equal(split("hd452_statistics_player_statistics_-_sortable_stats_cwhit_export_L.csv"), "vL");
+  assert.equal(split("hd452_statistics_player_statistics_-_sortable_stats_cwhit_export.csv"), "all");
+  assert.equal(split("HD450_all (1).csv"), "all");
   // 2026-11-15: these two were stored as "all" and the vR file replaced the full season.
   assert.equal(split("PEL2060v_L.csv"), "vL");
   assert.equal(split("PEL2060v_R.csv"), "vR");

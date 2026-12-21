@@ -125,10 +125,14 @@ export function parseLeagueFilename(filename: string): {
    * word ("view", "vlad") can never read as a split.
    */
   // "PEL2060v_L.csv" (L.J., 11-15) and "pel_vs_l" spell it with an underscore inside the marker.
-  const marker = base.match(/(?:^|[^a-z])(versus_left|versus_right|vs_?l|vs_?r|v_l|v_r|vl|vr)(?![a-z])/);
+  // "PEL2065_vLcsv.csv" (12-20: the extension typed into the name) reads vL too.
+  const marker = base.match(/(?:^|[^a-z])(versus_left|versus_right|vs_?l|vs_?r|v_l|v_r|vl|vr)(?![a-z])/)
+    ?? base.match(/(?:^|[^a-z])(vl|vr)(?=csv$)/)
+    // "hd452_…_cwhit_export_R.csv" (12-20): a bare L/R as the name's last token.
+    ?? base.match(/_(l|r)$/);
   const split: LeagueSplit = !marker
     ? "all"
-    : /^(versus_left|vs_?l|v_l|vl)$/.test(marker[1])
+    : /^(versus_left|vs_?l|v_l|vl|l)$/.test(marker[1])
       ? "vL"
       : "vR";
   return { league, split };
