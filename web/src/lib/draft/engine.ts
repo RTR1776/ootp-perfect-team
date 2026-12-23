@@ -67,6 +67,12 @@ export interface DraftCard {
   /** An arm's own bat on each board (two-way cards), credited when he starts with no DH. */
   batR?: number;
   batL?: number;
+  /**
+   * A two-way card's other role (lib/two-way): the arm of a hitter who pitches,
+   * or with a DH the bat of a pitcher who hits. Ed Rile is one card and can be
+   * the 1B and a starter at once. Never a card of its own to draft.
+   */
+  other?: DraftCard;
   /** Share of the field's full teams that drafted it (scripts/draft-study.ts). */
   share?: number;
   /**
@@ -133,7 +139,12 @@ export const EXACT_CANDIDATES = 24;
 
 export interface Engine {
   ctx: DraftCtx;
+  /** The draftable cards first, then the two-way cards' other roles (DraftCard.other). */
   cards: DraftCard[];
+  /** Index of a card's other role (either way round), -1 for a one-role card. */
+  other: Int32Array;
+  /** The draftable card behind an index: itself, or the card an other role belongs to. */
+  primary: Int32Array;
   byId: Map<number, number>;
   lineup: string[];
   /** Per card, per lineup slot: runs over replacement on each board (NaN where he can't play). Empty for arms. */
@@ -198,17 +209,22 @@ export function starterBatRuns(c: DraftCard, ctx: DraftCtx): number {
   return STARTER_PA_SHARE * ((1 - ctx.lhp) * (c.batR - PITCHER_BAT_RUNS) + ctx.lhp * (c.batL - PITCHER_BAT_RUNS));
 }
 
-export function makeEngine(cards: DraftCard[], ctx: DraftCtx): Engine {
+export function makeEngine(draftable: DraftCard[], ctx: DraftCtx): Engine {
+  const forms = draftable.flatMap((c, i) => (c.other ? [{ i, card: c.other }] : []));
+  const cards = [...draftable, ...forms.map((f) => f.card)];
+  const other = new Int32Array(cards.length).fill(-1), primary = Int32Array.from(cards, (_, i) => i);
+  forms.forEach((f, k) => { const j = draftable.length + k; other[f.i] = j; other[j] = f.i; primary[j] = f.i; });
   const lineup: string[] = [...FIELD, ...(ctx.dh ? ["DH"] : [])];
   const n = cards.length;
   const rawR: (Float64Array | null)[] = [], rawL: (Float64Array | null)[] = [];
   const atSlot: number[][][] = lineup.map(() => [[], []]);
-  for (const c of cards) {
+  for (const [ci, c] of cards.entries()) {
     if (c.isPitcher) { rawR.push(null); rawL.push(null); continue; }
     const r = new Float64Array(lineup.length), l = new Float64Array(lineup.length);
     lineup.forEach((s, k) => {
       const vr = slotRuns(c, s, "R", ctx), vl = slotRuns(c, s, "L", ctx);
       r[k] = vr ?? NaN; l[k] = vl ?? NaN;
+      if (ci >= draftable.length) return;
       if (vr != null) atSlot[k][0].push(vr);
       if (vl != null) atSlot[k][1].push(vl);
     });
@@ -219,9 +235,9 @@ export function makeEngine(cards: DraftCard[], ctx: DraftCtx): Engine {
   const repl = {
     R: Float64Array.from(atSlot.map((x) => quantile(x[0], REPLACEMENT_QUANTILE))),
     L: Float64Array.from(atSlot.map((x) => quantile(x[1], REPLACEMENT_QUANTILE))),
-    SP: quantile(cards.filter((c) => c.isPitcher && c.role === "SP").map((c) => c.runsR), REPLACEMENT_QUANTILE),
-    RP: quantile(cards.filter((c) => c.isPitcher).map(penRuns), REPLACEMENT_QUANTILE),
-    bench: quantile(cards.filter((c) => !c.isPitcher).map((c) => c.runsR), REPLACEMENT_QUANTILE),
+    SP: quantile(draftable.filter((c) => c.isPitcher && c.role === "SP").map((c) => c.runsR), REPLACEMENT_QUANTILE),
+    RP: quantile(draftable.filter((c) => c.isPitcher).map(penRuns), REPLACEMENT_QUANTILE),
+    bench: quantile(draftable.filter((c) => !c.isPitcher).map((c) => c.runsR), REPLACEMENT_QUANTILE),
   };
   const cR: Float64Array[] = [], cL: Float64Array[] = [];
   const benchC = new Float64Array(n), catchC = new Float64Array(n).fill(NaN), rotKey = new Float64Array(n).fill(NaN), penC = new Float64Array(n).fill(NaN);
@@ -238,7 +254,7 @@ export function makeEngine(cards: DraftCard[], ctx: DraftCtx): Engine {
     catchC[i] = cR[i][0];
   });
   const pools = new Map<string, number[]>();
-  cards.forEach((c, i) => {
+  draftable.forEach((c, i) => {
     const k = `${c.tier}|${c.group}`;
     const list = pools.get(k);
     if (list) list.push(i); else pools.set(k, [i]);
@@ -252,7 +268,7 @@ export function makeEngine(cards: DraftCard[], ctx: DraftCtx): Engine {
   });
   const absent = Uint8Array.from(cards, (c) => (c.out ? 1 : 0));
   return {
-    ctx, cards, byId: new Map(cards.map((c, i) => [c.id, i])), lineup, cR, cL, benchC, catchC, rotKey, penC, repl,
+    ctx, cards, other, primary, byId: new Map(cards.map((c, i) => [c.id, i])), lineup, cR, cL, benchC, catchC, rotKey, penC, repl,
     rotTilt: rotationTilt(ctx.sp), penTilt: penTilt(ctx.rp), pools, alone, absent,
   };
 }
@@ -354,8 +370,10 @@ export interface Plan {
 
 export function teamPlan(E: Engine, team: readonly number[]): Plan {
   const { ctx } = E;
-  const bats = team.filter((i) => !E.cards[i].isPitcher);
-  const arms = team.filter((i) => E.cards[i].isPitcher);
+  // A two-way card brings both roles; a plan's lists name the card itself either way.
+  const roles = team.flatMap((i) => (E.other[i] >= 0 ? [i, E.other[i]] : [i]));
+  const bats = roles.filter((i) => !E.cards[i].isPitcher);
+  const arms = roles.filter((i) => E.cards[i].isPitcher);
   const R = boardLineup(E, bats, "R"), L = boardLineup(E, bats, "L");
   const incR = Float64Array.from(R.slots.map((i, k) => (i < 0 ? 0 : E.cR[i][k])));
   const incL = Float64Array.from(L.slots.map((i, k) => (i < 0 ? 0 : E.cL[i][k])));
@@ -369,7 +387,9 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
   const lineup = (1 - ctx.lhp) * R.total + ctx.lhp * L.total;
 
   const startsR = new Set(R.slots.filter((i) => i >= 0));
-  const benchPool = bats.filter((i) => !startsR.has(i)).sort((a, b) => E.benchC[b] - E.benchC[a] || a - b);
+  const startsAny = new Set([...R.slots, ...L.slots].filter((i) => i >= 0));
+  // A man already on the staff needs no bench spot.
+  const benchPool = bats.filter((i) => !startsR.has(i) && !(E.other[i] >= 0 && E.cards[E.other[i]].isPitcher && E.rotKey[E.other[i]] > 0)).sort((a, b) => E.benchC[b] - E.benchC[a] || a - b);
 
   const catcher = R.slots[0];
   let backup = -1, backupContrib = 0;
@@ -382,12 +402,15 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
   const sps = arms.filter((i) => E.cards[i].role === "SP" && E.rotKey[i] > 0).sort((a, b) => E.rotKey[b] - E.rotKey[a] || a - b);
   const rotation = sps.slice(0, ctx.sp);
   let rot = 0;
-  rotation.forEach((i, s) => { rot += E.rotTilt[s] * E.rotKey[i]; });
+  // Slot tilts only once a staff group is full: the rounds left are priced flat (the tilts average 1), so a
+  // first reliever priced as the closer would outrank bats he trails.
+  rotation.forEach((i, s) => { rot += (sps.length >= ctx.sp ? E.rotTilt[s] : 1) * E.rotKey[i]; });
   const inRot = new Set(rotation);
-  const penAll = arms.filter((i) => !inRot.has(i) && E.penC[i] > 0).sort((a, b) => E.penC[b] - E.penC[a] || a - b);
+  // A fielder is not brought in to relieve (two-way.ts dualUseOk): a two-way man in a lineup starts or nothing.
+  const penAll = arms.filter((i) => !inRot.has(i) && E.penC[i] > 0 && !(E.other[i] >= 0 && startsAny.has(E.other[i]))).sort((a, b) => E.penC[b] - E.penC[a] || a - b);
   const pen = penAll.slice(0, ctx.rp);
   let penV = 0;
-  pen.forEach((i, s) => { penV += E.penTilt[s] * E.penC[i]; });
+  pen.forEach((i, s) => { penV += (penAll.length >= ctx.rp ? E.penTilt[s] : 1) * E.penC[i]; });
   penV *= ctx.rpW;
 
   // The flex spot: a 7th reliever or the last bench bat, whichever adds more (DraftCtx.flexRp).
@@ -423,11 +446,12 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
     cover = -ctx.benchBackups.penalty * ((1 - ctx.lhp) * uncovered.R.length + ctx.lhp * uncovered.L.length);
   }
 
+  const card = (i: number) => (i < 0 ? i : E.primary[i]);
   const parts = { lineup, rotation: rot, pen: penV, bench: ctx.benchW * benchSum, backup: (backup >= 0 ? BACKUP_C_WEIGHT * backupContrib : -BACKUP_C_MISSING) + cover };
   const rotFull = rotation.length >= ctx.sp;
   return {
     value: parts.lineup + parts.rotation + parts.pen + parts.bench + parts.backup,
-    parts, R: R.slots, L: L.slots, rotation, pen, bench, backup,
+    parts, R: R.slots.map(card), L: L.slots.map(card), rotation: rotation.map(card), pen: pen.map(card), bench: bench.map(card), backup: card(backup),
     incR, incL, mvR, mvL, benchMin, benchFull, backupContrib,
     rotMin: rotFull ? E.rotKey[rotation[rotation.length - 1]] : 0, rotFull, rotMinIdx: rotFull ? rotation[rotation.length - 1] : -1,
     penMin: pen.length >= ctx.rp ? E.penC[pen[ctx.rp - 1]] : 0, penFull: pen.length >= ctx.rp, flexBar, uncovered,
@@ -441,6 +465,11 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
  * or pen slot it takes, the starter it bumps going to the pen.
  */
 export function quickGain(E: Engine, i: number, plan: Plan): number {
+  const j = E.other[i];
+  return roleGain(E, i, plan) + (j >= 0 ? roleGain(E, j, plan) : 0);
+}
+
+function roleGain(E: Engine, i: number, plan: Plan): number {
   const { ctx } = E;
   const c = E.cards[i];
   if (c.isPitcher) {
@@ -700,11 +729,12 @@ export interface Advice {
  */
 export function spotOf(E: Engine, plan: Plan, i: number): string {
   const r = plan.R.indexOf(i), l = plan.L.indexOf(i);
-  if (r >= 0 || l >= 0) {
-    if (r >= 0 && l >= 0) return E.lineup[r] === E.lineup[l] ? `${E.lineup[r]} vR/vL` : `${E.lineup[r]} vR · ${E.lineup[l]} vL`;
-    return r >= 0 ? `${E.lineup[r]} vR` : `${E.lineup[l]} vL`;
-  }
   const s = plan.rotation.indexOf(i);
+  const both = s >= 0 ? ` + SP${s + 1}` : "";
+  if (r >= 0 || l >= 0) {
+    if (r >= 0 && l >= 0) return (E.lineup[r] === E.lineup[l] ? `${E.lineup[r]} vR/vL` : `${E.lineup[r]} vR · ${E.lineup[l]} vL`) + both;
+    return (r >= 0 ? `${E.lineup[r]} vR` : `${E.lineup[l]} vL`) + both;
+  }
   if (s >= 0) return `SP${s + 1}`;
   const p = plan.pen.indexOf(i);
   if (p >= 0) return p === 0 ? "closer" : "pen";

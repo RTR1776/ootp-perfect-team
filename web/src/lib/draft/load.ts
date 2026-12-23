@@ -157,14 +157,16 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   const tiersIn = new Set<string>(format.rounds.map((r) => r.tier));
   // Seeded cards are on every team whatever their tier (a Perfect Trout in a Gold-to-Iron draft).
   const seeded = new Set(format.seed?.map((s) => s.id) ?? []);
-  const legal = universe.filter((c) => seeded.has(c.cardId) || isTier(c.tier) && tiersIn.has(c.tier) && cardEligibility({
+  // "NonLive" rounds: a Live card (type 1) is dealt only in the tiers the format lets it (DraftFormat.liveTiers).
+  const liveOk = (c: (typeof universe)[number]) => !format.liveTiers || c.cardType !== 1 || (format.liveTiers as string[]).includes(c.tier ?? "");
+  const legal = universe.filter((c) => seeded.has(c.cardId) || isTier(c.tier) && tiersIn.has(c.tier) && liveOk(c) && cardEligibility({
     cardId: c.cardId, name: c.name, val: c.cardValue, year: c.year, isPitcher: c.isPitcher, role: c.pitcherRole,
     cardType: c.cardType, le: c.cardSubType === "LE", ratings: c.ratings, baseOwned: false, variantOwned: false,
   }, rules).errors.length === 0);
 
   const inputs: EnvFitInput[] = legal.map((c) => ({ cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.pitcherRole, ratings: c.ratings }));
-  // With no DH a pitcher bats: score the bat of every arm that can hit (lib/two-way).
-  if (!format.dh) for (const inp of [...inputs]) if (inp.isPitcher && canHit(inp.ratings)) { const f = twoWayForm(inp); if (f) inputs.push(f); }
+  // Two-way cards (lib/two-way): score the other role too — a hitter's arm, and a pitcher's bat (with no DH he bats when he starts).
+  for (const inp of [...inputs]) if (!inp.isPitcher || canHit(inp.ratings)) { const f = twoWayForm(inp); if (f) inputs.push(f); }
   const fit = envFitMaps(inputs, {
     era: era.rates, park: park.row, roleTrust: ROLE_TRUST, leagueLhbShare: lhb, eraYear: format.envYear, runsOnly: true, tournamentTerms: true,
   });
@@ -192,6 +194,18 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
     if (c.isPitcher && !format.dh) {
       const br = fit.runsR.get(twoWayId(c.cardId)), bl = fit.runsL.get(twoWayId(c.cardId));
       if (br != null && bl != null) { card.batR = br; card.batL = bl; }
+    }
+    // The other role: the arm of a hitter who pitches; with a DH, the bat of a pitcher who hits.
+    const fid = twoWayId(c.cardId), oR = fit.runsR.get(fid), oL = fit.runsL.get(fid);
+    if (oR != null && oL != null && (!c.isPitcher || format.dh)) {
+      const armOf = !c.isPitcher ? armRole(null, r["Stamina"]) : null;
+      const oPos: DraftCard["pos"] = {};
+      if (c.isPitcher) for (const p of FIELD) { const v = r[`Pos Rating ${p}`]; if (v != null && v > 0) oPos[p as FieldPos] = v; }
+      card.other = {
+        id: fid, name: c.name, tier: card.tier, val: c.cardValue, group: armOf ?? "DH", isPitcher: !c.isPitcher, role: armOf,
+        hand: c.isPitcher ? c.bats : c.throws, year: c.year, player: c.brefId, runsR: oR, runsL: oL, pos: oPos,
+        ...(!c.isPitcher && r.Stamina != null ? { stamina: r.Stamina } : {}),
+      };
     }
     const s = saved?.shares[String(c.cardId)];
     if (s != null) card.share = s;

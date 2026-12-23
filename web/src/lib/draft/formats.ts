@@ -150,6 +150,8 @@ export interface DraftFormat {
   stadium?: string;
   /** The card-set rule, for an event with no catalogue row (roster-rules cardTypes). */
   cardTypes?: string[];
+  /** The only tiers whose rounds can deal Live cards, when the other rounds read "NonLive". */
+  liveTiers?: Tier[];
   /** One line each: what the data or L.J. has confirmed, and what is assumed. */
   confirmed: string[];
   assumed: string[];
@@ -493,6 +495,50 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     ],
     assumed: [
       "Each pack mixes positions.",
+    ],
+  },
+  overnightcovers: {
+    series: "overnightcovers",
+    eventId: 9100236,
+    name: "Thursday Overnight Under the Covers - ORD",
+    short: "Under the Covers ORD",
+    cards: 26,
+    envYear: 1982,
+    dh: true,
+    teams: 256,
+    mode: "Bo7, sims every 10 minutes",
+    starts: "Thu 24 Dec, 01:59 AM",
+    ordered: true,
+    stadium: "1934 Yankee Stadium",
+    liveTiers: ["Perfect"],
+    flexRp: { longStamina: 45, longMen: 2 },
+    floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
+    benchBackups: { penalty: 8 },
+    rounds: [
+      { key: "P101", label: "Perfect 101+", tier: "Perfect", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 101 },
+      { key: "P100", label: "Perfect 100", tier: "Perfect", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 100, valueMax: 100 },
+      { key: "DH", label: "High Diamond 95-99", tier: "Diamond", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 95, valueMax: 99 },
+      { key: "DL", label: "Low Diamond 90-94", tier: "Diamond", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 90, valueMax: 94 },
+      { key: "GH", label: "High Gold 85-89", tier: "Gold", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 85, valueMax: 89 },
+      { key: "GL", label: "Low Gold 80-84", tier: "Gold", groups: ALL_GROUPS, count: 4, pack: "mixed", valueMin: 80, valueMax: 84 },
+      { key: "SH", label: "High Silver 75-79", tier: "Silver", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 75, valueMax: 79 },
+      { key: "SL", label: "Low Silver 70-74", tier: "Silver", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 70, valueMax: 74 },
+      { key: "BH", label: "High Bronze 65-69", tier: "Bronze", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 65, valueMax: 69 },
+      { key: "BL", label: "Low Bronze 60-64", tier: "Bronze", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 60, valueMax: 64 },
+      { key: "IH", label: "High Iron 50-59", tier: "Iron", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 50, valueMax: 59 },
+      { key: "IL", label: "Low Iron 40-49", tier: "Iron", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 40, valueMax: 49 },
+    ],
+    screens: screensOf(["P101", 2], ["P100", 2], ["DH", 2], ["DL", 2], ["GH", 2], ["GL", 2], ["GL", 2], ["SH", 2], ["SL", 2], ["BH", 2], ["BL", 2], ["IH", 2], ["IL", 2]),
+    packSize: 12,
+    keep: 2,
+    confirmed: [
+      "Event screen 12-23: Orderly PD, 1982 run environment, DH, 1934 Yankee Stadium (AVG .957/.960, HR 1.337/.891, 2B .879, 3B 1.016), 256 teams, Bo7, sims every 10 minutes, starts Thu 24 Dec 01:59 AM.",
+      "13 rounds, every one keep 2: R1 2 of 6 Perfect 101+; R2 2 of 12 Perfect 100; 3 D 95-99; 4 D 90-94; 5 G 85-89; 6-7 G 80-84; 8 S 75-79; 9 S 70-74; 10 B 65-69; 11 B 60-64; 12 I 50-59; 13 I 40-49. Rounds 3-13 NonLive. 26 cards.",
+    ],
+    assumed: [
+      "Live cards can be dealt in the two Perfect rounds (the screen does not mark them NonLive).",
+      "Each pack mixes positions. No export of this event on file, so the field's hands and staff weights are defaults.",
+      "Glove floors, bench-backup rule and the optional 7th reliever carried over from L.J.'s other drafts.",
     ],
   },
   merryfishmas: fishmas(),
