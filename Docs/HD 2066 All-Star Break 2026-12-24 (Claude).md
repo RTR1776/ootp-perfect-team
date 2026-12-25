@@ -47,7 +47,7 @@
 - **NC East:** Kansas City 48-48, Cibao 46-52, Savage City 44-51, Maranville 44-52, Tulsa 43-52.
 - **NC Central:** Oysters 60-35, Detroit 52-43, Bagtown 49-47, Sno Co 49-49, Whitetop 38-59.
 - **NC West:** Matagorda Bay 54-42, New England 55-44, Albion Rhody 53-45, Archdale 52-45, Gotham 38-58.
-- **NC wild card:** New England, Detroit, Albion Rhody hold the three spots; KC is 4½ back of the last.
+- **NC wild card:** New England, Detroit, Albion Rhody hold the three spots; KC is 4 back of the last.
 - **AC leaders:** Huntington Beach 58-37, Miami 54-42, B-Town 48-49.
 
 ## KC schedule left (63 games through 30 Sep; October not seen, probably 3 more)
