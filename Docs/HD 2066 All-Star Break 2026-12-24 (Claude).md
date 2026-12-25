@@ -9,6 +9,8 @@
 - Division odds (40,000 sims, rivals' talent from half card history, quarter actual run differential): 51% if KC is a .500 team, 59% at .515, 66% at .530.
 
 ## Moves
+**Decided (L.J., 12-24): no changes tonight.** Drysdale stays: his pHR vs LHB is 172, and across leagues he allows 2.56 HR/100 BF to LHB, 0.96 of average, so this half's 4.85% looks like bad luck. The pitching moves below were not made. Next change is Rickey on 12-25.
+
 **Tonight (12-24)**
 1. Britton 86426 in, Drysdale 87654 out. Drysdale: 5.79 FIP, 4.85% HR and .384 wOBA to LHB; across leagues +0.09 FIP over 4.2k IP, +0.28 vs LHB. Britton -0.36 over 10.9k IP.
 2. Sale into the rotation in Drysdale's spot. Best rotation: Misiorowski, Sale, Brown, Bumgarner, Sheets.
