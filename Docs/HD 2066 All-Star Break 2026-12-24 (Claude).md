@@ -24,7 +24,7 @@
 - vs RHP in LF: Yaz +11.9 to Rickey's +8.6 on bat and glove; Rickey about 5 better once running counts. vs LHP: Rickey LF, Medwick DH, Alvarez sits.
 - About +7 runs a season playing daily, +3 over the rest of this one.
 
-**12-25: Rickey is on, Andruw Jones is locked out for 10 game days. CF backup (L.J. asked: cut Utley for Goslin?).** Advised **Goslin for Yaz**, keep Utley, arms unchanged at 12.
+**12-25: Rickey is on, Andruw Jones is locked out for 10 game days. CF backup (L.J. asked: cut Utley for Goslin?).** **Decided (L.J.): Goslin for Yaz**, keep Utley, arms unchanged at 12.
 - With Rickey starting, Yaz is only the spare LF. Goslin is LF 138 and CF 130 and does the same job plus center.
 - Goslin for Yaz is +2.9 runs a season (12% rest days, baserunning counted); Goslin for Utley is -5.3, because Utley is the only 2B behind Collins. Betts 86468 (98; CF 139, RF 151, 2B 81) covers the spots but his bat is about -39 vs RHP, -32 vs LHP.
 - Goslin's evidence is thin: 1,452 league PA. vs RHP he and Rickey tie in LF.
