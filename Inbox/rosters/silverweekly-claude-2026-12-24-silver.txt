@@ -1,0 +1,37 @@
+# Thursday Splendid Silver Spectacular — Claude pick 2026-12-24 silver, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Tiger Stadium --park-year 1958 --dh --max 79 --size 26 --series silverweekly --sp 5 --rp 7 --bats 14)
+R:C Bob Boone (VAR) #87032
+R:1B Alec Burleson #87393
+R:2B Placido Polanco #87213
+R:3B Henry Blackmon #87574
+R:SS Jeremy Pena #87154
+R:LF Pete Rose #87466
+R:CF Tony Oliva #87616
+R:RF Andy Van Slyke (VAR) #86936
+R:DH CJ Abrams #87385
+L:C Mike Zunino (VAR) #86431
+L:1B Aiva Arquette (VAR) #84768
+L:2B Placido Polanco #87213
+L:3B Chipper Jones (VAR) #87474
+L:SS Jeremy Pena #87154
+L:LF Pete Rose #87466
+L:CF Tony Oliva #87616
+L:RF Alex Rios #87214
+L:DH Ryan Braun #87222
+SP1 Nick Altrock #87049
+SP2 Kelvim Escobar #87207
+SP3 Greg Maddux #87615
+SP4 Francisco Liriano #87528
+SP5 Fritz Ostermueller #86357
+CL Randy Myers #87467
+RP1 Brian Anderson (VAR) #87070
+RP2 Dennis Cook (VAR) #83261
+RP3 Seth Morehead #84285
+RP4 Mark Littell (VAR) #83263
+RP5 Chad Bradford #86341
+RP6 Bob Caruthers #87739
+BN1 Bob Caruthers #87739
+BN2 Ryan Braun #87222
+BN3 Aiva Arquette (VAR) #84768
+BN4 Alex Rios #87214
+BN5 Chipper Jones (VAR) #87474
+BN6 Mike Zunino (VAR) #86431

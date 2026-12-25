@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { allRounds, DRAFT_FORMATS, groupOf, inBand, inPool, keepFor, nextRound, pricedPack, replay, roundFor, roundsLeft, screenAt, screensText, stepsLeft, withCounts, type DraftFormat, type DraftGroup } from "./formats";
 import type { Tier } from "@/lib/tiers";
 
-const six = DRAFT_FORMATS["6lpowerplay"], five = DRAFT_FORMATS["5ldeadball"];
+const six = DRAFT_FORMATS["6lpowerplay"], deadball = DRAFT_FORMATS["5ldeadball"];
+/** 5L as it ran to October (17 Bronze, 3 Iron, 1 Silver, no round list): the example of a format whose screens aren't known. */
+const five: DraftFormat = {
+  ...deadball, cards: 21, ordered: undefined, screens: undefined, keep: undefined, packSize: 6,
+  rounds: (["Bronze", "Iron", "Silver"] as const).map((tier, i) => ({ key: tier[0], label: tier, tier, groups: deadball.rounds[0].groups, count: [17, 3, 1][i], pack: "choose" as const })),
+};
 const card = (tier: Tier, group: DraftGroup) => ({ tier, group });
 
 test("each format's rounds make its roster, tier by tier as the catalogue's slot rule has it", () => {
@@ -14,8 +19,8 @@ test("each format's rounds make its roster, tier by tier as the catalogue's slot
   };
   assert.equal(roundsLeft(allRounds(six)), 26);
   assert.deepEqual(tiers(six), { Bronze: 19, Iron: 3, Silver: 2, Gold: 2 }, "6L slots B19 G2 I3 S2");
-  assert.equal(roundsLeft(allRounds(five)), 21);
-  assert.deepEqual(tiers(five), { Bronze: 17, Iron: 3, Silver: 1 }, "5L slots B17 I3 S1");
+  assert.equal(roundsLeft(allRounds(deadball)), 22);
+  assert.deepEqual(tiers(deadball), { Bronze: 18, Iron: 2, Silver: 1, Gold: 1 }, "5L slots B18 I2 S1 G1");
 });
 
 test("the 6L's Bronze rounds are locked to a position: two catchers, one at every other spot, five starters, five relievers", () => {
