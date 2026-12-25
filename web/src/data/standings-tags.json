@@ -1,13 +1,53 @@
 {
- "generatedAt": "2026-10-26",
+ "generatedAt": "2026-12-21",
  "source": "results.standings_tag (Your Tournaments screen)",
  "names": {
+  "Daily 1920-69": {
+   "cats": [
+    "Open"
+   ],
+   "n": 5,
+   "last": "2026-12-20",
+   "raw": [
+    "Open"
+   ]
+  },
+  "Daily 1970-Onward": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 2,
+   "last": "2026-12-15",
+   "raw": [
+    "PD Daily"
+   ]
+  },
+  "Daily 1970-Present": {
+   "cats": [
+    "Open"
+   ],
+   "n": 5,
+   "last": "2026-12-17",
+   "raw": [
+    "Open"
+   ]
+  },
+  "Daily Afternoon Around the Horn Moonshot": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 1,
+   "last": "2026-12-09",
+   "raw": [
+    "PD Daily"
+   ]
+  },
   "Daily All-Diamond": {
    "cats": [
     "PD Daily"
    ],
-   "n": 12,
-   "last": "2026-10-19",
+   "n": 20,
+   "last": "2026-12-14",
    "raw": [
     "PD Daily"
    ]
@@ -16,8 +56,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 11,
-   "last": "2026-10-25",
+   "n": 21,
+   "last": "2026-12-02",
    "raw": [
     "PD Daily"
    ]
@@ -26,8 +66,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 8,
-   "last": "2026-10-18",
+   "n": 13,
+   "last": "2026-11-22",
    "raw": [
     "PD Daily"
    ]
@@ -37,8 +77,8 @@
     "Open",
     "Cap"
    ],
-   "n": 7,
-   "last": "2026-10-20",
+   "n": 12,
+   "last": "2026-11-15",
    "raw": [
     "Open,Cap"
    ]
@@ -58,8 +98,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 4,
-   "last": "2026-10-20",
+   "n": 5,
+   "last": "2026-11-14",
    "raw": [
     "PD Daily"
    ]
@@ -78,8 +118,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 3,
-   "last": "2026-10-08",
+   "n": 5,
+   "last": "2026-11-06",
    "raw": [
     "PD Daily"
    ]
@@ -88,8 +128,18 @@
    "cats": [
     "Bronze"
    ],
+   "n": 14,
+   "last": "2026-11-26",
+   "raw": [
+    "Bronze"
+   ]
+  },
+  "Daily Bronze Heart": {
+   "cats": [
+    "Bronze"
+   ],
    "n": 7,
-   "last": "2026-10-01",
+   "last": "2026-12-19",
    "raw": [
     "Bronze"
    ]
@@ -98,8 +148,8 @@
    "cats": [
     "Bronze"
    ],
-   "n": 17,
-   "last": "2026-10-24",
+   "n": 29,
+   "last": "2026-12-01",
    "raw": [
     "Bronze"
    ]
@@ -130,8 +180,8 @@
     "Bronze",
     "Cap"
    ],
-   "n": 20,
-   "last": "2026-10-25",
+   "n": 29,
+   "last": "2026-11-28",
    "raw": [
     "Bronze,Cap"
    ]
@@ -140,8 +190,8 @@
    "cats": [
     "Iron"
    ],
-   "n": 1,
-   "last": "2026-10-24",
+   "n": 11,
+   "last": "2026-12-19",
    "raw": [
     "Iron"
    ]
@@ -150,8 +200,8 @@
    "cats": [
     "Diamond"
    ],
-   "n": 3,
-   "last": "2026-10-18",
+   "n": 7,
+   "last": "2026-12-20",
    "raw": [
     "Diamond"
    ]
@@ -167,12 +217,22 @@
     "Diamond,Cap"
    ]
   },
+  "Daily Diamond 1970-99": {
+   "cats": [
+    "Diamond"
+   ],
+   "n": 4,
+   "last": "2026-12-19",
+   "raw": [
+    "Diamond"
+   ]
+  },
   "Daily Diamond 1990 Onward": {
    "cats": [
     "Diamond"
    ],
-   "n": 11,
-   "last": "2026-10-24",
+   "n": 21,
+   "last": "2026-12-03",
    "raw": [
     "Diamond"
    ]
@@ -192,19 +252,29 @@
     "Diamond",
     "Cap"
    ],
-   "n": 15,
-   "last": "2026-10-22",
+   "n": 28,
+   "last": "2026-12-19",
    "raw": [
     "Diamond,Cap",
     "Dia,Cp"
+   ]
+  },
+  "Daily Diamond Star-Spangled Negro Leagues": {
+   "cats": [
+    "Diamond"
+   ],
+   "n": 4,
+   "last": "2026-12-17",
+   "raw": [
+    "Diamond"
    ]
   },
   "Daily Diamond Up to 1969": {
    "cats": [
     "Diamond"
    ],
-   "n": 7,
-   "last": "2026-10-22",
+   "n": 9,
+   "last": "2026-12-04",
    "raw": [
     "Diamond"
    ]
@@ -213,8 +283,8 @@
    "cats": [
     "Diamond"
    ],
-   "n": 3,
-   "last": "2026-10-20",
+   "n": 6,
+   "last": "2026-12-02",
    "raw": [
     "Diamond"
    ]
@@ -223,8 +293,8 @@
    "cats": [
     "Bronze"
    ],
-   "n": 4,
-   "last": "2026-10-04",
+   "n": 9,
+   "last": "2026-11-25",
    "raw": [
     "Bronze"
    ]
@@ -245,8 +315,8 @@
     "Gold",
     "Cap"
    ],
-   "n": 5,
-   "last": "2026-10-20",
+   "n": 6,
+   "last": "2026-12-07",
    "raw": [
     "Gold,Cap"
    ]
@@ -256,18 +326,28 @@
     "Gold",
     "Cap"
    ],
-   "n": 18,
-   "last": "2026-10-23",
+   "n": 22,
+   "last": "2026-12-16",
    "raw": [
     "Gold,Cap"
+   ]
+  },
+  "Daily Gold Standard": {
+   "cats": [
+    "Gold"
+   ],
+   "n": 2,
+   "last": "2026-12-07",
+   "raw": [
+    "Gold"
    ]
   },
   "Daily Golden Age": {
    "cats": [
     "Gold"
    ],
-   "n": 4,
-   "last": "2026-10-22",
+   "n": 7,
+   "last": "2026-11-15",
    "raw": [
     "Gold"
    ]
@@ -276,8 +356,8 @@
    "cats": [
     "Gold"
    ],
-   "n": 4,
-   "last": "2026-10-20",
+   "n": 10,
+   "last": "2026-12-04",
    "raw": [
     "Gold"
    ]
@@ -286,8 +366,8 @@
    "cats": [
     "Gold"
    ],
-   "n": 23,
-   "last": "2026-10-22",
+   "n": 45,
+   "last": "2026-12-16",
    "raw": [
     "Gold"
    ]
@@ -296,8 +376,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 5,
-   "last": "2026-10-09",
+   "n": 10,
+   "last": "2026-11-19",
    "raw": [
     "PD Daily"
    ]
@@ -313,14 +393,45 @@
     "Gold,Cap"
    ]
   },
+  "Daily Historical Primetime": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 1,
+   "last": "2026-12-07",
+   "raw": [
+    "PD Daily"
+   ]
+  },
   "Daily Hitters First": {
    "cats": [
     "PD Daily"
    ],
-   "n": 4,
-   "last": "2026-10-17",
+   "n": 10,
+   "last": "2026-11-24",
    "raw": [
     "PD Daily"
+   ]
+  },
+  "Daily Iron & Friends OOTP Era Slots": {
+   "cats": [
+    "Iron",
+    "Cap"
+   ],
+   "n": 4,
+   "last": "2026-11-20",
+   "raw": [
+    "Iron,Cap"
+   ]
+  },
+  "Daily Iron 1970-Present": {
+   "cats": [
+    "Iron"
+   ],
+   "n": 1,
+   "last": "2026-12-08",
+   "raw": [
+    "Iron"
    ]
   },
   "Daily Iron Cap": {
@@ -328,28 +439,58 @@
     "Iron",
     "Cap"
    ],
-   "n": 3,
-   "last": "2026-10-26",
+   "n": 8,
+   "last": "2026-11-21",
    "raw": [
     "Iron,Cap"
+   ]
+  },
+  "Daily Iron Dreamland": {
+   "cats": [
+    "Iron"
+   ],
+   "n": 2,
+   "last": "2026-11-01",
+   "raw": [
+    "Iron"
    ]
   },
   "Daily Iron Lunch": {
    "cats": [
     "Iron"
    ],
-   "n": 3,
-   "last": "2026-10-25",
+   "n": 12,
+   "last": "2026-11-22",
    "raw": [
     "Iron"
+   ]
+  },
+  "Daily Just Order Pizza for Dinner - 100": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 1,
+   "last": "2026-12-14",
+   "raw": [
+    "PD Daily"
+   ]
+  },
+  "Daily Keepin' it 100 Perfecto": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 3,
+   "last": "2026-12-19",
+   "raw": [
+    "PD Daily"
    ]
   },
   "Daily Late 1900s": {
    "cats": [
     "Open"
    ],
-   "n": 11,
-   "last": "2026-10-21",
+   "n": 23,
+   "last": "2026-12-03",
    "raw": [
     "Open"
    ]
@@ -358,8 +499,8 @@
    "cats": [
     "Iron"
    ],
-   "n": 1,
-   "last": "2026-10-25",
+   "n": 16,
+   "last": "2026-12-19",
    "raw": [
     "Iron"
    ]
@@ -368,8 +509,8 @@
    "cats": [
     "Silver"
    ],
-   "n": 15,
-   "last": "2026-10-11",
+   "n": 24,
+   "last": "2026-11-29",
    "raw": [
     "Silver"
    ]
@@ -401,8 +542,8 @@
     "Iron",
     "Live"
    ],
-   "n": 1,
-   "last": "2026-10-23",
+   "n": 2,
+   "last": "2026-10-26",
    "raw": [
     "Iron,Live"
    ]
@@ -411,18 +552,29 @@
    "cats": [
     "Open"
    ],
-   "n": 11,
-   "last": "2026-10-20",
+   "n": 15,
+   "last": "2026-11-12",
    "raw": [
     "Open"
+   ]
+  },
+  "Daily Live Silver": {
+   "cats": [
+    "Silver",
+    "Live"
+   ],
+   "n": 1,
+   "last": "2026-12-04",
+   "raw": [
+    "Silver,Live"
    ]
   },
   "Daily Low Bronze Only": {
    "cats": [
     "Bronze"
    ],
-   "n": 9,
-   "last": "2026-10-24",
+   "n": 18,
+   "last": "2026-12-08",
    "raw": [
     "Bronze"
    ]
@@ -441,8 +593,8 @@
    "cats": [
     "Diamond"
    ],
-   "n": 4,
-   "last": "2026-10-15",
+   "n": 12,
+   "last": "2026-12-16",
    "raw": [
     "Diamond"
    ]
@@ -452,8 +604,8 @@
     "Gold",
     "Cap"
    ],
-   "n": 3,
-   "last": "2026-10-20",
+   "n": 4,
+   "last": "2026-10-26",
    "raw": [
     "Gold,Cap"
    ]
@@ -462,8 +614,8 @@
    "cats": [
     "Gold"
    ],
-   "n": 3,
-   "last": "2026-10-16",
+   "n": 12,
+   "last": "2026-12-17",
    "raw": [
     "Gold"
    ]
@@ -472,8 +624,8 @@
    "cats": [
     "Silver"
    ],
-   "n": 5,
-   "last": "2026-10-06",
+   "n": 12,
+   "last": "2026-11-25",
    "raw": [
     "Silver"
    ]
@@ -482,8 +634,18 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 11,
-   "last": "2026-10-16",
+   "n": 13,
+   "last": "2026-11-07",
+   "raw": [
+    "PD Daily"
+   ]
+  },
+  "Daily Modified Perfectly Iron": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 1,
+   "last": "2026-12-15",
    "raw": [
     "PD Daily"
    ]
@@ -493,8 +655,8 @@
     "Open",
     "Cap"
    ],
-   "n": 17,
-   "last": "2026-10-25",
+   "n": 36,
+   "last": "2026-12-19",
    "raw": [
     "Open,Cap"
    ]
@@ -503,8 +665,8 @@
    "cats": [
     "Iron"
    ],
-   "n": 2,
-   "last": "2026-10-25",
+   "n": 10,
+   "last": "2026-11-12",
    "raw": [
     "Iron"
    ]
@@ -513,8 +675,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 9,
-   "last": "2026-10-23",
+   "n": 14,
+   "last": "2026-12-07",
    "raw": [
     "PD Daily"
    ]
@@ -523,8 +685,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 1,
-   "last": "2026-10-15",
+   "n": 4,
+   "last": "2026-11-22",
    "raw": [
     "PD Daily"
    ]
@@ -533,8 +695,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 4,
-   "last": "2026-10-20",
+   "n": 9,
+   "last": "2026-12-07",
    "raw": [
     "PD Daily"
    ]
@@ -543,8 +705,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 6,
-   "last": "2026-10-16",
+   "n": 8,
+   "last": "2026-11-06",
    "raw": [
     "PD Daily"
    ]
@@ -553,8 +715,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 5,
-   "last": "2026-10-04",
+   "n": 7,
+   "last": "2026-11-08",
    "raw": [
     "PD Daily"
    ]
@@ -563,8 +725,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 2,
-   "last": "2026-09-23",
+   "n": 3,
+   "last": "2026-11-13",
    "raw": [
     "PD Daily"
    ]
@@ -573,8 +735,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 1,
-   "last": "2026-10-20",
+   "n": 6,
+   "last": "2026-12-07",
    "raw": [
     "PD Daily"
    ]
@@ -589,15 +751,35 @@
     "PD Daily"
    ]
   },
+  "Daily Roaring Silvers": {
+   "cats": [
+    "Silver"
+   ],
+   "n": 4,
+   "last": "2026-12-01",
+   "raw": [
+    "Silver"
+   ]
+  },
   "Daily Silver & Friends Slots": {
    "cats": [
     "Silver",
     "Cap"
    ],
-   "n": 15,
-   "last": "2026-10-24",
+   "n": 29,
+   "last": "2026-11-30",
    "raw": [
     "Silver,Cap"
+   ]
+  },
+  "Daily Silver Analytics Era to Live-Plus": {
+   "cats": [
+    "Silver"
+   ],
+   "n": 4,
+   "last": "2026-12-17",
+   "raw": [
+    "Silver"
    ]
   },
   "Daily Silver Only Cap": {
@@ -605,8 +787,8 @@
     "Silver",
     "Cap"
    ],
-   "n": 2,
-   "last": "2026-10-05",
+   "n": 6,
+   "last": "2026-11-26",
    "raw": [
     "Silver,Cap"
    ]
@@ -616,8 +798,8 @@
     "Silver",
     "Cap"
    ],
-   "n": 8,
-   "last": "2026-10-08",
+   "n": 15,
+   "last": "2026-12-17",
    "raw": [
     "Silver,Cap"
    ]
@@ -626,8 +808,8 @@
    "cats": [
     "Silver"
    ],
-   "n": 13,
-   "last": "2026-10-24",
+   "n": 34,
+   "last": "2026-12-20",
    "raw": [
     "Silver"
    ]
@@ -636,8 +818,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 2,
-   "last": "2026-09-24",
+   "n": 3,
+   "last": "2026-11-13",
    "raw": [
     "PD Daily"
    ]
@@ -646,8 +828,18 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 2,
-   "last": "2026-09-24",
+   "n": 3,
+   "last": "2026-11-13",
+   "raw": [
+    "PD Daily"
+   ]
+  },
+  "Daily Up Late with Perfecto": {
+   "cats": [
+    "PD Daily"
+   ],
+   "n": 1,
+   "last": "2026-12-19",
    "raw": [
     "PD Daily"
    ]
@@ -688,18 +880,19 @@
    "cats": [
     "Iron"
    ],
-   "n": 4,
-   "last": "2026-10-23",
+   "n": 11,
+   "last": "2026-12-19",
    "raw": [
-    "Iron"
+    "Iron",
+    "Iron,TW"
    ]
   },
   "Friday Draft About Nothing": {
    "cats": [
     "PD Weekly"
    ],
-   "n": 5,
-   "last": "2026-10-23",
+   "n": 9,
+   "last": "2026-12-04",
    "raw": [
     "PD Weekly"
    ]
@@ -721,8 +914,8 @@
     "Silver",
     "Cap"
    ],
-   "n": 6,
-   "last": "2026-10-23",
+   "n": 12,
+   "last": "2026-12-04",
    "raw": [
     "Slv,Cp,TW"
    ]
@@ -731,8 +924,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 15,
-   "last": "2026-10-25",
+   "n": 36,
+   "last": "2026-12-19",
    "raw": [
     "PD Daily"
    ]
@@ -741,8 +934,8 @@
    "cats": [
     "PD Daily"
    ],
-   "n": 14,
-   "last": "2026-10-25",
+   "n": 44,
+   "last": "2026-12-19",
    "raw": [
     "PD Daily"
    ]
@@ -751,8 +944,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 2,
-   "last": "2026-10-12",
+   "n": 9,
+   "last": "2026-12-14",
    "raw": [
     "PD Weekly"
    ]
@@ -772,8 +965,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 6,
-   "last": "2026-10-19",
+   "n": 12,
+   "last": "2026-11-30",
    "raw": [
     "PD Weekly",
     "PDW"
@@ -784,8 +977,8 @@
     "Bronze",
     "Cap"
    ],
-   "n": 4,
-   "last": "2026-10-20",
+   "n": 12,
+   "last": "2026-12-14",
    "raw": [
     "Brz,Cp,TW"
    ]
@@ -794,8 +987,8 @@
    "cats": [
     "Bronze"
    ],
-   "n": 6,
-   "last": "2026-10-20",
+   "n": 14,
+   "last": "2026-12-14",
    "raw": [
     "Brz,TW"
    ]
@@ -805,8 +998,8 @@
     "Diamond",
     "Cap"
    ],
-   "n": 5,
-   "last": "2026-10-19",
+   "n": 13,
+   "last": "2026-12-14",
    "raw": [
     "Dia,Cp,TW",
     "Gld,Cp,TW"
@@ -817,8 +1010,19 @@
     "Bronze",
     "Cap"
    ],
-   "n": 6,
-   "last": "2026-10-24",
+   "n": 11,
+   "last": "2026-11-28",
+   "raw": [
+    "Brz,Cp,TW"
+   ]
+  },
+  "Saturday Bronze Rookie All-Stars Heroes Cap": {
+   "cats": [
+    "Bronze",
+    "Cap"
+   ],
+   "n": 1,
+   "last": "2026-12-19",
    "raw": [
     "Brz,Cp,TW"
    ]
@@ -827,8 +1031,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 6,
-   "last": "2026-10-24",
+   "n": 12,
+   "last": "2026-12-19",
    "raw": [
     "PD Weekly"
    ]
@@ -837,8 +1041,8 @@
    "cats": [
     "Diamond"
    ],
-   "n": 7,
-   "last": "2026-10-24",
+   "n": 13,
+   "last": "2026-12-19",
    "raw": [
     "Dia,TW"
    ]
@@ -847,8 +1051,8 @@
    "cats": [
     "Iron"
    ],
-   "n": 2,
-   "last": "2026-10-24",
+   "n": 8,
+   "last": "2026-12-19",
    "raw": [
     "Iron"
    ]
@@ -858,8 +1062,8 @@
     "Open",
     "Cap"
    ],
-   "n": 7,
-   "last": "2026-10-24",
+   "n": 14,
+   "last": "2026-12-19",
    "raw": [
     "Op,Cp,TW"
    ]
@@ -868,8 +1072,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 5,
-   "last": "2026-10-24",
+   "n": 10,
+   "last": "2026-11-28",
    "raw": [
     "PD Weekly"
    ]
@@ -889,8 +1093,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 1,
-   "last": "2026-10-11",
+   "n": 4,
+   "last": "2026-11-22",
    "raw": [
     "PD Weekly"
    ]
@@ -899,8 +1103,8 @@
    "cats": [
     "Open"
    ],
-   "n": 3,
-   "last": "2026-10-18",
+   "n": 10,
+   "last": "2026-12-13",
    "raw": [
     "Op,TW"
    ]
@@ -910,8 +1114,8 @@
     "Open",
     "Cap"
    ],
-   "n": 4,
-   "last": "2026-10-25",
+   "n": 10,
+   "last": "2026-12-20",
    "raw": [
     "Op,Cp,TW"
    ]
@@ -920,8 +1124,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 4,
-   "last": "2026-10-26",
+   "n": 9,
+   "last": "2026-12-13",
    "raw": [
     "PD Weekly"
    ]
@@ -930,8 +1134,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 3,
-   "last": "2026-10-25",
+   "n": 7,
+   "last": "2026-12-13",
    "raw": [
     "PD Weekly"
    ]
@@ -941,8 +1145,8 @@
     "Gold",
     "Cap"
    ],
-   "n": 5,
-   "last": "2026-10-25",
+   "n": 11,
+   "last": "2026-12-20",
    "raw": [
     "Gld,Cp,TW"
    ]
@@ -951,8 +1155,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 1,
-   "last": "2026-10-10",
+   "n": 2,
+   "last": "2026-11-21",
    "raw": [
     "PD Weekly"
    ]
@@ -970,12 +1174,13 @@
   },
   "Thursday CWhit's Say My Name Cap": {
    "cats": [
-    "Open",
+    "Diamond",
     "Cap"
    ],
-   "n": 3,
-   "last": "2026-10-24",
+   "n": 7,
+   "last": "2026-12-17",
    "raw": [
+    "Dia,Cp,TW",
     "Op,Cp,TW"
    ]
   },
@@ -983,8 +1188,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 2,
-   "last": "2026-10-22",
+   "n": 7,
+   "last": "2026-12-17",
    "raw": [
     "PD Weekly"
    ]
@@ -993,8 +1198,8 @@
    "cats": [
     "Gold"
    ],
-   "n": 7,
-   "last": "2026-10-22",
+   "n": 13,
+   "last": "2026-12-17",
    "raw": [
     "Gld,TW"
    ]
@@ -1003,8 +1208,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 6,
-   "last": "2026-10-22",
+   "n": 13,
+   "last": "2026-12-17",
    "raw": [
     "PD Weekly"
    ]
@@ -1013,8 +1218,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 6,
-   "last": "2026-10-22",
+   "n": 12,
+   "last": "2026-12-17",
    "raw": [
     "PD Weekly",
     "PDW"
@@ -1024,8 +1229,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 6,
-   "last": "2026-10-22",
+   "n": 12,
+   "last": "2026-12-17",
    "raw": [
     "PD Weekly",
     "PDW"
@@ -1045,8 +1250,18 @@
    "cats": [
     "Silver"
    ],
-   "n": 5,
-   "last": "2026-10-22",
+   "n": 11,
+   "last": "2026-12-03",
+   "raw": [
+    "Slv,TW"
+   ]
+  },
+  "Thursday Splendid Silver Spectacular": {
+   "cats": [
+    "Silver"
+   ],
+   "n": 1,
+   "last": "2026-12-17",
    "raw": [
     "Slv,TW"
    ]
@@ -1055,29 +1270,60 @@
    "cats": [
     "Silver"
    ],
-   "n": 4,
-   "last": "2026-10-20",
+   "n": 9,
+   "last": "2026-12-01",
    "raw": [
     "Slv,TW"
+   ]
+  },
+  "Tuesday Double Rocking Chairs": {
+   "cats": [
+    "PD Weekly"
+   ],
+   "n": 4,
+   "last": "2026-12-01",
+   "raw": [
+    "PD Weekly"
+   ]
+  },
+  "Tuesday Live Lampooning": {
+   "cats": [
+    "Live",
+    "PD Weekly"
+   ],
+   "n": 1,
+   "last": "2026-11-17",
+   "raw": [
+    "PDW,Lv"
    ]
   },
   "Tuesday Perfectly Iron Mevening": {
    "cats": [
     "PD Weekly"
    ],
-   "n": 7,
-   "last": "2026-10-20",
+   "n": 11,
+   "last": "2026-12-08",
    "raw": [
     "PD Weekly",
     "PDW"
+   ]
+  },
+  "Tuesday Silver Childhood": {
+   "cats": [
+    "Silver"
+   ],
+   "n": 1,
+   "last": "2026-12-08",
+   "raw": [
+    "Slv,TW"
    ]
   },
   "Tuesday Sporer's Sandlot": {
    "cats": [
     "Gold"
    ],
-   "n": 6,
-   "last": "2026-10-13",
+   "n": 14,
+   "last": "2026-12-15",
    "raw": [
     "Gld,TW",
     "Gld,Cp,TW"
@@ -1097,8 +1343,8 @@
    "cats": [
     "Open"
    ],
-   "n": 7,
-   "last": "2026-10-21",
+   "n": 13,
+   "last": "2026-12-02",
    "raw": [
     "Op,TW"
    ]
@@ -1107,8 +1353,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 1,
-   "last": "2026-09-23",
+   "n": 3,
+   "last": "2026-11-18",
    "raw": [
     "PD Weekly"
    ]
@@ -1117,8 +1363,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 5,
-   "last": "2026-10-21",
+   "n": 11,
+   "last": "2026-12-16",
    "raw": [
     "PD Weekly"
    ]
@@ -1127,8 +1373,8 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 5,
-   "last": "2026-10-21",
+   "n": 11,
+   "last": "2026-12-16",
    "raw": [
     "PD Weekly",
     "PDW"
@@ -1138,18 +1384,28 @@
    "cats": [
     "Diamond"
    ],
-   "n": 7,
-   "last": "2026-10-21",
+   "n": 15,
+   "last": "2026-12-16",
    "raw": [
     "Dia,TW"
+   ]
+  },
+  "Wednesday Modified Perfectly Bronze": {
+   "cats": [
+    "PD Weekly"
+   ],
+   "n": 1,
+   "last": "2026-12-16",
+   "raw": [
+    "PD Weekly"
    ]
   },
   "Wednesday Night of the Living Deadball": {
    "cats": [
     "Open"
    ],
-   "n": 7,
-   "last": "2026-10-21",
+   "n": 15,
+   "last": "2026-12-16",
    "raw": [
     "Op,TW"
    ]
@@ -1158,11 +1414,21 @@
    "cats": [
     "PD Weekly"
    ],
-   "n": 4,
-   "last": "2026-09-30",
+   "n": 7,
+   "last": "2026-12-09",
    "raw": [
     "PD Weekly",
     "PDW"
+   ]
+  },
+  "Wednesday Rookie Hardware": {
+   "cats": [
+    "Open"
+   ],
+   "n": 2,
+   "last": "2026-12-16",
+   "raw": [
+    "Op,TW"
    ]
   }
  }
