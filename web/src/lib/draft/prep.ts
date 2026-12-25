@@ -1,5 +1,5 @@
 /**
- * Draft prep for a format with seeded rounds (Merry Fishmas): before the
+ * Draft prep for a pop-up (Merry Fishmas, Jelly of the Month): before the
  * draft, what the fixed cards already cover, how much is left at each
  * position in each tier the rounds deal, and each round's board along the
  * expected path. Pure; the /draft/prep page and scripts run the same code.
@@ -15,6 +15,7 @@
  * What this adds is the table that shows it (scarcity) and the path.
  */
 import { ALL_GROUPS, allRounds, pricedPack, type DraftFormat, type DraftGroup, type Remaining } from "@/lib/draft/formats";
+import { TIER_ORDER } from "@/lib/tiers";
 import { advise, playOut, poolOf, quickGain, spotOf, takenOf, teamPlan, type Candidate, type Engine, type PlayOptions } from "@/lib/draft/engine";
 
 export interface ScarcityCell {
@@ -134,6 +135,6 @@ export function draftPrep(E: Engine, f: DraftFormat, opts: { rowsPerRound?: numb
   return {
     seed, seedSpots: seed.map((i) => spotOf(E, plan, i)), seedValue: plan.value,
     finish: { value: finish.value, team: finish.team, expected: finish.expected },
-    groups, tiers: f.rounds.map((r) => ({ key: r.key, label: r.label })), scarcity, rounds, ms: Date.now() - t0,
+    groups, tiers: [...f.rounds].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).map((r) => ({ key: r.key, label: r.label })), scarcity, rounds, ms: Date.now() - t0,
   };
 }

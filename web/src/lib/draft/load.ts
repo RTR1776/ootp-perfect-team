@@ -116,6 +116,9 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   // A study belongs to the format it was read from; a set-up draft has none.
   const saved = custom ? null : studyFor(series);
   const study = field ?? saved;
+  // No exports of its own: a like draft's field, hands and innings only (its pool is its own).
+  const like = !study && !custom && format.fieldLike ? studyFor(format.fieldLike) : null;
+  const read = study ?? like;
 
   const differences: string[] = [];
   if (t && !custom) {
@@ -127,18 +130,18 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   const era = eraFor(format.envYear)?.row ?? eraTable["0"];
   const park = parkFor(custom ? custom.stadium : t?.stadium ?? format.stadium ?? null);
   // The field's hands off the current format's exports (the study) before the importer's older read.
-  const lhp = study?.lhpBfShare ?? meta?.lhpBfShare ?? LHP_SHARE_DEFAULT;
-  const lhb = study?.lhbPaShare ?? meta?.lhbPaShare ?? 0.35;
-  const fieldFrom = study?.lhpBfShare != null ? `the ${study.files.length} current-format exports` : meta?.lhpBfShare != null ? "series_meta" : "defaults";
+  const lhp = read?.lhpBfShare ?? meta?.lhpBfShare ?? LHP_SHARE_DEFAULT;
+  const lhb = read?.lhbPaShare ?? meta?.lhbPaShare ?? 0.35;
+  const fieldFrom = like?.lhpBfShare != null ? `the exports of ${formatFor(format.fieldLike)?.short ?? format.fieldLike}` : study?.lhpBfShare != null ? `the ${study.files.length} current-format exports` : meta?.lhpBfShare != null ? "series_meta" : "defaults";
 
   const built = custom ? undefined : (fieldConstruction as { series: Record<string, SeriesBuild> }).series[series];
-  const spWeight = study?.spWeight ?? built?.spWeight ?? null;
-  const rpWeight = study?.rpWeight ?? built?.rpWeight ?? null;
-  const staff = study?.staff ?? staffPerTeam(built);
+  const spWeight = read?.spWeight ?? built?.spWeight ?? null;
+  const rpWeight = read?.rpWeight ?? built?.rpWeight ?? null;
+  const staff = read?.staff ?? staffPerTeam(built);
   const { ctx, tw } = draftCtx(format, { gloveScale: gloveScale(era.rates), lhp, spWeight, rpWeight, staff });
   const weights: Weights = {
     tw, spWeight: spWeight ?? 1, rpWeight: rpWeight ?? RP_WEIGHT_DEFAULT, staff,
-    source: study?.spWeight != null ? "current-format exports" : built?.spWeight != null ? "field-construction.json" : "defaults",
+    source: like?.spWeight != null ? `the exports of ${formatFor(format.fieldLike)?.short ?? format.fieldLike}` : study?.spWeight != null ? "current-format exports" : built?.spWeight != null ? "field-construction.json" : "defaults",
   };
 
   // A set-up draft's tiers are its rounds, so the catalogue row's value window (if any) is not applied.

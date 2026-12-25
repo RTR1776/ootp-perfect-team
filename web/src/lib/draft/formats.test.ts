@@ -184,3 +184,14 @@ test("keeping 2 of a 12-card pack is priced about as the best of 8 for each pick
     assert.ok(f.rounds.every((r) => r.pack === "mixed"), `${f.series}: mixed screens`);
   }
 });
+
+test("Jelly of the Month: the next round follows the screen list when its tiers cycle", () => {
+  const f = DRAFT_FORMATS.jellyofthemonth, rem = allRounds(f);
+  assert.equal(f.screens!.reduce((a, s) => a + s.keep, 0), f.cards);
+  for (const r of f.rounds) assert.equal(f.screens!.filter((s) => s.round === r.key).reduce((a, s) => a + s.keep, 0), r.count, r.key);
+  for (const s of f.screens!) for (let k = 0; k < s.keep; k++) {
+    assert.equal(nextRound(f, rem)?.key, s.round);
+    rem[s.round] -= 1;
+  }
+  assert.equal(nextRound(f, rem), null, "done after 26 picks");
+});
