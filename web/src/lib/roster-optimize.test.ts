@@ -162,6 +162,19 @@ test("two starters who can both play 2B are not each other's backup; a bench uti
   assert.deepEqual(missingBackups({ "R:2B": 1, "R:3B": 2, "L:2B": 4, "L:3B": 2, BN1: 3 }, byId, positions), ["3B vL"]);
 });
 
+test("a starter the DH can replace is a backup, so the better glove isn't parked at DH", () => {
+  // Daily Early Bronze vs LHP (L.J., 2026-12-21): 2 (3B 104, 2B 130) sat at DH behind 3 (3B 71), the only cover at 2B.
+  const pool = [hitter(1, { "2B": 130 }), hitter(2, { "3B": 104, "2B": 130 }), hitter(3, { "3B": 71 }), hitter(4, { "3B": 97 })];
+  const byId = new Map(pool.map((c) => [c.cardId, c]));
+  const positions = backupPositions(pool, rules);
+  const both = (a: number, b: number) => ({ "R:2B": 1, "R:3B": a, "R:DH": b, "L:2B": 1, "L:3B": a, "L:DH": b, BN1: 4 });
+  assert.deepEqual(missingBackups(both(3, 2), byId, positions), []);
+  assert.deepEqual(missingBackups(both(2, 3), byId, positions), [], "2 slides to second and the DH takes third");
+  const noGlove = new Map(byId).set(3, hitter(3, { "3B": 20 }));
+  const floored = positions.map((b) => ({ ...b, floor: 60 }));
+  assert.deepEqual(missingBackups(both(2, 3), noGlove, floored), ["2B vR", "2B vL"], "a DH who can't play third frees nobody");
+});
+
 test("a pen with no long men climbs to two, a swap at a time", () => {
   const sh: FillShape = { lineupPos: ["DH"], spKeys: ["SP1"], rpKeys: ["CL", "RP1", "RP2"], benchKeys: [], bats: 1 };
   const five: RosterRules = { ...rules, restrictions: { cards: 5 } };

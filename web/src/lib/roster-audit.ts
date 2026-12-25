@@ -88,12 +88,26 @@ export function auditRoster(o: {
   const fieldPos = o.lineupPos.filter((p) => p !== "DH");
   const fielding = (hand: "R" | "L") => new Set(fieldPos.map((p) => o.slots[`${hand}:${p}`]).filter((x) => x != null));
   const inField = { R: fielding("R"), L: fielding("L") };
+  const floorAt = (pos: string) => Math.min(Math.max(1, posFloorAt(o.posFloor, pos)), o.backupFloorCap ?? Infinity);
+  /** The spot a starter slides over from to cover `pos`, the DH taking his (roster-optimize backupHitters); null when he can't. */
+  const slidesFrom = (hand: "R" | "L", id: number, pos: string): string | null => {
+    const from = fieldPos.find((p) => o.slots[`${hand}:${p}`] === id);
+    const dh = get(o.slots[`${hand}:DH`]);
+    if (!from || from === pos || !dh || dh.isPitcher || inField[hand].has(o.slots[`${hand}:DH`])) return null;
+    return (dh.ratings[`Pos Rating ${from}`] ?? 0) >= floorAt(from) ? from : null;
+  };
   for (const pos of fieldPos) {
     const fl = Math.min(Math.max(1, posFloorAt(o.posFloor, pos)), o.backupFloorCap ?? Infinity);
     const can = bats.filter((c) => (c.ratings[`Pos Rating ${pos}`] ?? 0) >= fl);
-    const bench = (hand: "R" | "L") => can.filter((c) => !inField[hand].has(c.cardId));
+    const bench = (hand: "R" | "L") => {
+      const off = can.filter((c) => !inField[hand].has(c.cardId));
+      return off.length ? off : can.filter((c) => slidesFrom(hand, c.cardId, pos));
+    };
     const r = bench("R"), l = bench("L");
-    const named = (cs: typeof can) => cs.map((c) => `${c.name} ${c.ratings[`Pos Rating ${pos}`]}`).join(", ");
+    const named = (cs: typeof can, hand?: "R" | "L") => cs.map((c) => {
+      const from = hand && inField[hand].has(c.cardId) ? slidesFrom(hand, c.cardId, pos) : null;
+      return `${c.name} ${c.ratings[`Pos Rating ${pos}`]}${from ? ` (from ${from}, the DH takes ${from})` : ""}`;
+    }).join(", ");
     if (!(r.length > 0 && l.length > 0) && o.coverable && !o.coverable.has(pos)) {
       // Nobody to add: say who is nearest among the bats already here.
       const near = bats.filter((c) => !can.includes(c)).sort((a, b) => (b.ratings[`Pos Rating ${pos}`] ?? 0) - (a.ratings[`Pos Rating ${pos}`] ?? 0))[0];
@@ -101,9 +115,9 @@ export function auditRoster(o: {
       continue;
     }
     const ok = r.length > 0 && l.length > 0;
-    const same = r.length === l.length && r.every((c) => l.includes(c));
+    const same = r.length === l.length && r.every((c) => l.includes(c) && !inField.R.has(c.cardId) && !inField.L.has(c.cardId));
     const text = ok
-      ? same ? named(r) : `vs RHP ${named(r)} · vs LHP ${named(l)}`
+      ? same ? named(r) : `vs RHP ${named(r, "R")} · vs LHP ${named(l, "L")}`
       : `NONE on the bench${r.length ? " vs LHP" : l.length ? " vs RHP" : ""} — ${can.length ? `only ${can.map((c) => c.name).join(", ")}, who start` : "nobody"} (floor ${fl})${r.length ? ` · vs RHP ${named(r)}` : l.length ? ` · vs LHP ${named(l)}` : ""}`;
     out.push({ ok, text: `${pos.padEnd(2)} backup: ${text}`, short: `${pos} backup` });
   }
