@@ -1,0 +1,35 @@
+R:C William Contreras #87380
+R:1B Leodalis De Vries #84724
+R:2B Brice Turang #87392
+R:3B Kevin McGonigle #87494
+R:SS Elly De La Cruz #87387
+R:LF Andy Pages #87595
+R:CF Byron Buxton #87383
+R:RF Seiya Suzuki #87381
+R:DH Yordan Alvarez #87686
+L:C William Contreras #87380
+L:1B Leodalis De Vries #84724
+L:2B Josuar Gonzalez #85118
+L:3B Kevin McGonigle #87494
+L:SS Elly De La Cruz #87387
+L:LF Sebastian Walcott #85136
+L:CF Andy Pages #87595
+L:RF Seiya Suzuki #87381
+L:DH Yordan Alvarez #87686
+SP1 Jacob Misiorowski #87608
+SP2 Chris Sale #87406
+SP3 Drew Rasmussen #87591
+SP4 Reid Detmers #87589
+SP5 Gavin Williams #87405
+CL Mason Miller #87587
+RP1 Grant Taylor #87592
+RP2 Josh Hader #87401
+RP3 Louis Varland #87400
+RP4 Jhoan Duran #82063
+RP5 Adrian Morejon #87421
+RP6 Yoshinobu Yamamoto #87408
+BN1 Josuar Gonzalez #85118
+BN2 Sebastian Walcott #85136
+BN3 James Wood #87588
+BN4 Gabriel Moreno #87397
+BN5 Arjun Nimmala (VAR) #84745
