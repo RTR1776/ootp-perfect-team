@@ -219,7 +219,28 @@ export function longMenShort(slots: FillResult, byId: ReadonlyMap<number, FillCa
  * Polanco's backup was the 3B, whose backup was the catcher). One utility card
  * covers every spot he can play, which is what makes those cards worth a
  * bench seat.
+ *
+ * A starter also counts when the DH can take his spot: he slides over, the DH
+ * goes into the field and a bench bat takes the DH, the same nine as when the
+ * DH covers it himself. Without this the search parked the better glove at DH
+ * to keep him "free": Daily Early Bronze (L.J., 2026-12-21) had Chris Stynes
+ * (3B 71) at third and Ernie Clement (3B 104) at DH, because Clement was the
+ * only backup at 2B; swapped, the board is 2.4 runs better.
  */
+export function backupHitters(slots: FillResult, byId: ReadonlyMap<number, FillCard>, hand: "R" | "L", b: BackupPosition, positions: readonly BackupPosition[]): FillCard[] {
+  const at = new Map(FIELD_POS.map((p) => [slots[`${hand}:${p}`], p] as const).filter(([id]) => id != null));
+  const dh = byId.get(slots[`${hand}:DH`] ?? -1);
+  const plays = (c: FillCard, x: BackupPosition) => (c.ratings[`Pos Rating ${x.pos}`] ?? 0) >= x.floor;
+  return [...new Set(Object.values(slots))].map((id) => byId.get(id)).filter((c): c is FillCard => {
+    if (c == null || c.isPitcher || !plays(c, b)) return false;
+    const spot = at.get(c.cardId);
+    if (spot == null) return true;
+    if (spot === b.pos || !dh || dh.isPitcher || at.has(dh.cardId)) return false;
+    const own = positions.find((x) => x.pos === spot);
+    return own != null && plays(dh, own);
+  });
+}
+
 export function missingBackups(slots: FillResult, byId: ReadonlyMap<number, FillCard>, positions: readonly BackupPosition[]): string[] {
   if (!positions.length) return [];
   const hitters = [...new Set(Object.values(slots))].map((id) => byId.get(id)).filter((c): c is FillCard => c != null && !c.isPitcher);
@@ -227,7 +248,9 @@ export function missingBackups(slots: FillResult, byId: ReadonlyMap<number, Fill
   for (const hand of ["R", "L"] as const) {
     const fielding = new Set(FIELD_POS.map((p) => slots[`${hand}:${p}`]).filter((id) => id != null));
     for (const b of positions) {
-      if (!hitters.some((c) => !fielding.has(c.cardId) && (c.ratings[`Pos Rating ${b.pos}`] ?? 0) >= b.floor)) out.push(`${b.pos} v${hand}`);
+      // The bench or the DH first: the search calls this constantly, and that settles nearly every spot.
+      if (hitters.some((c) => !fielding.has(c.cardId) && (c.ratings[`Pos Rating ${b.pos}`] ?? 0) >= b.floor)) continue;
+      if (!backupHitters(slots, byId, hand, b, positions).length) out.push(`${b.pos} v${hand}`);
     }
   }
   return out;
