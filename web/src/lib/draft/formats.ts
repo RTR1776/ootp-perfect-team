@@ -146,6 +146,11 @@ export interface DraftFormat {
   floor?: PosFloor;
   /** The builder's bench rule: a backup at every fielding spot at its floor (engine.ts DraftCtx.benchBackups). */
   benchBackups?: { penalty: number };
+  /**
+   * A draft with exports whose field stands in until this one has its own: the
+   * hands and the innings per starter and reliever only, never its card pool.
+   */
+  fieldLike?: string;
   /** The park, for an event with no catalogue row (eventId 0). */
   stadium?: string;
   /** The card-set rule, for an event with no catalogue row (roster-rules cardTypes). */
@@ -542,6 +547,47 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     ],
   },
   merryfishmas: fishmas(),
+  jellyofthemonth: {
+    series: "jellyofthemonth",
+    eventId: 0,
+    name: "Jelly of the Month Club Pop-up",
+    short: "Jelly of the Month",
+    cards: 26,
+    envYear: 1989,
+    dh: true,
+    teams: 128,
+    pool: 16,
+    mode: "quadruple round robin, 8 advance to a Bo9 bracket, sims every 10 minutes",
+    starts: "Sat 26 Dec, 02:00 PM",
+    ordered: true,
+    stadium: "1985 Wrigley Field",
+    fieldLike: "fridaydraftaboutnothing",
+    liveTiers: [],
+    flexRp: { longStamina: 45, longMen: 2 },
+    floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
+    benchBackups: { penalty: 8 },
+    rounds: [
+      { key: "I", label: "Iron 40-59", tier: "Iron", groups: ALL_GROUPS, count: 8, pack: "mixed", valueMin: 40, valueMax: 59 },
+      { key: "B", label: "Bronze 60-69", tier: "Bronze", groups: ALL_GROUPS, count: 8, pack: "mixed" },
+      { key: "S", label: "Silver 70-79", tier: "Silver", groups: ALL_GROUPS, count: 8, pack: "mixed" },
+      { key: "DL", label: "Low Diamond 90-94", tier: "Diamond", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 90, valueMax: 94 },
+    ],
+    // The tiers cycle: Iron, Bronze, Silver four times over, then one Low Diamond round.
+    screens: screensOf(["I", 2], ["B", 2], ["S", 2], ["I", 2], ["B", 2], ["S", 2], ["I", 2], ["B", 2], ["S", 2], ["I", 2], ["B", 2], ["S", 2], ["DL", 2]),
+    packSize: 12,
+    keep: 2,
+    confirmed: [
+      "Event screen 12-25: 1989 run environment, DH, 1985 Wrigley Field (AVG 1.039/1.018, HR 1.187/1.144, 2B .958, 3B 1.025), quadruple round robin in 16-team pools, 8 advance to a Bo9 bracket, sims every 10 minutes, starts Sat 26 Dec 02:00 PM, entry 2,000 PP.",
+      "Rounds 1-12 pick 2 of 12, NonLive: Iron 40-59, Bronze 60-69, Silver 70-79, four times over. Round 13 pick 2 of 12 Low Diamond.",
+    ],
+    assumed: [
+      "13 rounds is the whole draft (26 cards) and round 13 is 90-94 and NonLive; the screenshot is cut off there.",
+      "At least 128 teams (the rewards run to 128th; the field size is not on the screenshot).",
+      "Each pack mixes positions.",
+      "No export of this event on file, so the field's hands and innings per starter and reliever are Friday Draft About Nothing's (also 1989, DH, 26 cards; 86 full teams).",
+      "Glove floors, bench-backup rule and the optional 7th reliever carried over from L.J.'s other drafts.",
+    ],
+  },
   fridaydraftaboutnothing: {
     series: "fridaydraftaboutnothing",
     eventId: 9100239,
@@ -621,11 +667,15 @@ export function withCounts(f: DraftFormat, counts: Record<string, number> | null
 
 /**
  * The round the game deals next when nothing says otherwise: in an ordered
- * format the first kind in order with rounds left; else, with one kind left
+ * format the next on its screen list, or without one the first kind in order
+ * with rounds left; else, with one kind left
  * or three kinds at most, the one with most left; else unknown (null).
  */
 export function nextRound(f: DraftFormat, rem: Remaining): RoundKind | null {
   const open = f.rounds.filter((r) => (rem[r.key] ?? 0) > 0);
+  // The game's own list first: its tiers can cycle (Jelly of the Month: Iron, Bronze, Silver, Iron, …).
+  const step = f.ordered ? stepsLeft(f, rem)?.[0] : undefined;
+  if (step) return f.rounds.find((r) => r.key === step.key) ?? null;
   if (f.ordered) return open[0] ?? null;
   if (open.length === 1 || f.rounds.length <= 3) return [...open].sort((a, b) => (rem[b.key] ?? 0) - (rem[a.key] ?? 0))[0] ?? null;
   return null;

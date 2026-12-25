@@ -1,6 +1,5 @@
 /**
- * /draft/prep — before a draft whose first rounds are fixed (Merry Fishmas):
- * where the fixed cards play, how much is left at each position in each tier
+ * /draft/prep — before a pop-up draft: where any fixed cards play, how much is left at each position in each tier
  * the later rounds deal (scarcity), and each round's board along the expected
  * path. Every number is the live helper's engine (lib/draft/prep.ts); the
  * live helper then takes over on draft day with the same seeded team.
@@ -18,8 +17,8 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/** Formats this page is for: the ones with seeded rounds. */
-const PREP = Object.values(DRAFT_FORMATS).filter((f) => f.seed?.length);
+/** Formats this page is for: the pop-ups, newest first. */
+const PREP = [DRAFT_FORMATS.jellyofthemonth, DRAFT_FORMATS.merryfishmas];
 
 const f1 = (x: number) => x.toFixed(1);
 const signed = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`;
@@ -44,10 +43,10 @@ export default async function DraftPrepPage({ searchParams }: { searchParams: Pr
     <>
       <SectionTabs section="draft" />
       <PageHeader eyebrow="Play" title="Draft prep"
-        description="Before a draft with fixed opening rounds: what the fixed cards cover, how much is left at each position in each tier, and each round's board." />
+        description="Before a pop-up draft: how much is left at each position in each tier, what any fixed cards cover, and each round's board." />
     </>
   );
-  if (!f || !data) return <div className="flex flex-col gap-4">{header}<p className="text-sm text-muted-foreground">No seeded draft format on file.</p></div>;
+  if (!f || !data) return <div className="flex flex-col gap-4">{header}<p className="text-sm text-muted-foreground">No pop-up draft format on file.</p></div>;
 
   const E = makeEngine(data.cards, data.ctx);
   const p = draftPrep(E, data.format, { rowsPerRound: 15 });
@@ -55,6 +54,8 @@ export default async function DraftPrepPage({ searchParams }: { searchParams: Pr
   const gTop = Math.max(...p.groups.flatMap((g) => p.tiers.map((t) => p.scarcity[g][t.key].top)));
   const covered = new Map<string, string>();
   p.seed.forEach((i, k) => covered.set(p.seedSpots[k], card(i).name));
+  const tierOf = (key?: string) => data.format.rounds.find((r) => r.key === key)?.tier ?? "";
+  const top = tierOf(p.tiers[0]?.key), bottom = tierOf(p.tiers.at(-1)?.key);
   const holder = (g: string) => {
     if (g === "SP") return `${p.seed.filter((i) => card(i).role === "SP").length} of ${data.ctx.sp} filled`;
     if (g === "RP") return `0 of ${data.ctx.rp} filled`;
@@ -94,16 +95,16 @@ export default async function DraftPrepPage({ searchParams }: { searchParams: Pr
           <p className="text-[11px] text-muted-foreground">
             Each cell: the best card&apos;s runs at its own position over the event&apos;s replacement there (glove and both boards in; an arm in the rotation or pen),
             then the 8th best, then the chance a 12-card mixed pack shows the position at all. A steep fall from one tier to the next is a position to take early.
-            &ldquo;To this team&rdquo; is the best Gold card&apos;s gain to the fixed ten at any spot he can play, so a bat who can slide to the open 1B or 3B scores high wherever he is listed.
+            &ldquo;To this team&rdquo; is the best {top} card&apos;s gain to {p.seed.length ? "the fixed cards" : "an empty roster"} at any spot he can play.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-muted-foreground">
                   <th className="text-left font-normal">Pos</th>
-                  <th className="text-left font-normal">Fixed cards</th>
-                  {p.tiers.map((t) => <th key={t.key} className="text-right font-normal">{t.label.split(" ")[0]}</th>)}
-                  <th className="text-right font-normal" title="Best Gold top minus best Iron top">G→I fall</th>
+                  {p.seed.length > 0 && <th className="text-left font-normal">Fixed cards</th>}
+                  {p.tiers.map((t) => <th key={t.key} className="text-right font-normal">{t.label.replace(/ (Historical|[\d-]+)$/, "")}</th>)}
+                  <th className="text-right font-normal" title={`Best ${top} minus best ${bottom}`}>{top[0]}→{bottom[0]} fall</th>
                   <th className="text-right font-normal">To this team</th>
                 </tr>
               </thead>
@@ -114,7 +115,7 @@ export default async function DraftPrepPage({ searchParams }: { searchParams: Pr
                   return (
                     <tr key={g} className="border-t border-border/60">
                       <td className="py-1 font-mono">{g}</td>
-                      <td className={cn("py-1", holder(g).startsWith("open") ? "font-medium text-warning" : "text-muted-foreground")}>{holder(g)}</td>
+                      {p.seed.length > 0 && <td className={cn("py-1", holder(g).startsWith("open") ? "font-medium text-warning" : "text-muted-foreground")}>{holder(g)}</td>}
                       {row.map((c, k) => (
                         <td key={k} className="py-1 text-right tabular-nums"
                           style={{ backgroundColor: `color-mix(in oklab, var(--color-primary) ${Math.round(Math.max(0, c.top) / gTop * 35)}%, transparent)` }}
@@ -137,6 +138,7 @@ export default async function DraftPrepPage({ searchParams }: { searchParams: Pr
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardContent className="flex flex-col gap-2 p-4">
+            {p.seed.length > 0 ? <>
             <span className="label-eyebrow">Fixed rounds 1–2 · {f1(p.seedValue)} runs as they stand</span>
             <table className="w-full text-xs">
               <tbody>
@@ -152,6 +154,7 @@ export default async function DraftPrepPage({ searchParams }: { searchParams: Pr
             <p className="text-[11px] text-muted-foreground">
               Still to fill: 1B, 3B{f.dh ? ", DH" : ""}, SP5, the whole pen ({data.ctx.rp}{data.ctx.flexRp ? `, maybe ${data.ctx.rp + 1}` : ""}), a backup C and the bench. Expected finished team {f1(p.finish.value)} runs.
             </p>
+            </> : <p className="text-[11px] text-muted-foreground">Expected finished team {f1(p.finish.value)} runs.</p>}
             <span className="label-eyebrow mt-2">Expected path (a typical pack each round)</span>
             <ol className="text-xs">
               {p.finish.expected.map((x, k) => (
