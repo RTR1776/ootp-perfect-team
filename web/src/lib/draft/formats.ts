@@ -142,6 +142,8 @@ export interface DraftFormat {
    * engine.ts DraftCtx.flexRp.
    */
   flexRp?: { longStamina: number; longMen: number };
+  /** Rotation and pen the team is valued at, over the era table's (roster-fill eraStaff). */
+  staff?: { sp: number; rp: number };
   /** Glove floors off a card's listed position, over the engine's 60 everywhere (engine.ts DraftCtx.floor). */
   floor?: PosFloor;
   /** The builder's bench rule: a backup at every fielding spot at its floor (engine.ts DraftCtx.benchBackups). */
@@ -270,26 +272,40 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     eventId: 554,
     name: "Laptophound's Daily 5L Deadball",
     short: "5L Deadball",
-    cards: 21,
-    envYear: 1916,
+    cards: 22,
+    envYear: 1908,
     dh: false,
     teams: 128,
     mode: "Bo7, final Bo9",
+    starts: "Fri 25 Dec, 07:29 AM",
+    ordered: true,
+    staff: { sp: 4, rp: 4 },
+    flexRp: { longStamina: 45, longMen: 2 },
+    floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
+    benchBackups: { penalty: 8 },
     rounds: [
-      { key: "B", label: "Bronze", tier: "Bronze", groups: ALL_GROUPS, count: 17, pack: "choose" },
-      { key: "I", label: "Iron", tier: "Iron", groups: ALL_GROUPS, count: 3, pack: "choose" },
-      { key: "S", label: "Silver", tier: "Silver", groups: ALL_GROUPS, count: 1, pack: "choose" },
+      { key: "BH", label: "High Bronze 65-69", tier: "Bronze", groups: ALL_GROUPS, count: 8, pack: "mixed", valueMin: 65 },
+      { key: "BL", label: "Low Bronze 60-64", tier: "Bronze", groups: ALL_GROUPS, count: 8, pack: "mixed", valueMax: 64 },
+      { key: "B", label: "Bronze 60-69", tier: "Bronze", groups: ALL_GROUPS, count: 2, pack: "mixed" },
+      { key: "IH", label: "High Iron 50-59", tier: "Iron", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMin: 50 },
+      { key: "IL", label: "Low Iron 40-49", tier: "Iron", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMax: 49 },
+      { key: "S", label: "Silver 70-79", tier: "Silver", groups: ALL_GROUPS, count: 1, pack: "mixed" },
+      { key: "G", label: "Gold 80-89", tier: "Gold", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMax: 84 },
     ],
-    packSize: 6,
+    screens: screensOf(["BH", 2], ["BH", 2], ["BH", 2], ["BH", 2], ["BL", 2], ["BL", 2], ["BL", 2], ["BL", 2], ["B", 2], ["IH", 1], ["IL", 1], ["S", 1], ["G", 1]),
+    packSize: 12,
+    keep: 2,
     confirmed: [
-      "1916 run environment, no DH, 128 teams, Bo7 with a Bo9 final (L.J., 10-25).",
-      "The October exports' rates match 1916 at 1936 Crosley (HR/PA .0043 against .0044); August's match 1907.",
-      "21 rounds: 17 Bronze, 3 Iron, 1 Silver, positions free (175 full teams, 10-22..10-25).",
+      "Event screen 12-24 (start 12-25): 1908 run environment, no DH, 1931 Braves Field (AVG .859 L / .991 R, HR .822 / .985), Bo7 with a Bo9 final.",
+      "13 rounds of 12 cards: High Bronze 65-69 pick 2 four times, Low Bronze 60-64 pick 2 four times, Bronze pick 2, High Iron 50-59, Low Iron 40-49, Silver and Gold pick 1 each = 22 cards.",
+      "Gold cards first show in the 11-15 export; the exports to 10-25 were the old format (1916, 1936 Crosley, 21 cards).",
+      "Four relievers will do with long men among them; a fifth may take the last bench spot (L.J., 12-24).",
     ],
     assumed: [
-      "Each round you pick the position, then see a pack of it (L.J.'s read). Switch to mixed packs on the page if not.",
-      "Packs show 6 cards (L.J.'s July note).",
-      "Park: 1936 Crosley Field, from the catalogue.",
+      "Each pack mixes positions.",
+      "Every card is taken to be in the pool: Pud Galvin 66, drafted by nobody in the five new-format exports, was dealt on 12-24.",
+      "The screen says Gold 80-89, but all 185 Gold cards drafted in those exports were 80-84.",
+      "The slot weights and the field's hands are still read off the October exports.",
     ],
   },
   ptcs8pdweekly: {
@@ -474,7 +490,11 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     dh: false,
     teams: 256,
     mode: "Bo7",
+    starts: "Thu 24 Dec, 07:59 PM",
     ordered: true,
+    flexRp: { longStamina: 45, longMen: 2 },
+    floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
+    benchBackups: { penalty: 8 },
     rounds: [
       { key: "P101", label: "Perfect 101+", tier: "Perfect", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMin: 101 },
       { key: "P100", label: "Perfect 100", tier: "Perfect", groups: ALL_GROUPS, count: 1, pack: "mixed", valueMax: 100 },
@@ -488,8 +508,9 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     packSize: 12,
     keep: 2,
     confirmed: [
-      "Event screen 12-17 (run 2380039): 1987, no DH, 1987 Shea Stadium, 256 teams, Bo7, Historical cards only. 13 rounds of 12 cards: Perfect 101+ pick 1, Perfect 100 pick 1, Diamond pick 1 then pick 2, Gold pick 2 twice, Silver pick 2 three times, Bronze pick 2 three times, Iron 40-59 pick 5.",
-      "26 cards: 2 Perfect (one 101-104, one 100), 3 Diamond, 4 Gold, 6 Silver, 6 Bronze, 5 Iron on all 107 full teams of run 38 (12-10 export).",
+      "Event screens 12-17 (run 2380039) and 12-24 (2380040), the same: 1987, no DH, 1987 Shea Stadium, 256 teams, Bo7, Historical cards only. 13 rounds of 12 cards: Perfect 101+ pick 1, Perfect 100 pick 1, Diamond pick 1 then pick 2, Gold pick 2 twice, Silver pick 2 three times, Bronze pick 2 three times, Iron 40-59 pick 5.",
+      "26 cards: 2 Perfect (one 101-104, one 100), 3 Diamond, 4 Gold, 6 Silver, 6 Bronze, 5 Iron on all 107 full teams of run 38 (12-10 export) and all 104 of run 39 (12-17).",
+      "Glove floors, bench-backup rule and the optional 7th reliever are L.J.'s, as in the other drafts.",
       "1987 run environment (L.J.'s run-38 game save); no DH (pitchers took 7.4% of plate appearances).",
       "No Live cards (0 of 1,441 drafted); every other card type and year is in.",
     ],

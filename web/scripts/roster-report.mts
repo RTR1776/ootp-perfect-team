@@ -19,7 +19,7 @@
  * quarter of teams by win%, cards on at least 20% of them that we don't carry; without
  * exports, the most-used cards in observed play inside the event's value window.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { eraFor, eraTable, parkFor } from "@/lib/analytics/tournament-env";
 import { applyPark, blendPark, rateLine } from "@/lib/analytics/run-env";
@@ -161,7 +161,7 @@ const inWindow = (f: string) => {
   const iVal = rows[0].indexOf("VAL"), vals = rows.slice(1).filter((r) => r.length >= rows[0].length).map((r) => Number(r[iVal]));
   return vals.length > 0 && vals.filter((v) => v >= lo && v <= hi).length / vals.length >= 0.9;
 };
-const files = t.series ? readdirSync(dir).filter((x) => x.startsWith(`${t.series}_`) && x.endsWith(".csv")).filter(inWindow) : [];
+const files = t.series && existsSync(dir) ? readdirSync(dir).filter((x) => x.startsWith(`${t.series}_`) && x.endsWith(".csv")).filter(inWindow) : [];
 if (files.length) {
   const use = new Map<number, { n: number; name: string; val: number; var: number }>();
   let topTeams = 0;

@@ -72,7 +72,7 @@ export function draftCtx(f: DraftFormat, o: {
   gloveScale: number; lhp: number; spWeight: number | null; rpWeight: number | null; staff: { sp: number; rp: number } | null;
 }): { ctx: DraftCtx; tw: Weights["tw"] } {
   const tw = teamWeights(f.envYear);
-  const { sp, rp } = eraStaff(f.envYear);
+  const { sp, rp } = f.staff ?? eraStaff(f.envYear);
   const lineup = 8 + (f.dh ? 1 : 0);
   const bench = Math.max(0, f.cards - lineup - sp - rp);
   const share = (field: number | undefined, ours: number) => (field != null && field > 0 && ours > 0 ? field / ours : 1);
