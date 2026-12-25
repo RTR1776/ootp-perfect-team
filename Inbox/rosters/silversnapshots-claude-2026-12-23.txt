@@ -1,0 +1,37 @@
+# Daily Silver Snapshots — Claude pick 2026-12-23, rebuilt from the catalogue's rules by current-rosters (--year 2000 --park Turner Field --park-year 2016 --dh --max 79 --card-types 7 --size 26 --series silversnapshots --sp 5 --rp 7 --bats 14)
+R:C Ed Bailey (VAR) #86616
+R:1B Alec Burleson #87393
+R:2B John Ward (VAR) #87645
+R:3B Corey Koskie (VAR) #86449
+R:SS Khalil Greene (VAR) #87203
+R:LF Billy Southworth (VAR) #86379
+R:CF Carlos Gomez #87418
+R:RF Hugh Duffy #87648
+R:DH Carlos Delgado #86998
+L:C Johnny Kling #87349
+L:1B Allen Craig (VAR) #87139
+L:2B Brandon Phillips #87202
+L:3B Dave Brain (VAR) #85934
+L:SS Khalil Greene (VAR) #87203
+L:LF Hugh Duffy #87648
+L:CF Carlos Gomez #87418
+L:RF Alex Rios #87214
+L:DH John Ward (VAR) #87645
+SP1 Kelvim Escobar #87207
+SP2 Nick Altrock #87049
+SP3 John Smoltz #87635
+SP4 Bob Caruthers #87739
+SP5 Jordan Montgomery #86354
+CL Francisco Liriano #87528
+RP1 Billy Swift #87292
+RP2 Zack Greinke #87206
+RP3 Tarik Skubal #87731
+RP4 Jakie May (VAR) #85286
+RP5 Dave Tomlin (VAR) #83236
+RP6 Mike Matthews (VAR) #87296
+BN1 Bob Caruthers #87739
+BN2 Johnny Kling #87349
+BN3 Dave Brain (VAR) #85934
+BN4 Alex Rios #87214
+BN5 Brandon Phillips #87202
+BN6 Allen Craig (VAR) #87139

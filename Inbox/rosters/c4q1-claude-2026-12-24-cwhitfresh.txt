@@ -1,0 +1,36 @@
+# Thursday CWhit's Say My Name Cap — Claude pick 2026-12-24 cwhitfresh, rebuilt from the catalogue's rules by current-rosters (--year 2017 --park Kauffman Stadium --park-year 2026 --dh --max 94 --card-year-min 2015 --card-year-max 2026 --cap 1716 --variant-cap 10 --size 26 --series c4q1 --sp 5 --rp 7 --bats 14)
+R:C Mike Zunino (VAR) #86431
+R:1B Sebastian Walcott #85136
+R:2B Kaelen Culpepper (VAR) #85033
+R:3B Arjun Nimmala (VAR) #84745
+R:SS Trevor Story #87503
+R:LF Chandler Simpson #87690
+R:CF Byron Buxton #87383
+R:RF Andy Pages #87595
+R:DH Jett Williams (VAR) #84763
+L:C Mike Zunino (VAR) #86431
+L:1B Sebastian Walcott #85136
+L:2B Kaelen Culpepper (VAR) #85033
+L:3B Arjun Nimmala (VAR) #84745
+L:SS Trevor Story #87503
+L:LF Chandler Simpson #87690
+L:CF Byron Buxton #87383
+L:RF Andy Pages #87595
+L:DH Jett Williams (VAR) #84763
+SP1 Braxton Ashcraft #87597
+SP2 James Paxton #87545
+SP3 Hyun-jin Ryu #87534
+SP4 Jordan Montgomery #86354
+SP5 Jose Quintana #87548
+CL Edwin Diaz #86422
+RP1 Caden Scarborough (VAR) #84762
+RP2 Jake Bird #87752
+RP3 Reed Garrett #84825
+RP4 Jake Diekman #87501
+RP5 Dallas Keuchel #87450
+RP6 Juan Mejia #81806
+BN1 Yuli Gurriel #83338
+BN2 Cal Raleigh #87281
+BN3 Taylor Walls #87768
+BN4 Rougned Odor #87524
+BN5 Tsung-Che Cheng (VAR) #84612
