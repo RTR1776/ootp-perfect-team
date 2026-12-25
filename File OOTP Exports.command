@@ -1100,85 +1100,29 @@ def my_runs(slug: str) -> list:
     return [(r, st, r in filed) for r, st in sorted(runs, reverse=True) if r in entered]
 
 RECENT_WINDOW_DAYS = 10
-SAME_TIME = 300   # seconds: two events starting together count as in order
-
-def run_start(slug: str, run: int):
-    """Unix start of a run: from the dump, or counted forward past its end. None if unknown."""
-    for r, st in RUNS_BY_SLUG.get(slug) or []:
-        if r == run:
-            return st
-    hit = _SCHEDULE.get(slug)
-    if hit and run > hit[1]:
-        return hit[2] + (run - hit[1]) * hit[3] * 86400
-    return None
-
-_FLOOR = {}   # drafts? -> (DEST mtime, start of the last event filed)
-
-def last_filed_start(slug: str):
-    """Start time of the event you exported last (tournaments and drafts apart,
-    since you go down those lists separately). Read off the archive, where a
-    file keeps its export time, so it survives closing the watcher."""
-    drafts = _SCHEDULE[slug][0] >= 200
-    try:
-        stamp = os.stat(DEST).st_mtime_ns
-    except OSError:
-        return None
-    if _FLOOR.get(drafts, (None,))[0] == stamp:
-        return _FLOOR[drafts][1]
-    best = None
-    for f in glob.glob(os.path.join(DEST, "*.csv")):
-        m = re.match(r"([a-z0-9]+)_(\d+)\.csv$", os.path.basename(f))
-        if not m or m.group(1) not in _SCHEDULE or (_SCHEDULE[m.group(1)][0] >= 200) != drafts:
-            continue
-        st = run_start(m.group(1), int(m.group(2)))
-        try:
-            t = os.path.getmtime(f)
-        except OSError:
-            continue
-        if st is not None and (best is None or t > best[0]):
-            best = (t, st)
-    _FLOOR[drafts] = (stamp, best[1] if best else None)
-    return _FLOOR[drafts][1]
-
-def next_undumped_run(slug: str, mtime: float):
-    """The oldest unfiled run past the dump's end, at or after the last event
-    filed, that had started by `mtime`. None if there is none."""
-    _slot, last_run, last_start, period = _SCHEDULE[slug]
-    floor = last_filed_start(slug)
-    if floor is None:
-        return None
-    filed = already_filed(slug)
-    run, st = last_run + 1, last_start + period * 86400
-    while st <= mtime:
-        if run not in filed and st >= floor - SAME_TIME:
-            return run
-        run, st = run + 1, st + period * 86400
-    return None
 
 def dump_run_for(slug: str, mtime: float = None):
     """The run this export most likely IS. Returns (run, start_unix, certain?).
 
-    You export OLDEST FIRST (L.J. 12-25), so of your unfiled entered runs from
-    the last RECENT_WINDOW_DAYS it is the oldest one that started no earlier
-    than the last event you filed. Without that floor, a run you already went
-    past (dropped off Your Tournaments, or skipped) would be offered every time.
+    Two facts narrow it: the dump says which events you entered, and you are
+    exporting one you just played. So the candidates are your unfiled entered
+    runs, and the answer is the newest one that finished near this file's date.
 
-    None when no such run is on record: the export is newer than the dump, and
-    guess_id counts forward. If nothing newer can exist either, you have gone
-    back for one you missed, and the oldest unfiled run is offered. `certain`
-    is True only when the window holds exactly one candidate."""
-    unfiled = sorted((st, r) for r, st, done in my_runs(slug) if not done)
-    if mtime is None:
-        return (unfiled[-1][1], unfiled[-1][0], False) if unfiled else None
-    near = [(st, r) for st, r in unfiled if abs(mtime - st) <= RECENT_WINDOW_DAYS * 86400]
-    if not near:
+    The date window matters because you have a long tail of events you played
+    and never exported — 21 unfiled Late Silvers, 41 Diamond & Friends. Without
+    it the default would reach back into that tail. `certain` is True only when
+    the window leaves exactly one candidate."""
+    mine = my_runs(slug)
+    if not mine:
         return None
-    floor = last_filed_start(slug)
-    ahead = [x for x in near if floor is None or x[0] >= floor - SAME_TIME]
-    if not ahead and next_undumped_run(slug, mtime) is not None:
+    unfiled = [(r, st) for r, st, done in mine if not done]
+    if not unfiled:
         return None
-    st, r = (ahead or near)[0]
-    return (r, st, len(near) == 1)
+    if mtime is not None:
+        near = [(r, st) for r, st in unfiled if abs(mtime - st) <= RECENT_WINDOW_DAYS * 86400]
+        if near:
+            return (near[0][0], near[0][1], len(near) == 1)
+    return (unfiled[0][0], unfiled[0][1], False)
 
 def recent_runs(slug: str, n: int = 8) -> list:
     """Kept for the type-an-id dialog: the runs you entered, newest first."""
@@ -1198,11 +1142,8 @@ def guess_id(varname: str, group: str, mtime: float) -> str:
         pick = dump_run_for(varname, mtime)
         if pick:
             return str(pick[0])
-        # Nothing on record fits, so this is newer than the dumps go: the oldest
-        # run after the last event filed, else the latest one to have started.
-        nxt = next_undumped_run(varname, mtime)
-        if nxt is not None:
-            return str(nxt)
+        # Nothing left unfiled on record, so this is newer than the dumps go.
+        # Count forward from the last run the dumps DO have.
         elapsed = int((mtime - last_start) // (period * 86400))
         return str(max(last_run + elapsed, 0))
     if group == "daily":
