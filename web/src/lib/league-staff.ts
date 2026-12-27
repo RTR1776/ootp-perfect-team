@@ -11,8 +11,8 @@ import type { PelWeek } from "@/lib/pel-week";
  *   est   = k_arm × the tournament model's runs saved per 9, over the league's
  *           average arm (fit-arm-slope.ts; PT default era, neutral park)
  *   the card's play in the other families, shrunk toward est by 150 IP and
- *   scaled to this family (a PEL edge runs about 0.73× the same card's edge
- *   elsewhere), is the prior for its play in this family
+ *   scaled to this family (familyFit: close to one for one since the edges are
+ *   read against each family's league now), is the prior for its play in this family
  * so a big sample in the team's own league speaks for itself, play elsewhere
  * counts through the family's slope, and the ratings fill in the rest. Every
  * line of the card counts, the base card's and its variant's, each moved by
@@ -24,7 +24,7 @@ import { envFitMaps } from "@/lib/analytics/env-fit";
 import { eraTable } from "@/lib/analytics/tournament-env";
 import { formRatings } from "@/lib/card-forms";
 import {
-  ARM_MODEL_FIT, armKey, blendArm, estimateEdge9, familyFit, ipPerSlot, loadArmRows, poolArmEdges, variantFace,
+  ARM_MODEL_FIT, armKey, blendArm, estimateEdge9, familyFit, ipPerSlot, loadArmRows, poolArmEdges, strengthShift, variantFace,
   type ArmEdge, type ArmLine, type ArmRole, type StaffArm,
 } from "@/lib/league-arms";
 import { leagueFamily, type LeagueFamily } from "@/lib/analytics/league-model";
@@ -186,17 +186,20 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 /** Every family's pitcher lines of one split, read once. */
 const armRows = (split: "all" | "vL" | "vR") => cached(`rows:${split}`, () => loadArmRows({ family: "all", split }));
 
+/** How far each week's league was from its family's league now, solved on every family's lines. */
+const armShift = (split: "all" | "vL" | "vR") => cached(`shift:${split}`, () => armRows(split).then((rows) => strengthShift(rows)));
+
 /** Every family's arm lines pooled per card; `split` vL / vR is against left- / right-handed batters. */
 export const leagueArmEdges = (split: "all" | "vL" | "vR" = "all") =>
-  cached(`edges:${split}`, () => armRows(split).then(poolArmEdges));
+  cached(`edges:${split}`, async () => poolArmEdges(await armRows(split), await armShift(split)));
 
 /** Each card's lines in one league family and in the others, for scoring a team of that family. */
 export const leagueArmLines = (family: LeagueFamily) => cached(`lines:${family}`, async (): Promise<ArmLines> => {
-  const rows = await armRows("all");
+  const rows = await armRows("all"), shift = await armShift("all");
   return {
     family,
-    fam: poolArmEdges(rows.filter((r) => leagueFamily(r.league) === family)),
-    other: poolArmEdges(rows.filter((r) => leagueFamily(r.league) !== family)),
+    fam: poolArmEdges(rows.filter((r) => leagueFamily(r.league) === family), shift),
+    other: poolArmEdges(rows.filter((r) => leagueFamily(r.league) !== family), shift),
   };
 });
 
