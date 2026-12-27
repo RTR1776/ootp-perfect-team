@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addArm, armKey, dropSuperseded, blendArm, ipPerSlotFrom, leagueArmRatings, poolArmEdges, roleOf, staffSolve, variantFace, type ArmRow, type ArmSide, type StaffArm } from "./league-arms";
+import { addArm, armKey, dropSuperseded, blendArm, ipPerSlotFrom, leagueArmRatings, poolArmEdges, roleOf, staffSolve, strengthShift, variantFace, type ArmRow, type ArmSide, type StaffArm } from "./league-arms";
 
 const line = (o: Partial<ArmRow> & { snapshotId: number; name: string; ip: number; k: number; bb: number; hr: number; gs?: number; g?: number }): ArmRow => ({
   league: "HD451", capturedOn: "2026-09-20", org: o.org ?? "Team A", isFreeAgent: false, cid: o.cid ?? null, isVariant: o.isVariant ?? false, pos: o.pos ?? "SP",
@@ -244,4 +244,38 @@ test("a card's ratings come from its newest week; two exports of that week take 
 test("a mid-season upload is dropped when the same league was captured again that week", () => {
   const s = [{ league: "HD452", on: "2026-10-01" }, { league: "HD452", on: "2026-10-04" }, { league: "HD451", on: "2026-10-04" }, { league: "HD452", on: "2026-09-27" }];
   assert.deepEqual(dropSuperseded(s).map((x) => `${x.league} ${x.on}`), ["HD452 2026-10-04", "HD451 2026-10-04", "HD452 2026-09-27"], "09-27 ended the week before: its own season");
+});
+
+/** Two league weeks: the Vet's own line never changes, but the arms around him go from poor to good. */
+const risingLeague = (league: string, base: number, from = "2026-10-04", to = "2026-12-27") => {
+  const row = (snapshotId: number, capturedOn: string, name: string, cid: number, k: number) =>
+    line({ snapshotId, league, capturedOn, name, cid, org: `T${cid}`, ip: 5000, k, bb: 1500, hr: 500, gs: 30, g: 30 });
+  return [
+    row(base, from, "Vet", 1, 5000), row(base, from, "Bridge", 2, 5000), row(base, from, "Old arm", 3, 4000),
+    row(base + 1, to, "Bridge", 2, 5000), row(base + 1, to, "New arm", 4, 6000),
+  ];
+};
+const vet = armKey({ cid: 1, name: "Vet", isVariant: false }), bridge = armKey({ cid: 2, name: "Bridge", isVariant: false });
+
+test("an edge earned in a weaker league is read against the league now", () => {
+  const rows = risingLeague("HD451", 1), shift = strengthShift(rows);
+  // Strikeouts per 5,000 IP averaged 4,667, then 5,500: 2·833/5000 = 0.333 a 9, a little under it after the prior.
+  assert.ok(shift.get(1)! < -0.2 && shift.get(1)! > -0.334, `the old week's arms were weaker (${shift.get(1)})`);
+  assert.ok(Math.abs(shift.get(2)!) < 1e-9, "the newest week is the reference");
+  const own = poolArmEdges(rows), now = poolArmEdges(rows, shift);
+  // The Bridge pitched the same line in both weeks and so did the Vet: they are the same arm.
+  assert.ok(own.get(vet)!.asSP!.edge9 - own.get(bridge)!.asSP!.edge9 > 0.15, "pooled as earned, old innings flatter the Vet");
+  assert.ok(Math.abs(now.get(vet)!.asSP!.edge9 - now.get(bridge)!.asSP!.edge9) < 0.05, "against one league they are level");
+  assert.equal(now.get(vet)!.asSP!.ip, 5000, "innings are untouched");
+});
+
+test("each family is read against its own newest league, and one week alone moves nothing", () => {
+  // PEL's newest week is older than HD's: it is still PEL's league now.
+  const shift = strengthShift([...risingLeague("HD451", 1), ...risingLeague("PEL", 11, "2026-10-04", "2026-11-29")]);
+  assert.ok(Math.abs(shift.get(2)!) < 1e-9);
+  assert.ok(Math.abs(shift.get(12)!) < 1e-9);
+  assert.ok(shift.get(11)! < 0);
+  const one = risingLeague("HD451", 1).filter((r) => r.snapshotId === 1);
+  assert.deepEqual([...strengthShift(one).values()].map((x) => Math.abs(x) < 1e-9), [true]);
+  assert.equal(strengthShift([]).size, 0);
 });

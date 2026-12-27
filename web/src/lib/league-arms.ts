@@ -9,7 +9,9 @@
  *   edge9  = Σ IP·(league core − card core) / Σ IP     over every team-week
  * It is measured against each week's own league because leagues normalise
  * (a card's edge shrinks against the talent around it) and weeks differ (the
- * 1959 and 1989 theme weeks). Positive is better than the league. Pooled over
+ * 1959 and 1989 theme weeks). Positive is better than the league. The league's
+ * arms get better as cards are released, so each week's edge is then moved to
+ * the family's league now (strengthShift) before it is pooled. Pooled over
  * every team that rostered the card, starts and relief kept apart, and shrunk
  * toward zero with a 150-inning prior, the same prior /league's FIP* uses.
  *
@@ -20,7 +22,7 @@
  * rostered) get an estimate from their ratings: k_arm × the tournament model's
  * runs saved per 9 over the league's average arm. k_arm is one slope fitted by
  * scripts/fit-arm-slope.ts on the arms with 1,000+ league innings; it is the
- * league's compression of a ratings edge, as the hitters' 0.68 is. Phase 2
+ * league's share of a ratings edge, as the hitters' shrink is. Phase 2
  * replaces it with a full per-rating fit.
  */
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -127,12 +129,8 @@ export function roleOf(r: Pick<ArmRow, "pos" | "stats">): ArmRole {
 
 const rostered = (r: ArmRow) => !r.isFreeAgent && !!r.org && r.org !== "-";
 
-/**
- * Pool team-week lines into one edge per card and role. `rows` are pitcher
- * lines from complete snapshots of one split; each snapshot's league core is
- * read off its own rostered pitchers.
- */
-export function poolArmEdges(rows: readonly ArmRow[]): Map<string, ArmEdge> {
+/** Each snapshot's league: the core sum and innings of its own rostered pitchers. */
+function leagueCores(rows: readonly ArmRow[]): Map<number, { core: number; ip: number }> {
   const lg = new Map<number, { core: number; ip: number }>();
   for (const r of rows) {
     if (!rostered(r) || !(r.ip > 0)) continue;
@@ -140,6 +138,80 @@ export function poolArmEdges(rows: readonly ArmRow[]): Map<string, ArmEdge> {
     a.core += coreSum(r.stats); a.ip += r.ip;
     lg.set(r.snapshotId, a);
   }
+  return lg;
+}
+
+/**
+ * Innings of average pitching a card's effect is shrunk by when the leagues' strength is solved. On nine
+ * held-out weeks (scripts/arm-holdout.mts, 2026-12-27) 500 beat 1,500 in all nine, and 1,500 beat 5,000.
+ */
+export const STRENGTH_PRIOR_IP = 500;
+/** A family's league "now": its snapshots within this many days of its newest. */
+export const STRENGTH_NOW_DAYS = 14;
+
+/**
+ * How much weaker or stronger each snapshot's league arms were than the same
+ * family's arms now, in edge-per-9 terms: add it to an edge earned in that
+ * snapshot to read it against today's league (an old, weaker league is
+ * negative).
+ *
+ * An edge is measured against its own week, and new cards keep raising the
+ * bar, so one earned in September is worth less now. Solved from the cards
+ * that pitch in more than one snapshot:
+ *   a line's edge = its card's effect (per role) − its league's strength
+ * by alternating least squares weighted by innings, the card effect shrunk by
+ * STRENGTH_PRIOR_IP. A league's strength is then the innings-weighted mean of
+ * its arms' effects. Pass every family's rows of one split: cards link them.
+ */
+export function strengthShift(rows: readonly ArmRow[], priorIp = STRENGTH_PRIOR_IP): Map<number, number> {
+  const lg = leagueCores(rows);
+  const cells = new Map<string, { card: number; snap: number; num: number; ip: number }>();
+  const cardIx = new Map<string, number>(), snapIx = new Map<number, number>();
+  const snaps: { id: number; family: LeagueFamily; on: string }[] = [];
+  for (const r of rows) {
+    const L = lg.get(r.snapshotId);
+    if (!rostered(r) || !(r.ip > 0) || !L) continue;
+    const ck = `${armKey(r)}|${roleOf(r)}`;
+    const card = cardIx.get(ck) ?? cardIx.set(ck, cardIx.size).get(ck)!;
+    let snap = snapIx.get(r.snapshotId);
+    if (snap == null) { snap = snaps.length; snapIx.set(r.snapshotId, snap); snaps.push({ id: r.snapshotId, family: leagueFamily(r.league), on: r.capturedOn }); }
+    const k = `${card}|${snap}`, c = cells.get(k) ?? { card, snap, num: 0, ip: 0 };
+    c.num += r.ip * (L.core / L.ip) - coreSum(r.stats); c.ip += r.ip;
+    cells.set(k, c);
+  }
+  const list = [...cells.values()];
+  const cardIp = new Float64Array(cardIx.size), snapIp = new Float64Array(snaps.length);
+  for (const c of list) { cardIp[c.card] += c.ip; snapIp[c.snap] += c.ip; }
+  let strength = new Float64Array(snaps.length);
+  for (let it = 0; it < 2000; it++) {
+    const effect = new Float64Array(cardIx.size), next = new Float64Array(snaps.length);
+    for (const c of list) effect[c.card] += c.num + c.ip * strength[c.snap];
+    for (let i = 0; i < effect.length; i++) effect[i] /= cardIp[i] + priorIp;
+    for (const c of list) next[c.snap] += c.ip * effect[c.card];
+    let moved = 0;
+    for (let i = 0; i < next.length; i++) { next[i] /= snapIp[i]; moved = Math.max(moved, Math.abs(next[i] - strength[i])); }
+    strength = next;
+    if (moved < 1e-6) break;
+  }
+  const day = (s: string) => Date.parse(`${s.slice(0, 10)}T00:00:00Z`) / 864e5;
+  const now = new Map<LeagueFamily, number>();
+  for (const f of new Set(snaps.map((s) => s.family))) {
+    const newest = Math.max(...snaps.filter((s) => s.family === f).map((s) => day(s.on)));
+    let sum = 0, ip = 0;
+    snaps.forEach((s, i) => { if (s.family === f && newest - day(s.on) <= STRENGTH_NOW_DAYS) { sum += snapIp[i] * strength[i]; ip += snapIp[i]; } });
+    now.set(f, sum / ip);
+  }
+  return new Map(snaps.map((s, i) => [s.id, strength[i] - now.get(s.family)!]));
+}
+
+/**
+ * Pool team-week lines into one edge per card and role. `rows` are pitcher
+ * lines from complete snapshots of one split; each snapshot's league core is
+ * read off its own rostered pitchers. `shift` (strengthShift, solved on every
+ * family's rows) moves each line's edge to today's league.
+ */
+export function poolArmEdges(rows: readonly ArmRow[], shift?: ReadonlyMap<number, number>): Map<string, ArmEdge> {
+  const lg = leagueCores(rows);
   type Acc = { num: number; ip: number; teams: number; weeks: Set<string> };
   const acc = new Map<string, { edge: ArmEdge; sp: Acc; rp: Acc; newest: string }>();
   for (const r of rows) {
@@ -153,7 +225,7 @@ export function poolArmEdges(rows: readonly ArmRow[]): Map<string, ArmEdge> {
     };
     const side = roleOf(r) === "SP" ? a.sp : a.rp;
     // IP·(league core per IP) − the card's own core sum: runs per 9 once divided by ΣIP.
-    side.num += r.ip * (L.core / L.ip) - coreSum(r.stats);
+    side.num += r.ip * (L.core / L.ip + (shift?.get(r.snapshotId) ?? 0)) - coreSum(r.stats);
     side.ip += r.ip; side.teams++; side.weeks.add(r.capturedOn);
     if (r.capturedOn >= a.newest) {
       // A newer week starts over; lines of the same week are the same card, so each rating takes the
