@@ -279,3 +279,8 @@ test("each family is read against its own newest league, and one week alone move
   assert.deepEqual([...strengthShift(one).values()].map((x) => Math.abs(x) < 1e-9), [true]);
   assert.equal(strengthShift([]).size, 0);
 });
+
+test("two uploads of one league on one day are one season: the later upload stands", () => {
+  const s = [{ id: 216, league: "PEL", on: "2026-11-15" }, { id: 219, league: "PEL", on: "2026-11-15" }, { id: 210, league: "HD451", on: "2026-11-15" }];
+  assert.deepEqual(dropSuperseded(s).map((x) => x.id), [219, 210]);
+});

@@ -482,14 +482,17 @@ export const per9 = (runs700: number) => (runs700 * ARM_MODEL_FIT.bfPerIp * 9) /
  * 10-04) is ONE season: the later capture holds the earlier one's games. A
  * league season runs Monday to Sunday, so keep only the latest capture of a
  * league (and split) within each Monday-Sunday week, and no season counts twice.
+ * Two captures filed under one day (PEL's mid-season and full-season uploads of
+ * 2026-11-15) are the same season too: the later upload (higher id) stands.
  */
-export function dropSuperseded<T extends { league: string; on: string }>(snaps: T[]): T[] {
+export function dropSuperseded<T extends { league: string; on: string; id?: number }>(snaps: T[]): T[] {
   const weekEnd = (s: string) => {
     const d = new Date(String(s).slice(0, 10) + "T00:00:00Z");
     return new Date(d.getTime() + ((7 - d.getUTCDay()) % 7) * 864e5).toISOString().slice(0, 10);
   };
   const day = (s: string) => String(s).slice(0, 10);
-  return snaps.filter((s) => !snaps.some((o) => o !== s && o.league === s.league && weekEnd(o.on) === weekEnd(s.on) && day(o.on) > day(s.on)));
+  const later = (o: T, s: T) => day(o.on) > day(s.on) || (day(o.on) === day(s.on) && (o.id ?? 0) > (s.id ?? 0));
+  return snaps.filter((s) => !snaps.some((o) => o !== s && o.league === s.league && weekEnd(o.on) === weekEnd(s.on) && later(o, s)));
 }
 
 export async function loadArmRows(opts: { family?: LeagueFamily | "all"; split?: "all" | "vL" | "vR"; weeks?: string[] } = {}): Promise<ArmRow[]> {
