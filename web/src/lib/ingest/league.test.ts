@@ -74,6 +74,10 @@ test("the split marker reads in every spelling L.J.'s files use", () => {
   assert.equal(split("PEL2060v_L.csv"), "vL");
   assert.equal(split("PEL2060v_R.csv"), "vR");
   assert.equal(split("pel_vs_l.csv"), "vL");
+  // 2026-12-27: a space inside the marker loaded both splits as "all".
+  assert.equal(split("PeL v L.csv"), "vL");
+  assert.equal(split("PeL v R.csv"), "vR");
+  assert.equal(split("PeL All.csv"), "all");
   assert.equal(split("PEL2060_all.csv"), "all");
   assert.equal(split("PEL2060lateseason_vR.csv"), "vR");
   assert.equal(split("hd452_view.csv"), "all");
