@@ -1,6 +1,6 @@
 # Monday Dregs, 2026-12-28 (Claude)
 
-Collection 540 (12-26), 16 starts, seeded from saved roster 3011. **87.4**, against 81.3 for 3011 on today's calibration (it scored 92.9 on last week's). An unseeded 16-start build scored 87.3 with six different cards, so the two are a tie. Not saved to the app.
+Collection 540 (12-26), 16 starts, seeded from saved roster 3011. **87.4**, against 81.3 for 3011 on today's calibration (it scored 92.9 on last week's). An unseeded 16-start build scored 87.3 with four different cards (Krapp, Lawrie, Bird, Story for Phillips, Travis Jackson, Assenmacher, Maine VAR), so the two are a tie. Not saved to the app.
 
 ## Monday Now We're into the Dregs
 
