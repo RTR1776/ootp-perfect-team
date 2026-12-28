@@ -1,6 +1,6 @@
 # Iron push: Daily Dank, Iron & Friends, Saturday Iron Warriors, 2026-12-28 (Claude)
 
-Collection 554, for the last week of PTCS 10. Seeded and unseeded (16 starts) builds gave the same 26 in all three. Not saved to the app.
+Collection 554, for the last week of PTCS 10. Seeded and unseeded (16 starts) builds gave the same 26 in all three. Saved to the app as 3036, 3037 and 3038.
 
 | Event | Saved pick | Now | Swaps |
 |---|---|---|---|
