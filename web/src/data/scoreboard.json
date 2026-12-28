@@ -1,20 +1,10 @@
 {
  "user": "rtr1776",
- "generatedOn": "2026-12-21",
+ "generatedOn": "2026-12-28",
  "recentDays": 42,
- "through": "2026-12-21",
+ "through": "2026-12-28",
  "tournaments": {
   "weeks": [
-   {
-    "week": "2026-09-07",
-    "entries": 63,
-    "won": 85,
-    "lost": 63,
-    "pct": 57.4,
-    "ptsPer": 2.49,
-    "top8": 9,
-    "titles": 0
-   },
    {
     "week": "2026-09-14",
     "entries": 59,
@@ -157,206 +147,197 @@
    },
    {
     "week": "2026-12-21",
-    "entries": 2,
-    "won": 4,
-    "lost": 2,
-    "pct": 66.7,
-    "ptsPer": 3,
-    "top8": 0,
+    "entries": 61,
+    "won": 90,
+    "lost": 60,
+    "pct": 60,
+    "ptsPer": 2.9,
+    "top8": 11,
+    "titles": 1
+   },
+   {
+    "week": "2026-12-28",
+    "entries": 4,
+    "won": 7,
+    "lost": 4,
+    "pct": 63.6,
+    "ptsPer": 4.25,
+    "top8": 1,
     "titles": 0
    }
   ],
   "windows": [
    {
     "label": "Last 42 days",
-    "from": "2026-11-10",
-    "to": "2026-12-21",
+    "from": "2026-11-17",
+    "to": "2026-12-28",
     "me": {
-     "entries": 398,
-     "won": 594,
-     "lost": 390,
-     "pct": 60.4,
-     "ptsPer": 3.27,
-     "top8": 64,
-     "titles": 8
+     "entries": 395,
+     "won": 581,
+     "lost": 386,
+     "pct": 60.1,
+     "ptsPer": 3.23,
+     "top8": 66,
+     "titles": 9
     },
-    "regulars": 846,
+    "regulars": 847,
     "minEntries": 60,
-    "rank": 80,
-    "tenthPct": 68,
+    "rank": 87,
+    "tenthPct": 67.4,
     "medianPct": 46.9
    },
    {
     "label": "The 42 days before",
-    "from": "2026-09-29",
-    "to": "2026-11-09",
+    "from": "2026-10-06",
+    "to": "2026-11-16",
     "me": {
-     "entries": 394,
-     "won": 646,
-     "lost": 383,
-     "pct": 62.8,
-     "ptsPer": 3.63,
-     "top8": 77,
-     "titles": 11
+     "entries": 400,
+     "won": 655,
+     "lost": 391,
+     "pct": 62.6,
+     "ptsPer": 3.57,
+     "top8": 75,
+     "titles": 9
     },
-    "regulars": 883,
+    "regulars": 871,
     "minEntries": 60,
-    "rank": 47,
-    "tenthPct": 68,
+    "rank": 53,
+    "tenthPct": 68.5,
     "medianPct": 46.9
    },
    {
     "label": "Earlier this season",
     "from": "2026-03-13",
-    "to": "2026-09-28",
+    "to": "2026-10-05",
     "me": {
-     "entries": 964,
-     "won": 1156,
-     "lost": 949,
-     "pct": 54.9,
-     "ptsPer": 2.46,
-     "top8": 128,
-     "titles": 15
+     "entries": 1024,
+     "won": 1253,
+     "lost": 1007,
+     "pct": 55.4,
+     "ptsPer": 2.52,
+     "top8": 140,
+     "titles": 17
     },
-    "regulars": 1071,
-    "minEntries": 284,
-    "rank": 237,
+    "regulars": 1069,
+    "minEntries": 294,
+    "rank": 219,
     "tenthPct": 67.3,
-    "medianPct": 48
+    "medianPct": 48.1
    }
   ],
   "groups": [
    {
     "group": "Silver",
-    "entries": 90,
-    "won": 124,
-    "lost": 88,
-    "pct": 58.5,
-    "ptsPer": 3.23,
+    "entries": 92,
+    "won": 130,
+    "lost": 90,
+    "pct": 59.1,
+    "ptsPer": 3.34,
     "top8": 15,
     "titles": 2,
     "before": {
-     "entries": 211,
-     "won": 285,
-     "lost": 208,
-     "pct": 57.8,
-     "ptsPer": 2.86,
-     "top8": 26,
+     "entries": 222,
+     "won": 298,
+     "lost": 219,
+     "pct": 57.6,
+     "ptsPer": 2.82,
+     "top8": 27,
      "titles": 3
     }
    },
    {
     "group": "Bronze",
-    "entries": 67,
-    "won": 95,
-    "lost": 66,
-    "pct": 59,
-    "ptsPer": 3.27,
+    "entries": 74,
+    "won": 93,
+    "lost": 72,
+    "pct": 56.4,
+    "ptsPer": 2.86,
     "top8": 10,
-    "titles": 1,
+    "titles": 2,
     "before": {
-     "entries": 149,
-     "won": 212,
-     "lost": 145,
-     "pct": 59.4,
-     "ptsPer": 3.23,
-     "top8": 23,
-     "titles": 4
-    }
-   },
-   {
-    "group": "Gold",
-    "entries": 63,
-    "won": 100,
-    "lost": 60,
-    "pct": 62.5,
-    "ptsPer": 3.81,
-    "top8": 10,
-    "titles": 3,
-    "before": {
-     "entries": 262,
-     "won": 327,
-     "lost": 258,
-     "pct": 55.9,
-     "ptsPer": 2.6,
-     "top8": 39,
+     "entries": 159,
+     "won": 236,
+     "lost": 155,
+     "pct": 60.4,
+     "ptsPer": 3.38,
+     "top8": 26,
      "titles": 4
     }
    },
    {
     "group": "Diamond",
-    "entries": 62,
-    "won": 84,
-    "lost": 61,
-    "pct": 57.9,
-    "ptsPer": 2.74,
-    "top8": 10,
+    "entries": 64,
+    "won": 88,
+    "lost": 63,
+    "pct": 58.3,
+    "ptsPer": 2.72,
+    "top8": 12,
     "titles": 1,
     "before": {
-     "entries": 493,
-     "won": 657,
-     "lost": 481,
-     "pct": 57.7,
-     "ptsPer": 2.83,
-     "top8": 77,
+     "entries": 504,
+     "won": 678,
+     "lost": 492,
+     "pct": 57.9,
+     "ptsPer": 2.86,
+     "top8": 80,
      "titles": 12
     }
    },
    {
+    "group": "Gold",
+    "entries": 58,
+    "won": 95,
+    "lost": 55,
+    "pct": 63.3,
+    "ptsPer": 3.95,
+    "top8": 10,
+    "titles": 3,
+    "before": {
+     "entries": 271,
+     "won": 337,
+     "lost": 267,
+     "pct": 55.8,
+     "ptsPer": 2.57,
+     "top8": 39,
+     "titles": 4
+    }
+   },
+   {
     "group": "Open",
-    "entries": 53,
-    "won": 77,
-    "lost": 53,
-    "pct": 59.2,
-    "ptsPer": 2.74,
-    "top8": 7,
+    "entries": 56,
+    "won": 87,
+    "lost": 56,
+    "pct": 60.8,
+    "ptsPer": 3.09,
+    "top8": 10,
     "titles": 0,
     "before": {
-     "entries": 194,
-     "won": 265,
-     "lost": 193,
-     "pct": 57.9,
-     "ptsPer": 2.67,
+     "entries": 206,
+     "won": 279,
+     "lost": 205,
+     "pct": 57.6,
+     "ptsPer": 2.62,
      "top8": 33,
      "titles": 1
     }
    },
    {
     "group": "Iron",
-    "entries": 46,
-    "won": 84,
-    "lost": 45,
-    "pct": 65.1,
-    "ptsPer": 3.8,
-    "top8": 8,
+    "entries": 51,
+    "won": 88,
+    "lost": 50,
+    "pct": 63.8,
+    "ptsPer": 3.57,
+    "top8": 9,
     "titles": 1,
     "before": {
-     "entries": 49,
-     "won": 56,
-     "lost": 47,
-     "pct": 54.4,
-     "ptsPer": 2.55,
-     "top8": 7,
+     "entries": 62,
+     "won": 80,
+     "lost": 60,
+     "pct": 57.1,
+     "ptsPer": 2.81,
+     "top8": 10,
      "titles": 2
-    }
-   },
-   {
-    "group": "Other",
-    "entries": 17,
-    "won": 30,
-    "lost": 17,
-    "pct": 63.8,
-    "ptsPer": 3.65,
-    "top8": 4,
-    "titles": 0,
-    "before": {
-     "entries": 0,
-     "won": 0,
-     "lost": 0,
-     "pct": null,
-     "ptsPer": null,
-     "top8": 0,
-     "titles": 0
     }
    }
   ],
@@ -373,81 +354,92 @@
     "titles": 1
    },
    {
-    "name": "Daily Goldfather II",
-    "size": 128,
-    "entries": 18,
-    "won": 32,
-    "lost": 17,
-    "pct": 65.3,
-    "ptsPer": 4.56,
-    "top8": 3,
-    "titles": 1
-   },
-   {
-    "name": "Daily Bronze OOTP Era",
-    "size": 128,
-    "entries": 12,
-    "won": 18,
-    "lost": 12,
-    "pct": 60,
-    "ptsPer": 4.08,
-    "top8": 3,
-    "titles": 0
-   },
-   {
     "name": "Daily Bronze Heart",
     "size": 128,
-    "entries": 12,
-    "won": 24,
-    "lost": 11,
-    "pct": 68.6,
-    "ptsPer": 5.42,
+    "entries": 17,
+    "won": 26,
+    "lost": 16,
+    "pct": 61.9,
+    "ptsPer": 3.94,
     "top8": 3,
     "titles": 1
    },
    {
-    "name": "Daily Silver & Friends Slots",
-    "size": 64,
-    "entries": 12,
-    "won": 23,
-    "lost": 11,
-    "pct": 67.6,
-    "ptsPer": 5.42,
-    "top8": 4,
-    "titles": 1
-   },
-   {
-    "name": "Daily Open Slots",
-    "size": 64,
-    "entries": 11,
-    "won": 18,
-    "lost": 11,
-    "pct": 62.1,
-    "ptsPer": 3.45,
+    "name": "Daily Goldfather II",
+    "size": 128,
+    "entries": 16,
+    "won": 29,
+    "lost": 15,
+    "pct": 65.9,
+    "ptsPer": 4.75,
     "top8": 3,
-    "titles": 0
+    "titles": 1
    },
    {
     "name": "Daily Late Iron",
     "size": 128,
-    "entries": 10,
-    "won": 17,
-    "lost": 10,
-    "pct": 63,
-    "ptsPer": 3.6,
+    "entries": 13,
+    "won": 23,
+    "lost": 13,
+    "pct": 63.9,
+    "ptsPer": 3.62,
     "top8": 2,
     "titles": 0
    },
    {
     "name": "Daily Low Bronze Only",
     "size": 64,
-    "entries": 9,
-    "won": 2,
-    "lost": 9,
-    "pct": 18.2,
-    "ptsPer": 0.33,
+    "entries": 13,
+    "won": 12,
+    "lost": 12,
+    "pct": 50,
+    "ptsPer": 2.69,
+    "top8": 2,
+    "titles": 1
+   },
+   {
+    "name": "Daily Low Silver Only",
+    "size": 64,
+    "entries": 13,
+    "won": 7,
+    "lost": 13,
+    "pct": 35,
+    "ptsPer": 0.69,
     "top8": 0,
     "titles": 0
+   },
+   {
+    "name": "Daily Low Diamond Only",
+    "size": 64,
+    "entries": 10,
+    "won": 16,
+    "lost": 10,
+    "pct": 61.5,
+    "ptsPer": 3.2,
+    "top8": 4,
+    "titles": 0
+   },
+   {
+    "name": "Daily Bronze OOTP Era",
+    "size": 128,
+    "entries": 10,
+    "won": 11,
+    "lost": 10,
+    "pct": 52.4,
+    "ptsPer": 2.8,
+    "top8": 2,
+    "titles": 0
+   },
+   {
+    "name": "Daily Silver & Friends Slots",
+    "size": 64,
+    "entries": 10,
+    "won": 18,
+    "lost": 9,
+    "pct": 66.7,
+    "ptsPer": 5.4,
+    "top8": 3,
+    "titles": 1
    },
    {
     "name": "Daily Low Gold Only",
@@ -459,17 +451,6 @@
     "ptsPer": 4.78,
     "top8": 2,
     "titles": 1
-   },
-   {
-    "name": "Daily Low Diamond Only",
-    "size": 64,
-    "entries": 9,
-    "won": 13,
-    "lost": 9,
-    "pct": 59.1,
-    "ptsPer": 2.89,
-    "top8": 3,
-    "titles": 0
    },
    {
     "name": "Daily Diamond Jumble Slots",
@@ -486,22 +467,22 @@
     "name": "Daily Dank",
     "size": 64,
     "entries": 8,
-    "won": 23,
+    "won": 19,
     "lost": 7,
-    "pct": 76.7,
-    "ptsPer": 7.5,
-    "top8": 4,
+    "pct": 73.1,
+    "ptsPer": 6.5,
+    "top8": 3,
     "titles": 1
    },
    {
     "name": "Daily Late Silver",
     "size": 128,
     "entries": 8,
-    "won": 15,
+    "won": 19,
     "lost": 8,
-    "pct": 65.2,
-    "ptsPer": 4.25,
-    "top8": 2,
+    "pct": 70.4,
+    "ptsPer": 5.88,
+    "top8": 3,
     "titles": 0
    },
    {
@@ -516,6 +497,17 @@
     "titles": 0
    },
    {
+    "name": "Daily Open Slots",
+    "size": 64,
+    "entries": 8,
+    "won": 15,
+    "lost": 8,
+    "pct": 65.2,
+    "ptsPer": 3.75,
+    "top8": 3,
+    "titles": 0
+   },
+   {
     "name": "Daily 1970-Present",
     "size": 64,
     "entries": 8,
@@ -524,39 +516,6 @@
     "pct": 63.6,
     "ptsPer": 4,
     "top8": 2,
-    "titles": 0
-   },
-   {
-    "name": "Daily Low Silver Only",
-    "size": 64,
-    "entries": 8,
-    "won": 5,
-    "lost": 8,
-    "pct": 38.5,
-    "ptsPer": 0.88,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Iron Lunch",
-    "size": 128,
-    "entries": 7,
-    "won": 15,
-    "lost": 7,
-    "pct": 68.2,
-    "ptsPer": 4.43,
-    "top8": 1,
-    "titles": 0
-   },
-   {
-    "name": "Daily Golden Heart",
-    "size": 64,
-    "entries": 7,
-    "won": 12,
-    "lost": 7,
-    "pct": 63.2,
-    "ptsPer": 4,
-    "top8": 3,
     "titles": 0
    },
    {
@@ -582,35 +541,24 @@
     "titles": 0
    },
    {
-    "name": "Daily Diamond 1990 Onward",
-    "size": 64,
-    "entries": 7,
-    "won": 14,
-    "lost": 7,
-    "pct": 66.7,
-    "ptsPer": 4.43,
-    "top8": 3,
-    "titles": 0
-   },
-   {
     "name": "Monday Now We're into the Dregs",
     "size": 128,
     "entries": 6,
-    "won": 7,
+    "won": 5,
     "lost": 6,
-    "pct": 53.8,
-    "ptsPer": 2.33,
-    "top8": 1,
+    "pct": 45.5,
+    "ptsPer": 1.17,
+    "top8": 0,
     "titles": 0
    },
    {
     "name": "Tuesday Sporer's Sandlot",
     "size": 128,
     "entries": 6,
-    "won": 7,
+    "won": 9,
     "lost": 6,
-    "pct": 53.8,
-    "ptsPer": 1.67,
+    "pct": 60,
+    "ptsPer": 2.17,
     "top8": 0,
     "titles": 0
    },
@@ -618,11 +566,11 @@
     "name": "Wednesday Ice to See You",
     "size": 256,
     "entries": 6,
-    "won": 17,
+    "won": 13,
     "lost": 6,
-    "pct": 73.9,
-    "ptsPer": 7.17,
-    "top8": 2,
+    "pct": 68.4,
+    "ptsPer": 4.83,
+    "top8": 1,
     "titles": 0
    },
    {
@@ -662,10 +610,10 @@
     "name": "Friday Danksville",
     "size": 256,
     "entries": 6,
-    "won": 10,
+    "won": 11,
     "lost": 6,
-    "pct": 62.5,
-    "ptsPer": 3,
+    "pct": 64.7,
+    "ptsPer": 3.33,
     "top8": 0,
     "titles": 0
    },
@@ -673,10 +621,10 @@
     "name": "Saturday Iron Warriors",
     "size": 256,
     "entries": 6,
-    "won": 11,
+    "won": 8,
     "lost": 6,
-    "pct": 64.7,
-    "ptsPer": 3,
+    "pct": 57.1,
+    "ptsPer": 2,
     "top8": 0,
     "titles": 0
    },
@@ -684,10 +632,10 @@
     "name": "Saturday Diamond Variety",
     "size": 128,
     "entries": 6,
-    "won": 6,
+    "won": 4,
     "lost": 6,
-    "pct": 50,
-    "ptsPer": 1.33,
+    "pct": 40,
+    "ptsPer": 0.83,
     "top8": 0,
     "titles": 0
    },
@@ -695,10 +643,10 @@
     "name": "Sunday Silver and Gold Cap",
     "size": 128,
     "entries": 6,
-    "won": 13,
+    "won": 11,
     "lost": 6,
-    "pct": 68.4,
-    "ptsPer": 5.5,
+    "pct": 64.7,
+    "ptsPer": 4.67,
     "top8": 1,
     "titles": 0
    },
@@ -706,11 +654,11 @@
     "name": "Sunday Open Slots",
     "size": 128,
     "entries": 6,
-    "won": 15,
+    "won": 11,
     "lost": 6,
-    "pct": 71.4,
-    "ptsPer": 6.33,
-    "top8": 3,
+    "pct": 64.7,
+    "ptsPer": 4.67,
+    "top8": 2,
     "titles": 0
    },
    {
@@ -725,35 +673,35 @@
     "titles": 0
    },
    {
-    "name": "Daily Bronze 1910-59",
+    "name": "Daily Golden Heart",
     "size": 64,
     "entries": 6,
-    "won": 8,
+    "won": 12,
     "lost": 6,
-    "pct": 57.1,
-    "ptsPer": 3.17,
-    "top8": 1,
+    "pct": 66.7,
+    "ptsPer": 4.67,
+    "top8": 3,
     "titles": 0
    },
    {
-    "name": "Daily Bronze PTCS 3 Replay Slots",
-    "size": 64,
+    "name": "Daily Iron & Friends OOTP Era Slots",
+    "size": 32,
     "entries": 6,
-    "won": 7,
+    "won": 15,
     "lost": 6,
-    "pct": 53.8,
-    "ptsPer": 1.67,
-    "top8": 1,
+    "pct": 71.4,
+    "ptsPer": 5.5,
+    "top8": 4,
     "titles": 0
    },
    {
     "name": "Saturday Negro Leagues Slots",
     "size": 128,
     "entries": 6,
-    "won": 11,
+    "won": 12,
     "lost": 6,
-    "pct": 64.7,
-    "ptsPer": 4,
+    "pct": 66.7,
+    "ptsPer": 4.33,
     "top8": 1,
     "titles": 0
    },
@@ -769,24 +717,24 @@
     "titles": 0
    },
    {
-    "name": "Daily Diamond",
-    "size": 64,
+    "name": "Daily Iron Lunch",
+    "size": 128,
     "entries": 5,
-    "won": 10,
-    "lost": 4,
-    "pct": 71.4,
-    "ptsPer": 6.2,
-    "top8": 1,
-    "titles": 1
+    "won": 9,
+    "lost": 5,
+    "pct": 64.3,
+    "ptsPer": 3,
+    "top8": 0,
+    "titles": 0
    },
    {
     "name": "Monday Up And At Them Bronze",
     "size": 256,
     "entries": 5,
-    "won": 15,
+    "won": 12,
     "lost": 5,
-    "pct": 75,
-    "ptsPer": 7.4,
+    "pct": 70.6,
+    "ptsPer": 5.6,
     "top8": 1,
     "titles": 0
    },
@@ -794,11 +742,22 @@
     "name": "Monday Wonky Historical Slots",
     "size": 128,
     "entries": 5,
-    "won": 3,
+    "won": 7,
     "lost": 5,
-    "pct": 37.5,
-    "ptsPer": 0.6,
-    "top8": 0,
+    "pct": 58.3,
+    "ptsPer": 2.6,
+    "top8": 1,
+    "titles": 0
+   },
+   {
+    "name": "Daily Bronze 1910-59",
+    "size": 64,
+    "entries": 5,
+    "won": 7,
+    "lost": 5,
+    "pct": 58.3,
+    "ptsPer": 3.6,
+    "top8": 1,
     "titles": 0
    },
    {
@@ -813,25 +772,36 @@
     "titles": 0
    },
    {
-    "name": "Daily Early Bronze",
-    "size": 128,
+    "name": "Thursday CWhit's Say My Name Cap",
+    "size": 64,
+    "entries": 5,
+    "won": 6,
+    "lost": 5,
+    "pct": 54.5,
+    "ptsPer": 1.8,
+    "top8": 1,
+    "titles": 0
+   },
+   {
+    "name": "Daily Iron Cap",
+    "size": 64,
     "entries": 4,
-    "won": 7,
+    "won": 1,
     "lost": 4,
-    "pct": 63.6,
-    "ptsPer": 2.75,
+    "pct": 20,
+    "ptsPer": 0.25,
     "top8": 0,
     "titles": 0
    },
    {
-    "name": "Daily Silver Only Cap",
-    "size": 64,
+    "name": "Daily Early Bronze",
+    "size": 128,
     "entries": 4,
-    "won": 5,
+    "won": 4,
     "lost": 4,
-    "pct": 55.6,
-    "ptsPer": 2.75,
-    "top8": 1,
+    "pct": 50,
+    "ptsPer": 1.25,
+    "top8": 0,
     "titles": 0
    },
    {
@@ -846,69 +816,58 @@
     "titles": 0
    },
    {
-    "name": "Wednesday 1950 to Now",
-    "size": 128,
-    "entries": 4,
-    "won": 4,
-    "lost": 4,
-    "pct": 50,
-    "ptsPer": 1.5,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Thursday Splendid Silver Only Spectacular",
-    "size": 256,
-    "entries": 4,
-    "won": 7,
-    "lost": 4,
-    "pct": 63.6,
-    "ptsPer": 3.5,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Saturday Bronze Cap",
-    "size": 128,
-    "entries": 4,
-    "won": 4,
-    "lost": 4,
-    "pct": 50,
-    "ptsPer": 1.75,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Thursday CWhit's Say My Name Cap",
+    "name": "Daily Diamond",
     "size": 64,
     "entries": 4,
-    "won": 3,
-    "lost": 4,
-    "pct": 42.9,
-    "ptsPer": 0.75,
-    "top8": 0,
-    "titles": 0
+    "won": 10,
+    "lost": 3,
+    "pct": 76.9,
+    "ptsPer": 7.75,
+    "top8": 1,
+    "titles": 1
    },
    {
-    "name": "Daily Late 1900s",
+    "name": "Daily Low Bronze Cap",
     "size": 64,
     "entries": 4,
-    "won": 6,
+    "won": 5,
     "lost": 4,
-    "pct": 60,
+    "pct": 55.6,
     "ptsPer": 2,
-    "top8": 0,
+    "top8": 1,
     "titles": 0
    },
    {
-    "name": "Daily Iron Cap",
+    "name": "Daily Diamond 1990 Onward",
+    "size": 64,
+    "entries": 4,
+    "won": 11,
+    "lost": 4,
+    "pct": 73.3,
+    "ptsPer": 6.75,
+    "top8": 3,
+    "titles": 0
+   },
+   {
+    "name": "Daily Iron 1970-Present",
     "size": 64,
     "entries": 3,
-    "won": 3,
+    "won": 2,
     "lost": 3,
-    "pct": 50,
-    "ptsPer": 1.33,
+    "pct": 40,
+    "ptsPer": 0.67,
     "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily Silver Only Cap",
+    "size": 64,
+    "entries": 3,
+    "won": 5,
+    "lost": 3,
+    "pct": 62.5,
+    "ptsPer": 3.67,
+    "top8": 1,
     "titles": 0
    },
    {
@@ -919,6 +878,17 @@
     "lost": 3,
     "pct": 40,
     "ptsPer": 0.67,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily 95-101 Cap",
+    "size": 32,
+    "entries": 3,
+    "won": 1,
+    "lost": 3,
+    "pct": 25,
+    "ptsPer": 0.33,
     "top8": 0,
     "titles": 0
    },
@@ -934,6 +904,61 @@
     "titles": 0
    },
    {
+    "name": "Wednesday 1950 to Now",
+    "size": 128,
+    "entries": 3,
+    "won": 2,
+    "lost": 3,
+    "pct": 40,
+    "ptsPer": 1,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Thursday Splendid Silver Only Spectacular",
+    "size": 256,
+    "entries": 3,
+    "won": 6,
+    "lost": 3,
+    "pct": 66.7,
+    "ptsPer": 4.33,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Thursday Splendid Silver Spectacular",
+    "size": 256,
+    "entries": 3,
+    "won": 8,
+    "lost": 3,
+    "pct": 72.7,
+    "ptsPer": 5.33,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Saturday Bronze Cap",
+    "size": 128,
+    "entries": 3,
+    "won": 4,
+    "lost": 3,
+    "pct": 57.1,
+    "ptsPer": 2.33,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Saturday Bronze Rookie All-Stars Heroes Cap",
+    "size": 128,
+    "entries": 3,
+    "won": 5,
+    "lost": 3,
+    "pct": 62.5,
+    "ptsPer": 2.33,
+    "top8": 0,
+    "titles": 0
+   },
+   {
     "name": "Daily Diamonds are Forever",
     "size": 64,
     "entries": 3,
@@ -945,46 +970,24 @@
     "titles": 0
    },
    {
-    "name": "Daily Roaring Silvers",
+    "name": "Daily Bronze PTCS 3 Replay Slots",
     "size": 64,
     "entries": 3,
-    "won": 0,
+    "won": 2,
     "lost": 3,
-    "pct": 0,
-    "ptsPer": 0,
+    "pct": 40,
+    "ptsPer": 0.67,
     "top8": 0,
     "titles": 0
    },
    {
-    "name": "Daily Live Plus",
-    "size": 64,
-    "entries": 3,
-    "won": 5,
-    "lost": 3,
-    "pct": 62.5,
-    "ptsPer": 2.33,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Iron 1970-Present",
-    "size": 64,
+    "name": "Tuesday Silver Childhood",
+    "size": 128,
     "entries": 2,
     "won": 2,
     "lost": 2,
     "pct": 50,
-    "ptsPer": 1,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily 95-101 Cap",
-    "size": 32,
-    "entries": 2,
-    "won": 1,
-    "lost": 2,
-    "pct": 33.3,
-    "ptsPer": 0.5,
+    "ptsPer": 1.5,
     "top8": 0,
     "titles": 0
    },
@@ -1000,40 +1003,7 @@
     "titles": 0
    },
    {
-    "name": "Thursday Splendid Silver Spectacular",
-    "size": 256,
-    "entries": 2,
-    "won": 4,
-    "lost": 2,
-    "pct": 66.7,
-    "ptsPer": 3,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Saturday Bronze Rookie All-Stars Heroes Cap",
-    "size": 128,
-    "entries": 2,
-    "won": 3,
-    "lost": 2,
-    "pct": 60,
-    "ptsPer": 2,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Golden Age",
-    "size": 64,
-    "entries": 2,
-    "won": 2,
-    "lost": 2,
-    "pct": 50,
-    "ptsPer": 1.5,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily PTCS 2 Iron Replay",
+    "name": "Daily Roaring Silvers",
     "size": 64,
     "entries": 2,
     "won": 0,
@@ -1041,17 +1011,6 @@
     "pct": 0,
     "ptsPer": 0,
     "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Iron & Friends OOTP Era Slots",
-    "size": 32,
-    "entries": 2,
-    "won": 3,
-    "lost": 2,
-    "pct": 60,
-    "ptsPer": 3,
-    "top8": 1,
     "titles": 0
    },
    {
@@ -1088,29 +1047,18 @@
     "titles": 0
    },
    {
-    "name": "Daily All-Star Hardware Slots",
-    "size": 32,
-    "entries": 1,
-    "won": 0,
-    "lost": 1,
-    "pct": 0,
-    "ptsPer": 0,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Tuesday Silver Childhood",
-    "size": 128,
-    "entries": 1,
-    "won": 0,
-    "lost": 1,
-    "pct": 0,
-    "ptsPer": 0,
-    "top8": 0,
-    "titles": 0
-   },
-   {
     "name": "Daily Diamond Up to 1969",
+    "size": 64,
+    "entries": 1,
+    "won": 2,
+    "lost": 1,
+    "pct": 66.7,
+    "ptsPer": 3,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily Late 1900s",
     "size": 64,
     "entries": 1,
     "won": 2,
@@ -1124,74 +1072,64 @@
   "rounds": [
    {
     "left": 256,
-    "won": 36,
-    "played": 41,
-    "pct": 87.8,
-    "topPct": 75.6
+    "won": 34,
+    "played": 40,
+    "pct": 85,
+    "topPct": 75.8
    },
    {
     "left": 128,
-    "won": 127,
-    "played": 200,
-    "pct": 63.5,
-    "topPct": 71.5
+    "won": 126,
+    "played": 201,
+    "pct": 62.7,
+    "topPct": 70.2
    },
    {
     "left": 64,
-    "won": 191,
-    "played": 315,
-    "pct": 60.6,
+    "won": 182,
+    "played": 305,
+    "pct": 59.7,
     "topPct": 70.9
    },
    {
     "left": 32,
-    "won": 110,
-    "played": 196,
-    "pct": 56.1,
-    "topPct": 68.4
+    "won": 103,
+    "played": 191,
+    "pct": 53.9,
+    "topPct": 68.7
    },
    {
     "left": 16,
-    "won": 64,
-    "played": 110,
-    "pct": 58.2,
-    "topPct": 65.5
+    "won": 66,
+    "played": 103,
+    "pct": 64.1,
+    "topPct": 63.9
    },
    {
     "left": 8,
-    "won": 40,
-    "played": 64,
-    "pct": 62.5,
-    "topPct": 62.8
+    "won": 42,
+    "played": 66,
+    "pct": 63.6,
+    "topPct": 63.9
    },
    {
     "left": 4,
-    "won": 18,
-    "played": 40,
-    "pct": 45,
-    "topPct": 60.7
+    "won": 19,
+    "played": 42,
+    "pct": 45.2,
+    "topPct": 60.2
    },
    {
     "left": 2,
-    "won": 8,
-    "played": 18,
-    "pct": 44.4,
-    "topPct": 60.3
+    "won": 9,
+    "played": 19,
+    "pct": 47.4,
+    "topPct": 61
    }
   ]
  },
  "drafts": {
   "weeks": [
-   {
-    "week": "2026-08-31",
-    "entries": 52,
-    "won": 56,
-    "lost": 52,
-    "pct": 51.9,
-    "ptsPer": 1.77,
-    "top8": 4,
-    "titles": 0
-   },
    {
     "week": "2026-09-07",
     "entries": 29,
@@ -1341,102 +1279,112 @@
     "ptsPer": 1.79,
     "top8": 2,
     "titles": 0
+   },
+   {
+    "week": "2026-12-21",
+    "entries": 22,
+    "won": 38,
+    "lost": 22,
+    "pct": 63.3,
+    "ptsPer": 3.55,
+    "top8": 4,
+    "titles": 0
    }
   ],
   "windows": [
    {
     "label": "Last 42 days",
-    "from": "2026-11-10",
-    "to": "2026-12-21",
+    "from": "2026-11-17",
+    "to": "2026-12-28",
     "me": {
-     "entries": 181,
-     "won": 185,
-     "lost": 181,
-     "pct": 50.5,
-     "ptsPer": 1.76,
-     "top8": 11,
+     "entries": 170,
+     "won": 191,
+     "lost": 170,
+     "pct": 52.9,
+     "ptsPer": 1.99,
+     "top8": 12,
      "titles": 0
     },
-    "regulars": 907,
+    "regulars": 919,
     "minEntries": 30,
-    "rank": 412,
-    "tenthPct": 60.6,
+    "rank": 256,
+    "tenthPct": 60.8,
     "medianPct": 50
    },
    {
     "label": "The 42 days before",
-    "from": "2026-09-29",
-    "to": "2026-11-09",
+    "from": "2026-10-06",
+    "to": "2026-11-16",
     "me": {
      "entries": 189,
-     "won": 213,
+     "won": 202,
      "lost": 187,
-     "pct": 53.3,
-     "ptsPer": 2.25,
-     "top8": 16,
+     "pct": 51.9,
+     "ptsPer": 2.12,
+     "top8": 15,
      "titles": 2
     },
-    "regulars": 934,
+    "regulars": 923,
     "minEntries": 30,
-    "rank": 238,
-    "tenthPct": 61,
+    "rank": 324,
+    "tenthPct": 61.5,
     "medianPct": 50
    },
    {
     "label": "Earlier this season",
     "from": "2026-03-13",
-    "to": "2026-09-28",
+    "to": "2026-10-05",
     "me": {
-     "entries": 734,
-     "won": 846,
-     "lost": 720,
-     "pct": 54,
-     "ptsPer": 2.39,
-     "top8": 91,
+     "entries": 767,
+     "won": 889,
+     "lost": 753,
+     "pct": 54.1,
+     "ptsPer": 2.4,
+     "top8": 95,
      "titles": 14
     },
-    "regulars": 1247,
-    "minEntries": 142,
-    "rank": 195,
-    "tenthPct": 58.6,
+    "regulars": 1237,
+    "minEntries": 147,
+    "rank": 179,
+    "tenthPct": 58.5,
     "medianPct": 50.2
    }
   ],
   "groups": [
    {
     "group": "PD Daily",
-    "entries": 106,
-    "won": 102,
-    "lost": 106,
-    "pct": 49,
-    "ptsPer": 1.72,
-    "top8": 11,
+    "entries": 98,
+    "won": 107,
+    "lost": 98,
+    "pct": 52.2,
+    "ptsPer": 2.03,
+    "top8": 12,
     "titles": 0,
     "before": {
-     "entries": 771,
-     "won": 879,
-     "lost": 755,
-     "pct": 53.8,
-     "ptsPer": 2.35,
-     "top8": 98,
+     "entries": 791,
+     "won": 896,
+     "lost": 775,
+     "pct": 53.6,
+     "ptsPer": 2.33,
+     "top8": 101,
      "titles": 16
     }
    },
    {
     "group": "PD Weekly",
-    "entries": 75,
-    "won": 83,
-    "lost": 75,
-    "pct": 52.5,
-    "ptsPer": 1.83,
+    "entries": 72,
+    "won": 84,
+    "lost": 72,
+    "pct": 53.8,
+    "ptsPer": 1.94,
     "top8": 0,
     "titles": 0,
     "before": {
-     "entries": 152,
-     "won": 180,
-     "lost": 152,
+     "entries": 165,
+     "won": 195,
+     "lost": 165,
      "pct": 54.2,
-     "ptsPer": 2.41,
+     "ptsPer": 2.38,
      "top8": 9,
      "titles": 0
     }
@@ -1447,33 +1395,33 @@
     "name": "Laptophound's Daily 6L Power Play",
     "size": 128,
     "entries": 28,
-    "won": 27,
+    "won": 33,
     "lost": 28,
-    "pct": 49.1,
-    "ptsPer": 1.96,
+    "pct": 54.1,
+    "ptsPer": 2.32,
     "top8": 2,
     "titles": 0
    },
    {
     "name": "Laptophound's Daily 5L Deadball",
     "size": 128,
-    "entries": 20,
-    "won": 16,
-    "lost": 20,
-    "pct": 44.4,
-    "ptsPer": 1.2,
-    "top8": 0,
+    "entries": 18,
+    "won": 20,
+    "lost": 18,
+    "pct": 52.6,
+    "ptsPer": 2.28,
+    "top8": 1,
     "titles": 0
    },
    {
     "name": "Daily All-Gold",
     "size": 64,
-    "entries": 7,
-    "won": 8,
-    "lost": 7,
-    "pct": 53.3,
-    "ptsPer": 2,
-    "top8": 2,
+    "entries": 6,
+    "won": 5,
+    "lost": 6,
+    "pct": 45.5,
+    "ptsPer": 1.33,
+    "top8": 1,
     "titles": 0
    },
    {
@@ -1488,7 +1436,29 @@
     "titles": 0
    },
    {
-    "name": "Wednesday Bring the High Heat",
+    "name": "Thursday Overnight Under the Covers - ORD",
+    "size": 256,
+    "entries": 6,
+    "won": 11,
+    "lost": 6,
+    "pct": 64.7,
+    "ptsPer": 4,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Thursday Night Put it in the Books",
+    "size": 256,
+    "entries": 6,
+    "won": 10,
+    "lost": 6,
+    "pct": 62.5,
+    "ptsPer": 2.83,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Friday Draft About Nothing",
     "size": 256,
     "entries": 6,
     "won": 2,
@@ -1499,35 +1469,13 @@
     "titles": 0
    },
    {
-    "name": "Thursday Overnight Under the Covers - ORD",
+    "name": "Saturday Can't Sleep Clown Will Eat Me",
     "size": 256,
     "entries": 6,
-    "won": 15,
+    "won": 6,
     "lost": 6,
-    "pct": 71.4,
-    "ptsPer": 5.67,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Thursday Night Put it in the Books",
-    "size": 256,
-    "entries": 6,
-    "won": 11,
-    "lost": 6,
-    "pct": 64.7,
-    "ptsPer": 3.17,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Friday Draft About Nothing",
-    "size": 256,
-    "entries": 6,
-    "won": 3,
-    "lost": 6,
-    "pct": 33.3,
-    "ptsPer": 0.5,
+    "pct": 50,
+    "ptsPer": 1.5,
     "top8": 0,
     "titles": 0
    },
@@ -1535,32 +1483,10 @@
     "name": "Sunday PD Main Event",
     "size": 256,
     "entries": 6,
-    "won": 4,
+    "won": 6,
     "lost": 6,
-    "pct": 40,
-    "ptsPer": 1.17,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Hitters First",
-    "size": 64,
-    "entries": 6,
-    "won": 11,
-    "lost": 6,
-    "pct": 64.7,
-    "ptsPer": 3.67,
-    "top8": 2,
-    "titles": 0
-   },
-   {
-    "name": "Daily Perfectly Iron",
-    "size": 64,
-    "entries": 5,
-    "won": 3,
-    "lost": 5,
-    "pct": 37.5,
-    "ptsPer": 0.8,
+    "pct": 50,
+    "ptsPer": 1.67,
     "top8": 0,
     "titles": 0
    },
@@ -1579,48 +1505,59 @@
     "name": "Monday Getting it Started",
     "size": 256,
     "entries": 5,
-    "won": 4,
+    "won": 6,
     "lost": 5,
-    "pct": 44.4,
-    "ptsPer": 1,
+    "pct": 54.5,
+    "ptsPer": 1.6,
     "top8": 0,
     "titles": 0
    },
    {
-    "name": "Saturday Can't Sleep Clown Will Eat Me",
+    "name": "Wednesday Bring the High Heat",
     "size": 256,
     "entries": 5,
-    "won": 3,
+    "won": 2,
     "lost": 5,
-    "pct": 37.5,
-    "ptsPer": 0.6,
+    "pct": 28.6,
+    "ptsPer": 0.4,
     "top8": 0,
     "titles": 0
    },
    {
-    "name": "Saturday Shrinkage",
+    "name": "Sunday Perfecto",
     "size": 256,
     "entries": 5,
-    "won": 8,
+    "won": 9,
     "lost": 5,
-    "pct": 61.5,
-    "ptsPer": 2.8,
+    "pct": 64.3,
+    "ptsPer": 3.8,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily Perfectly Iron",
+    "size": 64,
+    "entries": 4,
+    "won": 2,
+    "lost": 4,
+    "pct": 33.3,
+    "ptsPer": 0.75,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily Modified Perfectly Iron",
+    "size": 64,
+    "entries": 4,
+    "won": 2,
+    "lost": 4,
+    "pct": 33.3,
+    "ptsPer": 0.75,
     "top8": 0,
     "titles": 0
    },
    {
     "name": "Monday Night History Lesson",
-    "size": 256,
-    "entries": 4,
-    "won": 6,
-    "lost": 4,
-    "pct": 60,
-    "ptsPer": 2,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Wednesday Double Your Fun",
     "size": 256,
     "entries": 4,
     "won": 5,
@@ -1631,52 +1568,19 @@
     "titles": 0
    },
    {
-    "name": "Sunday Perfecto",
+    "name": "Saturday Shrinkage",
     "size": 256,
     "entries": 4,
-    "won": 6,
+    "won": 8,
     "lost": 4,
-    "pct": 60,
-    "ptsPer": 3.25,
+    "pct": 66.7,
+    "ptsPer": 3.5,
     "top8": 0,
     "titles": 0
    },
    {
-    "name": "Daily Pitchers First",
+    "name": "Daily 1970-Onward",
     "size": 64,
-    "entries": 4,
-    "won": 1,
-    "lost": 4,
-    "pct": 20,
-    "ptsPer": 0.25,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily High Heat in the Morning",
-    "size": 64,
-    "entries": 3,
-    "won": 0,
-    "lost": 3,
-    "pct": 0,
-    "ptsPer": 0,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Modified Perfectly Iron",
-    "size": 64,
-    "entries": 3,
-    "won": 0,
-    "lost": 3,
-    "pct": 0,
-    "ptsPer": 0,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Tuesday Double Rocking Chairs",
-    "size": 128,
     "entries": 3,
     "won": 1,
     "lost": 3,
@@ -1697,6 +1601,17 @@
     "titles": 0
    },
    {
+    "name": "Wednesday Double Your Fun",
+    "size": 256,
+    "entries": 3,
+    "won": 3,
+    "lost": 3,
+    "pct": 50,
+    "ptsPer": 1,
+    "top8": 0,
+    "titles": 0
+   },
+   {
     "name": "Wednesday Perfectly Bronze",
     "size": 128,
     "entries": 3,
@@ -1704,6 +1619,17 @@
     "lost": 3,
     "pct": 50,
     "ptsPer": 1.33,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily Pitchers First",
+    "size": 64,
+    "entries": 3,
+    "won": 1,
+    "lost": 3,
+    "pct": 25,
+    "ptsPer": 0.33,
     "top8": 0,
     "titles": 0
    },
@@ -1719,6 +1645,17 @@
     "titles": 0
    },
    {
+    "name": "Daily Hitters First",
+    "size": 64,
+    "entries": 3,
+    "won": 5,
+    "lost": 3,
+    "pct": 62.5,
+    "ptsPer": 3,
+    "top8": 1,
+    "titles": 0
+   },
+   {
     "name": "Thursday Modified Perfectly Iron",
     "size": 128,
     "entries": 3,
@@ -1726,6 +1663,17 @@
     "lost": 3,
     "pct": 40,
     "ptsPer": 1,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Daily High Heat in the Morning",
+    "size": 64,
+    "entries": 2,
+    "won": 0,
+    "lost": 2,
+    "pct": 0,
+    "ptsPer": 0,
     "top8": 0,
     "titles": 0
    },
@@ -1741,14 +1689,14 @@
     "titles": 0
    },
    {
-    "name": "Daily 1970-Onward",
+    "name": "Daily Afternoon Around the Horn Moonshot",
     "size": 64,
     "entries": 2,
-    "won": 1,
+    "won": 3,
     "lost": 2,
-    "pct": 33.3,
-    "ptsPer": 0.5,
-    "top8": 0,
+    "pct": 60,
+    "ptsPer": 3,
+    "top8": 1,
     "titles": 0
    },
    {
@@ -1763,35 +1711,13 @@
     "titles": 0
    },
    {
-    "name": "Sunday Morning Markus' Revenge",
+    "name": "Tuesday Double Rocking Chairs",
     "size": 128,
     "entries": 2,
-    "won": 5,
+    "won": 1,
     "lost": 2,
-    "pct": 71.4,
-    "ptsPer": 4.5,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Wednesday Around the Gold",
-    "size": 128,
-    "entries": 2,
-    "won": 2,
-    "lost": 2,
-    "pct": 50,
-    "ptsPer": 1,
-    "top8": 0,
-    "titles": 0
-   },
-   {
-    "name": "Daily Afternoon Around the Horn Moonshot",
-    "size": 64,
-    "entries": 1,
-    "won": 0,
-    "lost": 1,
-    "pct": 0,
-    "ptsPer": 0,
+    "pct": 33.3,
+    "ptsPer": 0.5,
     "top8": 0,
     "titles": 0
    },
@@ -1829,14 +1755,14 @@
     "titles": 0
    },
    {
-    "name": "Daily Struggling to Sleep - DBL",
-    "size": 64,
+    "name": "Daily Modified Perfectly Gold",
+    "size": 32,
     "entries": 1,
-    "won": 1,
+    "won": 2,
     "lost": 1,
-    "pct": 50,
-    "ptsPer": 1,
-    "top8": 0,
+    "pct": 66.7,
+    "ptsPer": 3,
+    "top8": 1,
     "titles": 0
    },
    {
@@ -1858,6 +1784,17 @@
     "lost": 1,
     "pct": 0,
     "ptsPer": 0,
+    "top8": 0,
+    "titles": 0
+   },
+   {
+    "name": "Tuesday Low of Lows",
+    "size": 256,
+    "entries": 1,
+    "won": 4,
+    "lost": 1,
+    "pct": 80,
+    "ptsPer": 10,
     "top8": 0,
     "titles": 0
    },
@@ -1884,19 +1821,19 @@
     "titles": 0
    },
    {
-    "name": "Daily Perfecto Morning",
-    "size": 64,
+    "name": "Sunday Morning Markus' Revenge",
+    "size": 128,
     "entries": 1,
-    "won": 1,
+    "won": 2,
     "lost": 1,
-    "pct": 50,
-    "ptsPer": 1,
+    "pct": 66.7,
+    "ptsPer": 3,
     "top8": 0,
     "titles": 0
    },
    {
-    "name": "Daily Perfecto Primetime",
-    "size": 64,
+    "name": "Daily Modified Perfectly Silver",
+    "size": 32,
     "entries": 1,
     "won": 3,
     "lost": 1,
@@ -1906,13 +1843,13 @@
     "titles": 0
    },
    {
-    "name": "Daily Around the Breakfast Table",
-    "size": 64,
+    "name": "Wednesday Around the Gold",
+    "size": 128,
     "entries": 1,
-    "won": 0,
+    "won": 1,
     "lost": 1,
-    "pct": 0,
-    "ptsPer": 0,
+    "pct": 50,
+    "ptsPer": 1,
     "top8": 0,
     "titles": 0
    }
@@ -1920,59 +1857,59 @@
   "rounds": [
    {
     "left": 256,
-    "won": 39,
+    "won": 41,
     "played": 61,
-    "pct": 63.9,
-    "topPct": 64.9
+    "pct": 67.2,
+    "topPct": 64.1
    },
    {
     "left": 128,
-    "won": 48,
-    "played": 102,
-    "pct": 47.1,
-    "topPct": 61.1
+    "won": 50,
+    "played": 99,
+    "pct": 50.5,
+    "topPct": 60.6
    },
    {
     "left": 64,
-    "won": 54,
-    "played": 103,
-    "pct": 52.4,
-    "topPct": 60.7
+    "won": 52,
+    "played": 97,
+    "pct": 53.6,
+    "topPct": 63.1
    },
    {
     "left": 32,
-    "won": 27,
+    "won": 28,
     "played": 56,
-    "pct": 48.2,
-    "topPct": 60.4
+    "pct": 50,
+    "topPct": 59.2
    },
    {
     "left": 16,
-    "won": 11,
-    "played": 27,
-    "pct": 40.7,
-    "topPct": 57.5
+    "won": 12,
+    "played": 28,
+    "pct": 42.9,
+    "topPct": 60.5
    },
    {
     "left": 8,
-    "won": 5,
-    "played": 11,
-    "pct": 45.5,
-    "topPct": 60.9
+    "won": 6,
+    "played": 12,
+    "pct": 50,
+    "topPct": 59.5
    },
    {
     "left": 4,
-    "won": 1,
-    "played": 5,
-    "pct": 20,
-    "topPct": 58.9
+    "won": 2,
+    "played": 6,
+    "pct": 33.3,
+    "topPct": 58.4
    },
    {
     "left": 2,
     "won": 0,
-    "played": 1,
+    "played": 2,
     "pct": 0,
-    "topPct": 65.9
+    "topPct": 64.8
    }
   ]
  }
