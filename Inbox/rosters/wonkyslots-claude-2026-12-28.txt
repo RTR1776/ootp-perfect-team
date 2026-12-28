@@ -1,0 +1,35 @@
+# Monday Wonky Historical Slots (544) 2026-12-28 · 341.9 weighted runs · collection 540, shop 538
+R:C Ed Bailey #86637 (VAR)
+R:1B Roy Cullenbine #86775
+R:2B Rod Carew #87482
+R:3B Arky Vaughan #84006
+R:SS Luis Aparicio #86612
+R:LF Pete Rose #87466
+R:CF Tony Oliva #87616
+R:RF Roberto Clemente #86723
+L:C Bob Boone #87498 (VAR)
+L:1B Jimmie Foxx #84011
+L:2B Rod Carew #87482
+L:3B Arky Vaughan #84006
+L:SS Luis Aparicio #86612
+L:LF Pete Rose #87466
+L:CF Willie Mays #86634
+L:RF Roberto Clemente #86723
+SP1 Catfish Hunter #86878 (VAR)
+SP2 Jerry Koosman #87440
+SP3 Bob Lemon #87693
+SP4 Gene Conley #87276
+CL Joe Hoerner #87733 (VAR)
+RP1 Rollie Fingers #87663
+RP2 Joe Beggs #86762 (VAR)
+RP3 Steve Carlton #85109 (VAR)
+BN1 Bill Buckner #85858 (VAR)
+BN2 Bob Boone #87498 (VAR)
+BN3 Thurman Munson #82714
+BN4 Willie Mays #86634
+BN5 Hank Thompson #86668 (VAR)
+BN6 Pee Wee Butts #87266 (VAR)
+BN7 Jimmie Foxx #84011
+BN8 Paul Waner #86999
+BN9 George Brett #87646
+BN10 Ken Griffey #85775
