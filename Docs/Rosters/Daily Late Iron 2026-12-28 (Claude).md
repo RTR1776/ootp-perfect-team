@@ -1,6 +1,6 @@
 # Daily Late Iron, 2026-12-28 (Claude)
 
-Collection 554. **50.6**, against 46.2 for saved roster 3030 on the same model; seeded and unseeded (16 starts) builds gave the same 26. In: Chris Taylor VAR, Mike Marshall. Out: Danny Espinosa VAR, Justin Verlander. Not saved to the app.
+Collection 554. **50.6**, against 46.2 for saved roster 3030 on the same model; seeded and unseeded (16 starts) builds gave the same 26. In: Chris Taylor VAR, Mike Marshall. Out: Danny Espinosa VAR, Justin Verlander. Saved as roster 3035, replacing 3029 and 3030.
 
 ## Daily Late Iron
 
