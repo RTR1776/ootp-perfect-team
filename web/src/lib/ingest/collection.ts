@@ -163,6 +163,20 @@ function distance(
 }
 
 /**
+ * A card whose name is on no card in the shop list: the game respelled it
+ * (2026-12-28, Murray Gillespie became Gillispie). Its own card is the one with
+ * the same role and value and every fingerprint rating identical; anything less,
+ * or two such cards, stays unmatched. Base rows only: a variant's ratings are
+ * boosted, so they never equal its card's.
+ */
+function respelled(card: CollectionCard, shop: ShopCard[], wantPitcher: boolean, fields: Array<[string, string]>): ShopCard | null {
+  if (card.isVariant || card.cardValue == null) return null;
+  const same = shop.filter((c) => c.isPitcher === wantPitcher && c.cardValue === card.cardValue
+    && fields.every(([cKey, sKey]) => card.ratings[cKey] != null && card.ratings[cKey] === c.ratings[sKey]));
+  return same.length === 1 ? same[0] : null;
+}
+
+/**
  * Match a parsed collection to the shop list at CARD level, not player level —
  * most players have two or more cards at different overalls, so name-only
  * matching picks the wrong one.
@@ -207,6 +221,9 @@ export function matchCollectionToShop(
         bestValueGap = valueGap;
       }
     }
+
+    if (!best && candidates.length === 0) best = respelled(card, shop, wantPitcher, fields);
+    if (best && bestDistance === Infinity) bestDistance = 0;
 
     if (!best) {
       return { ...card, cardId: null, matchDistance: null, matchQuality: "unmatched" };
