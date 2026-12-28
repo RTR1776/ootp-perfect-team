@@ -1,0 +1,36 @@
+# Monday Now We're into the Dregs — Claude pick 2026-12-28 fresh, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Veterans Stadium --park-year 1985 --dh --min 50 --max 64 --cap 1468 --size 26 --series goldfloorcapweekly --sp 5 --rp 7 --bats 14)
+R:C Cal Raleigh #87281
+R:1B Nap Lajoie (VAR) #86581
+R:2B Ernie Clement #87244
+R:3B George Brett #87646
+R:SS Brett Lawrie #87730
+R:LF Jett Williams (VAR) #84763
+R:CF Carlos Beltran (VAR) #86298
+R:RF Roberto Clemente #86645
+R:DH Willie Stargell #87643
+L:C Cal Raleigh #87281
+L:1B Ray Knight #87452
+L:2B Danny Espinosa (VAR) #87519
+L:3B Brett Lawrie #87730
+L:SS Ernie Clement #87244
+L:LF Jett Williams (VAR) #84763
+L:CF Carlos Beltran (VAR) #86298
+L:RF Roberto Clemente #86645
+L:DH Willians Astudillo #87763
+SP1 Fritz Ostermueller #86357
+SP2 Gene Krapp #87374
+SP3 Jose Quintana #87548
+SP4 Mike Mussina #87612
+SP5 Big Jeff Pfeffer #87340
+CL John Bale (VAR) #87234
+RP1 Hersh Freeman #87816
+RP2 James McDonald (VAR) #86384
+RP3 Jake Bird #87752
+RP4 Tyler Chatwood #87515
+RP5 Francisco Rodriguez (VAR) #86722
+RP6 Jake Diekman #87501
+BN1 Willians Astudillo #87763
+BN2 Danny Espinosa (VAR) #87519
+BN3 Todd Benzinger #87295
+BN4 Ray Knight #87452
+BN5 Trevor Story #82610
