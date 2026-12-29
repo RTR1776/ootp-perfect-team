@@ -19,6 +19,7 @@ for(const q of (pack??"").split(";").map(s=>s.trim()).filter(Boolean)){ const m=
 const round=f.rounds.find((r:any)=>r.key===key); const a=advise(E,{format:f,team,rem,round,pack:idx,play:{packSize:12,screenSize:12} as any});
 console.log(`${Y} @ ${d.env.park} | typical ${a.typical?E.cards[a.typical.idx].name+" "+a.typical.score.toFixed(1):""} | cards ${n}`);
 const g=(c:any)=>Object.entries(c.pos).map(([k,v])=>k+v).join(" ");
-a.rows.slice(0,idx.length||14).forEach((r:any)=>{const c=E.cards[r.idx];console.log(`${(r.delta>=0?"+":"")+r.delta.toFixed(1)}`.padStart(7),String(c.id),`${c.name} ${c.val} ${c.year}`.padEnd(30),c.hand,`vR ${c.runsR.toFixed(0)} vL ${c.runsL.toFixed(0)}`.padEnd(14),c.isPitcher?`stm${c.stamina}`:`${g(c)}${c.frame&&c.pos.C?` fr${c.frame}`:""}`,"|",r.use);});
+const base=teamPlan(E,team).value;
+a.rows.slice(0,idx.length||14).forEach((r:any)=>{const c=E.cards[r.idx];console.log(`${(r.delta>=0?"+":"")+r.delta.toFixed(1)}`.padStart(7),String(c.id),`${c.name} ${c.val} ${c.year}`.padEnd(30),c.hand,`vR ${c.runsR.toFixed(0)} vL ${c.runsL.toFixed(0)}`.padEnd(14),c.isPitcher?`stm${c.stamina}`:`${g(c)}${c.frame&&c.pos.C?` fr${c.frame}`:""}`,`| now +${(teamPlan(E,[...team,r.idx]).value-base).toFixed(1)} |`,r.use);});
 if(team.length>10){const p=teamPlan(E,team);const nm=(i:number)=>i<0?"-":E.cards[i].name;console.log("R",p.R.map(nm).join(", "),"\nL",p.L.map(nm).join(", "),"\nSP",p.rotation.map(nm).join(", "),"\nRP",p.pen.map(nm).join(", "),"\nBN",p.bench.map(nm).join(", "));}
 process.exit(0);
