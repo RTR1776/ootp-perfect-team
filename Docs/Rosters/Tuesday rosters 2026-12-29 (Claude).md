@@ -1,6 +1,6 @@
 # Tuesday 12-29: Iron Lunch, Iron Up to 1969, Sandlot, Goldfather II (Claude)
 
-Collection 558, 12-27 calibration, seeded from the saved picks. The first three gave the same 26 from scratch (6 starts). Not saved to the app.
+Collection 558, 12-27 calibration, seeded from the saved picks. The first three gave the same 26 from scratch (6 starts). Saved to the app as 3041 (Iron Lunch), 3042 (Iron Up to 1969) and 3043 (Sandlot).
 
 | Event | Saved pick | Now | Swaps |
 |---|---|---|---|
