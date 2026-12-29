@@ -1,0 +1,35 @@
+# Daily Bronze Heart — Claude pick 2026-12-28 stone, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1966 --park Memorial Stadium --park-year 1966 --max 69 --card-year-min 1930 --card-year-max 1989 --size 26 --series bronzeheart2 --sp 4 --rp 6 --bats 16)
+R:C Tim McCarver (VAR) #85833
+R:1B Bill Buckner (VAR) #85858
+R:2B Red Schoendienst #85093
+R:3B George Brett #87646
+R:SS Leo Cardenas #85843
+R:LF John Stone (VAR) #87848
+R:CF Garry Maddox #87814
+R:RF Pete Rose #87466
+L:C Gabby Hartnett #86254
+L:1B Ray Knight #87452
+L:2B Willie Randolph #86933
+L:3B Travis Jackson #87657
+L:SS Leo Cardenas #85843
+L:LF Tommy Davis #83510
+L:CF Garry Maddox #87814
+L:RF Roberto Clemente #86645
+SP1 Larry French #87758
+SP2 Fritz Ostermueller #86357
+SP3 Fernando Valenzuela #87469
+SP4 Stubby Overmire #87780
+CL Hersh Freeman #87816
+RP1 Don Robinson (VAR) #86773
+RP2 Paul Assenmacher #86944
+RP3 Mark Fidrych #85923
+RP4 Ramon Hernandez #87294
+RP5 Satchel Paige #84839
+BN1 Chris Cannizzaro (VAR) #85168
+BN2 Gabby Hartnett #86254
+BN3 Ray Knight #87452
+BN4 Travis Jackson #87657
+BN5 Ken Griffey Jr. #87291
+BN6 Roberto Clemente #86645
+BN7 Willie Randolph #86933
+BN8 Tommy Davis #83510
