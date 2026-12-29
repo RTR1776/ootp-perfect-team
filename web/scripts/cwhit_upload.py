@@ -29,6 +29,13 @@ RECENT_DAYS = 14
 def _restart(new, first_run):
     return lambda run: (new, run - first_run)
 
+def _renamed(first, new, old):
+    """His filename changed from old to new at run `first`; the numbering carried on."""
+    return lambda run: (new if run >= first else old, run)
+
+# These are the names in his expected_filename column, which is what his uploader
+# reads. His varname column keeps an event's older key (varname bronze10to59, file
+# bronze1946to2025_286.csv), so don't take a name from there.
 # our slug -> his slug, or a function of the run giving (his slug, his run).
 ALIASES = {
     "allstarhardwareslots": "ashhslots",
@@ -44,7 +51,8 @@ ALIASES = {
     "highironfloorgoldceilingweekly": lambda run: ("silverandgoldcapweekly" if run >= 28 else "highironfloorgoldceilingweekly", run),
     # The slot became Daily Low Gold Cap on 10-01 (his run 128 on).
     "highsilverlowgoldcap": lambda run: ("lowgoldcapdaily" if run >= 128 else "highsilverlowgoldcap", run),
-    "silverweekly": lambda run: ("silveronlyweekly" if run >= 27 else "silverweekly", run),
+    # silverweekly, then silveronlyweekly for runs 27-38, then silverweekly again.
+    "silverweekly": lambda run: ("silveronlyweekly" if 27 <= run <= 38 else "silverweekly", run),
     "goldfloorcapweekly": lambda run: ("dregscap" if run >= 28 else "goldfloorcapweekly", run),
     "upto1969weekly": lambda run: ("deadsilverwalking" if run >= 28 else "upto1969weekly", run),
     # His Cap Challenge numbering restarts at 0 for each edition. Our run is
@@ -52,8 +60,29 @@ ALIASES = {
     # 1870018-21 CC5 09-10..10-01, 1870022 Say My Name 10-08), so CC4 = our
     # runs 14-17, CC5 = 18-21, CC6 (his "cwhitcap6") from 22. Fixed 10-24:
     # each start was one run early, which sent the 10-15 run as his 10-22.
-    "c4q1": lambda run: _restart("cwhitcap6", 22)(run) if run >= 22 else _restart("c4q5", 18)(run),
+    # From run 31 (12-10) his file is saymynamecap_<our run>, no restart.
+    "c4q1": lambda run: (("saymynamecap", run) if run >= 31 else
+                         _restart("cwhitcap6", 22)(run) if run >= 22 else _restart("c4q5", 18)(run)),
     "c4q4": _restart("c4q4", 14),
+    # The December refresh. First run under his new filename, off his sheet 2026-12-29.
+    "bronze1946to2025": _renamed(266, "bronze1946to2025", "bronze10to59"),
+    "bronzecapdaily2": _renamed(270, "bronzecapdaily", "bronzeonlycapdaily"),
+    "bronzeheart2": _renamed(253, "bronzeheart", "bronzeootp"),
+    "bronzerookieallstarscap": _renamed(39, "bronzerookieASHHcap", "bronzecapweekly"),
+    "bronzeupto1945": _renamed(270, "bronze1945", "bronzecuriosity"),
+    "cap95to101": _renamed(267, "hdto101cap", "ashhslots"),
+    "diamond1970to99": _renamed(253, "diamond1970to99", "diamondupto1969"),
+    "diamondstarspangled": _renamed(90, "diamondstarNEL", "diamond1990onward"),
+    "iron1970present": _renamed(269, "iron1970", "ironstrikesback"),
+    "ironupto1969": _renamed(253, "ironupto1969", "ptcs2iron"),
+    "keepingit100cap": _renamed(265, "keepingit100cap", "earlyyearscap"),
+    "lowbronzecap": _renamed(196, "lowbronzecapdaily", "bronzeptcs3"),
+    "open1920to69": _renamed(252, "open1920to69", "liveplusdaily"),
+    "open1970present": _renamed(196, "open1970topresent", "late1900s"),
+    "rookiehardwareweekly": _renamed(39, "rookiehardware", "1950tonow"),
+    "silveranalytics": _renamed(196, "silveranaltoliveplus", "silverandfriends"),
+    "silvercapdaily2": _renamed(269, "silvercapdaily", "silveronlycap"),
+    "silverchildhoodweekly": _renamed(39, "silverchildhood", "deadsilverwalking"),
 }
 # His filename -> newest card year allowed (a check that the file is that event).
 MAX_CARD_YEAR = {"deadsilverwalking": 1919}
