@@ -15,6 +15,8 @@ import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cards, cardSnapshots, collectionCards, uploads } from "@/db/schema";
 import { formRatings } from "@/lib/card-forms";
+import { FACE_KEYS } from "@/lib/league-hitters";
+import { ARM_FACE_KEYS } from "@/lib/league-staff";
 import {
   HIT_POS, boardShape, fillOnce, fillRoster, fitMaps, isComplete, nextBenchKey, offShapeKeys, poolShape, rosterShape, shapeKeys, type FillCard, type FillShape,
 } from "@/lib/roster-fill";
@@ -347,8 +349,11 @@ async function main() {
    * splits; hitters' BA, GAP, POW, EYE and K likewise). Never for a save: the copy isn't owned.
    */
   for (const id of ASSUME_VARIANT) {
-    const base = owned.find((o) => o.cardId === id && !o.isVariant)?.ratings as Record<string, number> | undefined;
-    if (!base) { console.log(`!! --assume-variant ${id}: no base copy in the collection to scale`); continue; }
+    // A variant he'd buy outright, with no base of his to scale: the shop card's own splits, in the export's words.
+    const shopCard = byId.get(id), r0 = (shopCard?.ratings ?? {}) as Record<string, number>;
+    const base = (owned.find((o) => o.cardId === id && !o.isVariant)?.ratings as Record<string, number> | undefined)
+      ?? (shopCard ? Object.fromEntries((shopCard.isPitcher ? ARM_FACE_KEYS : FACE_KEYS).filter(([face, k]) => / v[LR]$/.test(face) && r0[k] != null).map(([face, k]) => [face, r0[k]])) : undefined);
+    if (!base) { console.log(`!! --assume-variant ${id}: no such card`); continue; }
     const scaled: Record<string, number> = { ...base };
     for (const [k, v] of Object.entries(base)) if (typeof v === "number" && /^(STU|CON|HRA|PBABIP|BA|GAP|POW|EYE|K) v[LR]$/.test(k)) scaled[k] = Math.round(v * 1.08);
     variants.set(id, scaled);
@@ -364,7 +369,7 @@ async function main() {
     for (const id of POOL_IDS) if (byId.has(id)) baseSet.add(id); else console.log(`!! --pool-ids ${id}: no such card`);
     console.log(`pool: exactly ${baseSet.size} listed cards (--pool-ids), base copies`);
   }
-  const ownedIds = POOL_IDS.length ? [...baseSet] : [...new Set([...owned.map((o) => o.cardId!), ...ASSUME_OWNED.filter((id) => byId.has(id))])];
+  const ownedIds = POOL_IDS.length ? [...baseSet] : [...new Set([...owned.map((o) => o.cardId!), ...[...ASSUME_OWNED, ...ASSUME_VARIANT].filter((id) => byId.has(id))])];
   const prices = shop
     ? new Map((await db.select({ cardId: cardSnapshots.cardId, ask: cardSnapshots.sellOrderLow })
         .from(cardSnapshots).where(eq(cardSnapshots.uploadId, shop.id))).map((p) => [p.cardId, p.ask]))
