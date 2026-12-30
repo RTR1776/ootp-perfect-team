@@ -1,0 +1,35 @@
+# Wednesday Night of the Living Deadball — Claude pick 2026-12-30 wed, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1920 --park Union Ground (Brooklyn) --park-year 1871 --min 40 --max 105 --card-year-min 1800 --card-year-max 1920 --size 26 --series deadballweekly --sp 4 --rp 5 --bats 17)
+R:C Frank Chance #87639
+R:1B Dave Orr #87720
+R:2B Eddie Collins (VAR) #87705
+R:3B Honus Wagner #87655
+R:SS Al Bridwell #87708
+R:LF Ed Delahanty #87371
+R:CF Jimmie Lyons (VAR) #87309
+R:RF Babe Ruth #87722
+L:C King Kelly #85153
+L:1B Dave Orr #87720
+L:2B Eddie Collins (VAR) #87705
+L:3B Honus Wagner #87655
+L:SS Joe Tinker #87637
+L:LF Ed Delahanty #87371
+L:CF Paul Hines #87716
+L:RF Babe Ruth #87722
+SP1 Walter Johnson #87738
+SP2 Cy Young (VAR) #86572
+SP3 Christy Mathewson #86697
+SP4 Mordecai Brown #87370
+CL Eddie Plank #86890
+RP1 John Clarkson #87741
+RP2 Noodles Hahn #87361
+RP3 Lady Baldwin #87750
+RP4 Rube Marquard #86891
+BN1 Abner Dalrymple #87718
+BN2 Larry Doyle #87496
+BN3 Birdie Cree #87753
+BN4 George Sisler #87362
+BN5 Jack Meyers #87358
+BN6 King Kelly #85153
+BN7 Harry Lord #87759
+BN8 Paul Hines #87716
+BN9 Joe Tinker #87637
