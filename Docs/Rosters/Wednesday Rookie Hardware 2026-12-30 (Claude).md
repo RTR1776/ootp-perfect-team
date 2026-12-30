@@ -1,6 +1,6 @@
 # Wednesday Rookie Hardware, built 2026-12-30 (Claude)
 
-Event 9100148. 742.1 runs against 696.6 for saved roster 2990. In: Rickey Henderson 105, Jacob Misiorowski 105, Yordan Alvarez 104. Out: Mickey Mantle 100, Andruw Jones 99, Harvey Haddix 101. A from-scratch build (6 starts) gave the same 26. Not saved to the app yet.
+Event 9100148. 742.1 runs against 696.6 for saved roster 2990. In: Rickey Henderson 105, Jacob Misiorowski 105, Yordan Alvarez 104. Out: Mickey Mantle 100, Andruw Jones 99, Harvey Haddix 101. A from-scratch build (6 starts) gave the same 26. Saved as roster 3044.
 
 ```
 --- lineup vs RHP ---   (name, value, bats, year, runs/700 PA on this board)
