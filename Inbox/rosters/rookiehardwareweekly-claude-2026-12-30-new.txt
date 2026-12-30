@@ -1,0 +1,36 @@
+# Wednesday Rookie Hardware — Claude pick 2026-12-30 new, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Coors Field --park-year 1995 --dh --min 40 --max 105 --card-types 3,9 --size 26 --series rookiehardwareweekly --sp 5 --rp 7 --bats 14)
+R:C William Contreras #87380
+R:1B George Brett #87025
+R:2B Eddie Collins (VAR) #87705
+R:3B Kevin McGonigle #87494
+R:SS Brice Turang #87392
+R:LF Carl Yastrzemski #87129
+R:CF Rickey Henderson #85396
+R:RF Matt Kemp #87504
+R:DH Yordan Alvarez #87686
+L:C William Contreras #87380
+L:1B George Brett #87025
+L:2B Eddie Collins (VAR) #87705
+L:3B Kevin McGonigle #87494
+L:SS Trevor Story #87503
+L:LF Joe Medwick #87620
+L:CF Rickey Henderson #85396
+L:RF Matt Kemp #87504
+L:DH Edgar Martinez #86467
+SP1 Madison Bumgarner #87024
+SP2 Jacob Misiorowski #87608
+SP3 Orel Hershiser #83135
+SP4 Christy Mathewson #86697
+SP5 Don Larsen #87240
+CL Willie Hernandez #86914
+RP1 Greg Holland #87278
+RP2 Rollie Fingers #87688
+RP3 Corey Kluber #87409
+RP4 Gregg Olson (VAR) #86946
+RP5 Abner Uribe #87596
+RP6 Steve Howe #87478
+BN1 Joe Medwick #87620
+BN2 Edgar Martinez #86467
+BN3 Mike Piazza (VAR) #86463
+BN4 Trevor Story #87503
+BN5 Mauricio Dubon #87599
