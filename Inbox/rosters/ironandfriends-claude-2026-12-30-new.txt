@@ -1,0 +1,36 @@
+# Daily Iron & Friends OOTP Era Slots — Claude pick 2026-12-30 new, rebuilt from the catalogue's rules by current-rosters (--year 2013 --park Fenway Park --park-year 2013 --dh --card-year-min 1999 --card-year-max 2026 --slots P1,D1,G1,S1,B1,I21 --size 26 --series ironandfriends --sp 4 --rp 7 --bats 15)
+R:C Cal Raleigh #87281
+R:1B Ty Wigginton (VAR) #86086
+R:2B Ernie Clement #87244
+R:3B Chris Taylor (VAR) #87243
+R:SS Trevor Story #87503
+R:LF Chandler Simpson #87690
+R:CF Carlos Gomez #87418
+R:RF Matt Kemp #87504
+R:DH Cole Carrigg #87594
+L:C Cal Raleigh #87281
+L:1B Matt Davidson (VAR) #84666
+L:2B Danny Espinosa (VAR) #87519
+L:3B Ernie Clement #87244
+L:SS Trevor Story #87503
+L:LF Chris Taylor (VAR) #87243
+L:CF Carlos Gomez #87418
+L:RF Matt Kemp #87504
+L:DH Bill Hall #87200
+SP1 Jacob Misiorowski #87608
+SP2 Jose Quintana #87548
+SP3 Mike Mussina #87612
+SP4 James McDonald (VAR) #86384
+CL John Bale (VAR) #87234
+RP1 Joe Thatcher #87526
+RP2 Jake Bird #87752
+RP3 Randy Choate #87026
+RP4 Hector Carrasco (VAR) #83082
+RP5 Charlie Morton #87586
+RP6 Tyler Chatwood #87515
+BN1 Todd Walker (VAR) #87045
+BN2 Felix Pie #87554
+BN3 Bill Hall #87200
+BN4 Danny Espinosa (VAR) #87519
+BN5 Matt Davidson (VAR) #84666
+BN6 Jake Rogers #82407
