@@ -1,6 +1,6 @@
 # Wednesday 12-30: Ice to See You, Reflecting on 2026, Living Deadball (Claude)
 
-Built on collection 560 (12-29). Ice 557.0 -> 586.4, Deadball 546.9 -> 567.6, Reflecting 557.4 unchanged (saved 3047). NOT saved for Ice and Deadball.
+Built on collection 560 (12-29). Ice 557.0 -> 586.4, Deadball 546.9 -> 567.6, Reflecting 557.4 unchanged (saved 3047). Saved: Ice 3048, Deadball 3049.
 
 ## 542 Wednesday Ice to See You
 ```
