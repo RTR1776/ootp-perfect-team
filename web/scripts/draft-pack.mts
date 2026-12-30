@@ -1,0 +1,26 @@
+// Any draft from its event screen: draft-pack.mts CONFIG.json "picked ids" ROUNDKEY "Name 85;Name 84|id..."  (empty pack = the round's pool, top 14)
+// CONFIG: {name, year, park|null, dh, teams, mode, packSize, cardTypes?, liveTiers?, staff?, rounds:[{key,label,tier,groups?|"bat"|"any",keep,min?,max?}]} in the game's order; repeat a key for a repeated round.
+import { loadDraftFormat } from "@/lib/draft/load"; import { makeEngine, advise, teamPlan } from "@/lib/draft/engine"; import { ALL_GROUPS, keepFor } from "@/lib/draft/formats";
+import { readFileSync } from "node:fs";
+const [CFG,picks,key,pack]=process.argv.slice(2); const cfg=JSON.parse(readFileSync(CFG,"utf8")); const Y=cfg.year,P=cfg.park??"none";
+const bats=["C","1B","2B","3B","SS","LF","CF","RF","DH"]; const by=new Map<string,any>();
+for(const r of cfg.rounds){const g=r.groups==="bat"?bats:!r.groups||r.groups==="any"?ALL_GROUPS:r.groups; const e=by.get(r.key); if(e)e.count+=r.keep; else by.set(r.key,{key:r.key,label:r.label??r.key,tier:r.tier,groups:g,count:r.keep,pack:g.length===1?"fixed":"mixed",...(r.min?{valueMin:r.min}:{}),...(r.max?{valueMax:r.max}:{})});}
+const f:any={series:"draftpack",eventId:0,name:cfg.name,short:cfg.name,cards:cfg.rounds.reduce((a:number,r:any)=>a+r.keep,0),envYear:Y,dh:cfg.dh,teams:cfg.teams??128,mode:cfg.mode??"",ordered:true,stadium:cfg.park??undefined,packSize:cfg.packSize??12,confirmed:[],assumed:[],
+ floor:{default:60,SS:85,CF:90,"2B":85,RF:75},...(cfg.cardTypes?{cardTypes:cfg.cardTypes}:{}),...(cfg.liveTiers?{liveTiers:cfg.liveTiers}:{}),...(cfg.staff?{staff:cfg.staff}:{}),
+ rounds:[...by.values()],screens:cfg.rounds.map((r:any)=>({round:r.key,keep:r.keep}))};
+const d:any=await loadDraftFormat(f,{custom:{stadium:P==="none"?null:P}}); const E:any=makeEngine(d.cards,d.ctx);
+const team=picks.split(",").filter(Boolean).map(id=>E.cards.findIndex((c:any)=>c.id===+id)); if(team.includes(-1)) throw "bad pick";
+const rem:any=Object.fromEntries(f.rounds.map((r:any)=>[r.key,r.count])); for(const i of team){const c=E.cards[i];const r=f.rounds.find((r:any)=>r.tier===c.tier&&r.groups.includes(c.group)&&rem[r.key]>0);rem[r.key]--;}
+const norm=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").trim();
+const n=d.cards.length; const idx:number[]=[];
+for(const q of (pack??"").split(";").map(s=>s.trim()).filter(Boolean)){ const m=/^(.*?)(?: (\d+))?$/.exec(q)!; const h=/^\d+$/.test(q)?[E.cards.findIndex((c:any)=>c.id===+q)]:E.cards.slice(0,n).flatMap((c:any,i:number)=>norm(c.name).endsWith(norm(m[1]))&&(!m[2]||c.val===+m[2])?[i]:[]); if(h.length!==1) console.log("?? ",q,h.map((i:number)=>`${E.cards[i].id} ${E.cards[i].name} ${E.cards[i].val} ${E.cards[i].year} ${E.cards[i].group}`).join(" | ")||"NOT FOUND"); idx.push(...h); }
+const round=f.rounds.find((r:any)=>r.key===key); const a=advise(E,{format:f,team,rem,round,pack:idx,play:{packSize:f.packSize,screenSize:f.packSize} as any});
+console.log(`${Y} @ ${d.env.park} | typical ${a.typical?E.cards[a.typical.idx].name+" "+a.typical.score.toFixed(1):""} | cards ${n}`);
+const g=(c:any)=>Object.entries(c.pos).map(([k,v])=>k+v).join(" ");
+const base=teamPlan(E,team).value;
+a.rows.slice(0,idx.length||14).forEach((r:any)=>{const c=E.cards[r.idx];console.log(`${(r.delta>=0?"+":"")+r.delta.toFixed(1)}`.padStart(7),String(c.id),`${c.name} ${c.val} ${c.year}`.padEnd(30),c.hand,`vR ${c.runsR.toFixed(0)} vL ${c.runsL.toFixed(0)}`.padEnd(14),c.isPitcher?`stm${c.stamina}`:`${g(c)}${c.frame&&c.pos.C?` fr${c.frame}`:""}`,`| now +${(teamPlan(E,[...team,r.idx]).value-base).toFixed(1)} |`,r.use,c.other?`| other role ${c.other.role??"bat"} vR ${c.other.runsR.toFixed(1)} vL ${c.other.runsL.toFixed(1)} stm ${c.other.stamina??c.stamina}`:"");});
+if(+(process.env.PLAN||0)){const i=E.cards.findIndex((c:any)=>c.id===+process.env.PLAN!);const p=advise(E,{format:f,team,rem,round,pack:[i],play:{packSize:f.packSize,screenSize:f.packSize} as any}).baseline.plan;const sp=E.cards.slice(0,n).filter((c:any)=>c.tier==="Silver"&&c.role==="SP").map((c:any)=>c.runsR).sort((a:number,b:number)=>b-a);console.log("plan SP",p.rotation.map((i:number)=>E.cards[i]?.name+" "+E.cards[i]?.runsR.toFixed(1)).join(", "),"| silver SP quantiles",[.1,.25,.4,.5].map(q=>sp[Math.floor(q*sp.length)].toFixed(1)).join(" / "));}
+if(team.length>10){const p=teamPlan(E,team);const nm=(i:number)=>i<0?"-":E.cards[i].name;console.log("R",p.R.map(nm).join(", "),"\nL",p.L.map(nm).join(", "),"\nSP",p.rotation.map(nm).join(", "),"\nRP",p.pen.map(nm).join(", "),"\nBN",p.bench.map(nm).join(", "));}
+// TRI=k: the best k-card sets from the pack for the team as it stands
+if(process.env.TRI){const res:any[]=[];const K=+process.env.TRI!;const go=(st:number,cur:number[])=>{if(cur.length===K){res.push([teamPlan(E,[...team,...cur]).value,cur]);return;}for(let k=st;k<idx.length;k++)go(k+1,[...cur,idx[k]]);};go(0,[]);res.sort((a,b)=>b[0]-a[0]);for(const [v,c] of res.slice(0,12))console.log((v-res[0][0]).toFixed(1),c.map((i:number)=>E.cards[i].name).join(" + "));const p=teamPlan(E,[...team,...res[0][1]]);const nm=(i:number)=>i<0?"-":E.cards[i].name;console.log("R",Array.from(p.R).map(nm).join(", "),"\nL",Array.from(p.L).map(nm).join(", "),"\nBN",p.bench.map(nm).join(", "));}
+process.exit(0);
