@@ -1,0 +1,35 @@
+# Daily Low Gold Only — Claude pick 2026-12-30-scratch2, rebuilt from the catalogue's rules by current-rosters (--format BO5 --year 1948 --park Fenway Park --park-year 1945 --min 80 --max 84 --variant-cap 8 --size 26 --series lowgoldonly --sp 4 --rp 6 --bats 16)
+R:C Dillon Dingler #87396
+R:1B Emil Morales (VAR) #84756
+R:2B Marcus Semien (VAR) #86744
+R:3B Nolan Arenado #86792
+R:SS Tim Anderson (VAR) #87523
+R:LF Christian Yelich #87566
+R:CF Juan Pierre #87236
+R:RF Branch Russell #87172
+L:C Josh Gibson #86898
+L:1B Emil Morales (VAR) #84756
+L:2B Anderson Pryor #87230
+L:3B Nolan Arenado #86792
+L:SS Joe Tinker #87637
+L:LF Alfonso Soriano #86745
+L:CF Henry Bolte #87422
+L:RF Jeff Francoeur (VAR) #86300
+SP1 CC Sabathia #87182
+SP2 Dave Ferriss #87323
+SP3 Jerry Koosman #86995
+SP4 Andy Cooper #87682
+CL Steve Bedrosian (VAR) #82667
+RP1 Rollie Fingers #87688
+RP2 Jim Golden #87746
+RP3 Tyler Rogers #82512
+RP4 Andrew Cashner #87695
+RP5 Steve Howe #87478
+BN1 Joe Tinker #87637
+BN2 Charles Johnson #86365
+BN3 Jeff Francoeur (VAR) #86300
+BN4 Henry Bolte #87422
+BN5 Josh Gibson #86898
+BN6 Joey Votto (VAR) #87275
+BN7 Anderson Pryor #87230
+BN8 Alfonso Soriano #86745
