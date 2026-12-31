@@ -14,7 +14,7 @@ test("the objective weighs boards by LHP share, prices gloves in runs, and disco
   const pool = [card(1, false, ["SS", 120]), card(2, false, ["SS", 80]), card(3, true), card(4, true), card(5, false)];
   const runsR = new Map([[1, 10], [2, 20], [3, 8], [4, 6], [5, 4]]);
   const runsL = new Map([[1, 12], [2, 22], [3, 8], [4, 6], [5, 4]]);
-  const o = rosterObjective(pool, { shape, runsR, runsL, lhpShare: 0.4, rpWeight: 0.31, benchWeight: 0.1 });
+  const o = rosterObjective(pool, { shape, runsR, runsL, lhpShare: 0.4, rpWeight: 0.31, benchWeight: 0.1, benchField: 0 });
   const board = { "R:SS": 1, "R:DH": 2, "L:SS": 1, "L:DH": 2, SP1: 3, CL: 4, BN1: 5 };
   const glove = fieldingRuns("SS", 120);
   const expect = 0.6 * (10 + glove + 20) + 0.4 * (12 + glove + 22) + 8 + 0.31 * 6 + 0.1 * 4;
@@ -52,10 +52,11 @@ test("the pen tilts mildly to its best arm (CL first) and a big bench shares the
   assert.ok(Math.abs(t5.reduce((a, b) => a + b, 0) - 5) < 1e-9, "mean 1");
   assert.ok(t5[0] > t5[4] && t5[0] < 1.5, `mild tilt on batters alone ${t5.map((x) => x.toFixed(2))}`);
   assert.deepEqual(penTilt(2), [1, 1]);
-  const pool = [card(1, false), card(2, false), card(3, false), card(4, false), card(5, false), card(6, false), card(7, false)];
-  const runs = new Map(pool.map((c) => [c.cardId, 10]));
-  const bench = (n: number): FillShape => ({ lineupPos: [], spKeys: [], rpKeys: [], benchKeys: Array.from({ length: n }, (_, i) => `BN${i + 1}`), bats: n });
-  const score = (n: number) => rosterObjective(pool, { shape: bench(n), runsR: runs, runsL: runs, benchWeight: 0.1 }).objective(Object.fromEntries(Array.from({ length: n }, (_, i) => [`BN${i + 1}`, i + 1])));
+  const pool = [card(1, false), card(2, false), card(3, false), card(4, false), card(5, false), card(6, false), card(7, false), card(8, false)];
+  // 8 is the lineup, worth nothing, so the score is the bench's.
+  const runs = new Map(pool.map((c) => [c.cardId, c.cardId === 8 ? 0 : 10]));
+  const bench = (n: number): FillShape => ({ lineupPos: ["DH"], spKeys: [], rpKeys: [], benchKeys: Array.from({ length: n }, (_, i) => `BN${i + 1}`), bats: n + 1 });
+  const score = (n: number) => rosterObjective(pool, { shape: bench(n), runsR: runs, runsL: runs, benchWeight: 0.1 }).objective({ "R:DH": 8, "L:DH": 8, ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`BN${i + 1}`, i + 1])) });
   assert.ok(Math.abs(score(2) - 2 * 0.1 * 10) < 1e-9, "a small bench keeps 0.1 a bat");
   assert.ok(Math.abs(score(7) - BENCH_SLOTS * 10) < 1e-9, "seven bats share the bench's 0.33 slots");
 });
@@ -178,4 +179,39 @@ test("a weak catcher started against left-handers doesn't dodge the rest charge"
   const both = o.objective({ "R:C": 1, "L:C": 1, BN1: 2 });
   const platoon = o.objective({ "R:C": 1, "L:C": 2, BN1: 3 });
   assert.ok(both > platoon, `${both} vs ${platoon}`);
+});
+
+test("the bench's innings in the field go to its best glove at each spot, on each board", async () => {
+  const { BENCH_FIELD_SLOTS, BENCH_SLOTS } = await import("./roster-objective");
+  // 1 starts at short and 2 at DH; 3 is a bat with no glove, 4 the same bat's weaker cousin with one.
+  const pool = [card(1, false, ["SS", 120]), card(2, false), card(3, false), card(4, false, ["SS", 100])];
+  const runs = new Map([[1, 10], [2, 20], [3, 4], [4, 0]]);
+  const sh: FillShape = { lineupPos: ["SS", "DH"], spKeys: [], rpKeys: [], benchKeys: ["BN1"], bats: 3 };
+  const board = (bn: number) => ({ "R:SS": 1, "R:DH": 2, "L:SS": 1, "L:DH": 2, BN1: bn });
+  const at = (benchField?: number) => rosterObjective(pool, { shape: sh, runsR: runs, runsL: runs, lhpShare: 0.3, benchWeight: 0.1, benchField }).objective;
+  const off = at(0), on = at();
+  assert.ok(off(board(3)) > off(board(4)), "on the bat alone the gloveless bat wins the seat");
+  const share = (BENCH_FIELD_SLOTS * 0.1) / BENCH_SLOTS;
+  assert.ok(Math.abs(on(board(4)) - off(board(4)) - share * fieldingRuns("SS", 100)) < 1e-9, "one spot, one bench man's share");
+  assert.ok(Math.abs(on(board(3)) - off(board(3)) - share * fieldingRuns("SS", 1)) < 1e-9, "nobody who can play it: the scale's bottom");
+  assert.ok(on(board(4)) > on(board(3)), "with the glove counted the utility man wins it");
+  // No bench weight, no bench innings.
+  const none = (bf?: number) => rosterObjective(pool, { shape: sh, runsR: runs, runsL: runs, benchWeight: 0, benchField: bf }).objective(board(4));
+  assert.equal(none(), none(0));
+});
+
+test("a bench bat is paid against each hand by how much of it the field throws", () => {
+  // 3 hits right-handers, 4 hits left-handers, by the same margin.
+  const pool = [card(1, false), card(3, false), card(4, false)];
+  const runsR = new Map([[1, 30], [3, 10], [4, -10]]), runsL = new Map([[1, 30], [3, -10], [4, 10]]);
+  const sh: FillShape = { lineupPos: ["DH"], spKeys: [], rpKeys: [], benchKeys: ["BN1"], bats: 2 };
+  const edge = (lhpShare: number) => {
+    const o = rosterObjective(pool, { shape: sh, runsR, runsL, lhpShare, benchWeight: 0.1 });
+    return o.objective({ "R:DH": 1, "L:DH": 1, BN1: 3 }) - o.objective({ "R:DH": 1, "L:DH": 1, BN1: 4 });
+  };
+  assert.ok(Math.abs(edge(0.3) - 0.1 * (0.7 * 20 - 0.3 * 20)) < 1e-9);
+  assert.ok(Math.abs(edge(0.64) - 0.1 * (0.36 * 20 - 0.64 * 20)) < 1e-9, "in a field that throws left-handers the other bat wins the seat");
+  // A platoon: the bench man starts against left-handers, so against them it is the vs-RHP starter who sits.
+  const p = rosterObjective(pool, { shape: sh, runsR, runsL, lhpShare: 0.3, benchWeight: 0.1 });
+  assert.ok(Math.abs(p.objective({ "R:DH": 3, "L:DH": 4, BN1: 4 }) - (0.7 * 10 + 0.3 * 10 + 0.1 * (0.7 * -10 + 0.3 * -10))) < 1e-9);
 });

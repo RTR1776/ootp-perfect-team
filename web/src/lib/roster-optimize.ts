@@ -173,6 +173,8 @@ const usable = (c: FillCard, rules: RosterRules) => (c.variant ? c.variantOwned 
  * cost to clear a starter's floor buys a starter.
  */
 export const CAP_BACKUP_FLOOR = 60;
+/** How far over the cap's floor value a bench glove still counts as cheap (cheapGloves). */
+export const CHEAP_GLOVE = 3;
 
 /** The glove floor a backup at `pos` must clear: the starter's floor, capped at CAP_BACKUP_FLOOR in a cap or slots event. */
 export function backupFloorAt(rules: RosterRules, posFloor: PosFloor | undefined, pos: string): number {
@@ -380,6 +382,12 @@ export function optimizeRoster(
     const rank = o.pairMoves.rank;
     for (const b of backupPos) [...b.can].sort((x, y) => rank(`R:${b.pos}`, y) - rank(`R:${b.pos}`, x)).slice(0, 10).forEach((c) => keepIds.add(c.cardId));
   }
+  // The best gloves at the cap's floor (within CHEAP_GLOVE points), a position each: the last bench seats'
+  // likeliest cards now a bench is paid for its glove, and ones no list ranked on the bat would hold.
+  const capFloor = capFloorValue(pool, rules);
+  const cheapGloves = capFloor == null ? [] : [...new Set(backupPos.map((b) => b.can.filter((c) => c.val != null && c.val <= capFloor + CHEAP_GLOVE)
+    .sort((x, y) => (y.ratings[`Pos Rating ${b.pos}`] ?? 0) - (x.ratings[`Pos Rating ${b.pos}`] ?? 0))[0]).filter((c) => c != null))];
+  for (const c of cheapGloves) keepIds.add(c.cardId);
   const missing = (sl: FillResult) => missingBackups(sl, byId, backupPos);
   // Long men, the same way: a pen with none needs two swaps to reach two, which a
   // legality rule can't climb (the Live events of 10-05 kept seven 15-stamina relievers).
@@ -459,7 +467,7 @@ export function optimizeRoster(
         const frontier: FillCard[] = [];
         let best = -Infinity;
         for (const c of byPrice) { const r = pm.rank(k, c); if (r > best) { frontier.push(c); best = r; } }
-        return [k, [...new Map([...byPrice.slice(0, pm.bCheapest), ...frontier].map((c) => [c.cardId, c])).values()]];
+        return [k, [...new Map([...byPrice.slice(0, pm.bCheapest), ...frontier, ...(/^BN\d/.test(k) ? cheapGloves : [])].map((c) => [c.cardId, c])).values()]];
       }))
     : null;
 
