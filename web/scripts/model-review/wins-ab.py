@@ -13,6 +13,8 @@ harness reads the exports in git (36 cap exports and six PTCS 7 Championship bra
 Both builds are scored with production's team weights by era band (the frame of endtoend.py), win% r
 within each export, over 40 export half-samples. "off" is the first build, "on" the second. The bar
 for a pricing change is 37 of 40 on the whole score.
+--since=YYYY-MM-DD adds rows for events played before and since that day; --any-rules also keeps the exports whose
+cap or slots rules are not on file (both builds price them on the straight bat line, some at a later format's year).
 
 A change to bats can also widen or narrow the offence term, and the team weights were tuned beside
 the old one, so two more reads separate shape from scale: (a) the new offence term rescaled to the old
@@ -44,9 +46,12 @@ def load(d):
     return {(t["unit"], t["org"]): t for t in json.load(open(f"{d}/teams.json")) if t["kind"] == "tour" and t["W"] + t["L"] > 0}
 
 
-if len(sys.argv) < 3:
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if len(args) < 2:
     sys.exit(__doc__)
-O, N = load(sys.argv[1]), load(sys.argv[2])
+SINCE = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--since=")), None)
+ANY_RULES = "--any-rules" in sys.argv[1:]
+O, N = load(args[0]), load(args[1])
 shared = sorted(set(O) & set(N))
 def rule_key(t):
     return t.get("constraintFormat"), t.get("constraintSource"), t.get("runDay"), t["year"]
@@ -73,12 +78,13 @@ for unit in sorted({k[0] for k in shared}):
         continue
     if next(iter(ro))[0] not in known:
         unresolved += 1
-        continue
+        if not ANY_RULES:
+            continue
     eligible.add(unit)
 keys = [k for k in shared if k[0] in eligible]
 not_paired = set(units_off) ^ set(units_on)
-print(f"{len(keys)} comparable team-events in {len(eligible)} known-format exports; "
-      f"excluded {unresolved} unresolved/legacy, {mismatched} mismatched, {len(not_paired)} unpaired exports")
+print(f"{len(keys)} comparable team-events in {len(eligible)} {'exports, rules known or not' if ANY_RULES else 'known-format exports'}; "
+      f"{'kept' if ANY_RULES else 'excluded'} {unresolved} unresolved/legacy; excluded {mismatched} mismatched, {len(not_paired)} unpaired exports")
 if not keys:
     sys.exit("No comparable known-format events. Rebuild both sides with archive-format metadata.")
 print("Retrospective: final rosters, PA/BF and field handedness are from the completed events, "
@@ -152,6 +158,13 @@ for form, label in (("cap", "cap events"), ("slots", "slots events"), ("cap+slot
     m = formats == form
     if m.any():
         groups.append((m, label))
+
+# A change fitted on results up to a date has only the events after it as a blind test.
+if SINCE:
+    days = np.array([O[k].get("runDay") or "" for k in keys])
+    for m, label in (((days != "") & (days < SINCE), f"before {SINCE}"), (days >= SINCE, f"since {SINCE}"), (days == "", "no date on file")):
+        if m.any():
+            groups.append((m, label))
 
 print("whole score (bats + gloves + framing + arms, production weights):")
 for m, l in groups:

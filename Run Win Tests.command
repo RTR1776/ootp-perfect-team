@@ -81,7 +81,10 @@ if ! (
   python3 scripts/model-review/wins-ab.py "$TMP/straight" "$TMP/now" || exit 1
   echo
   echo "=== 3. Challenger V5: off = card prices without it (before 12-18), on = with it. Card prices only: its track-record blend, glove range premium and pen fatigue are not in this test."
-  python3 scripts/model-review/wins-ab.py "$TMP/prev5" "$TMP/now"
+  python3 scripts/model-review/wins-ab.py --since=2026-12-18 "$TMP/prev5" "$TMP/now" || exit 1
+  echo
+  echo "=== 4. Challenger V5 again, on every export, rules known or not. A check on test 3, not the verdict."
+  python3 scripts/model-review/wins-ab.py --since=2026-12-18 --any-rules "$TMP/prev5" "$TMP/now"
 ) > "$OUT" 2>&1; then
   tail -15 "$OUT"
   close 1
@@ -89,7 +92,7 @@ fi
 
 echo
 echo "What decides it: the whole team score on every export (ALL), then by how the event rations cards:"
-awk '/^=== /{print "  " $0} /^whole score/{w=1; next} /^the offence term/{w=0} w && /^ +(ALL|cap events|slots events|cap [+] slots events|no cap, no slots) /{print "  " $0}' "$OUT"
+awk '/^=== /{print "  " $0} /^whole score/{w=1; next} /^the offence term/{w=0} w && /^ +(ALL|before [0-9-]+|since [0-9-]+|cap events|slots events|cap [+] slots events|no cap, no slots) /{print "  " $0}' "$OUT"
 echo
 echo "Full result: Tourney Data/Win Tests/$(basename "$OUT")"
 echo "Keep raw exports local; share only a reviewed summary of the comparison."

@@ -4,7 +4,12 @@
 
 ## Findings so far
 
-1. **Challenger V5 has never been shown to beat the model it replaced.** Default since 12-18 (commit a5565a1); its data was private and the last win test on the archive is 11-22. V5 off against on, 3,580 teams in 42 events, within-event correlation (200 event resamples, 95% range):
+0. **The archive's answer, 12-30 22:13 (`Tourney Data/Win Tests/win-tests-2026-12-30.txt`; 206 exports with known rules, 16,872 team-events). It overrides the V5 readings in 1 and 2.**
+   - V5's card prices **pass: better in 39 of 40** (0.3630 off, 0.3645 on). Ahead in every era and format group, by 0.0008 to 0.0049; on caps 36 of 40. Up to 1945 the gain is all pitching: its bats alone are worse there, 0 of 40. V5 stays on.
+   - Arms by throwing hand: 40 of 40 (+0.0006). No-cap, no-slots events alone 7 of 40.
+   - Curved bats: 37 of 40 (+0.0012), exactly the bar; it was 40 of 40 on 950 exports on 11-22.
+   - Two limits. 1,027 of 1,233 exports were left out because their rules are not on file for the day they ran. And V5's curves were learned from tournament results before 12-18, so some of the 206 are not a blind test. `wins-ab.py --since=2026-12-18` and `--any-rules` answer both; `Run Win Tests.command` runs them (test 3's date rows, test 4).
+1. **Challenger V5 had never been shown to beat the model it replaced** (first read, 42 exports in git; superseded by 0). Default since 12-18 (commit a5565a1); its data was private and the last win test on the archive is 11-22. V5 off against on, 3,580 teams in 42 events, within-event correlation (200 event resamples, 95% range):
    - run differential, production weights: 0.4525 off, 0.4524 on (−0.0030 to +0.0022). No gain.
    - relievers against runs allowed: 0.3816 off, 0.3757 on (−0.0121 to −0.0013). Worse.
    - bats against runs scored: 0.3454 off, 0.3424 on (−0.0058 to −0.0002). Slightly worse.
