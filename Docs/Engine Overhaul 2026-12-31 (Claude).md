@@ -100,6 +100,14 @@ A second reader rebuilt the evidence for the five biggest gains and swept all 74
 
 ## 7. Every live roster, rebuilt but not saved
 
+All 74 current events were rebuilt on the final code with Speaker and Marte owned. All 74 are legal and proven. Against the saved rosters,
+scored exactly as saved: +4 to +83 runs, median +23. From new players alone the median is +19; the rest is the same men in a better order.
+Largest from new players: Nightmare Cap +80, Low Gold Cap +44, Star-Spangled Negro Leagues +43, Silver and Gold Cap +39, Bronze Rookie
+All-Stars +38. Under 5, so ties: Tuesday Live, Live Iron, Low Bronze Only, Rookie Hardware, Live Silver.
+
+These are the app's own runs, part of them from the new prices, and not results. Nightmare Cap is the warning: its 12-17 rebuild also claimed
+about +86 and then went out early on 12-18. Nothing is saved until L.J. says so.
+
 ## Still open
 
 - The archive's own verdict on the record change and on V5: L.J. reruns `Run Win Tests.command` on the Mac.
