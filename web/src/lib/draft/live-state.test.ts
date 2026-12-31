@@ -12,6 +12,8 @@ test("a round that keeps 2: the pack stays up after the first pick and clears af
   assert.deepEqual(s2.picks, [2, 4]);
   assert.deepEqual(s2.pack, [], "the round's last pick clears it");
   assert.equal(s2.round, null);
+  assert.deepEqual([...s2.shown!].sort(), [1, 2, 3, 4], "all four cards of the pack count as shown");
+  assert.deepEqual(withPick({ ...s2, pack: [] }, 9, 2).shown, s2.shown, "a card taken off the board shows nothing new");
 });
 
 test("keep 1, a card not in the pack, or a pack with nothing left: the pick clears the pack", () => {

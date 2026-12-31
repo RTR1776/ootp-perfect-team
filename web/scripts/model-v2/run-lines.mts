@@ -9,7 +9,7 @@ import { referenceFits } from "@/lib/analytics/env-fit"; import { eraFor, parkFo
 import { parseLeagueExport } from "@/lib/ingest/league"; import { scanForJimBeaters } from "@/lib/ingest/jim";
 const dir = `../${process.env.MV2_TOURDIR ?? "Tourney Data/Cap Exports"}`;
 const runDay = new Map<number, string>();
-for (const d of ["../Tourney Data", "../Archive/dumps"]) if (existsSync(d)) for (const f of readdirSync(d).filter(isCompetitiveDumpFile)) for (const e of parseDump(readFileSync(`${d}/${f}`, "utf8"))?.events ?? []) if (e.start > 0) runDay.set(Number(e.id), chicagoDay(new Date(e.start * 1000)));
+for (const d of ["../Tourney Data", "../Archive/dumps"]) if (existsSync(d)) for (const f of readdirSync(d).filter(isCompetitiveDumpFile)) for (const e of parseDump(readFileSync(`${d}/${f}`, "utf8"))?.events ?? []) if (e.start > 0) runDay.set(Number(e.id), chicagoDay(new Date(e.start * 1000)) ?? "");
 const rowsOf = (r: any): any[] => (Array.isArray(r) ? r : r.rows ?? []);
 const tours = rowsOf(await db.execute(sql`select series, slot, env_year y, stadium, restrictions->'previousFormat' prev, restrictions->>'formatSince' since from tournaments where series is not null`));
 const by = new Map<string, any[]>(); for (const t of tours) by.set(t.series, [...(by.get(t.series) ?? []), t]);

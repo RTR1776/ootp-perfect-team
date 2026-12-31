@@ -38,7 +38,7 @@ import { fieldingRuns, framingRuns } from "@/lib/analytics/fielding";
 import { LJ_FLOOR, posFloorAt, type PosFloor } from "@/lib/pos-floor";
 import { penTilt, PITCHER_BAT_RUNS, rotationTilt, STARTER_PA_SHARE, staffStaminaRuns } from "@/lib/roster-objective";
 import type { Tier } from "@/lib/tiers";
-import { inBand, pricedPack, stepsLeft, type DraftFormat, type DraftGroup, type PackKind, type Remaining, type RoundKind } from "@/lib/draft/formats";
+import { ALL_GROUPS, inBand, pricedPack, stepsLeft, type DraftFormat, type DraftGroup, type PackKind, type Remaining, type RoundKind } from "@/lib/draft/formats";
 
 export const FIELD = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"] as const;
 export type FieldPos = (typeof FIELD)[number];
@@ -73,6 +73,8 @@ export interface DraftCard {
    * the 1B and a starter at once. Never a card of its own to draft.
    */
   other?: DraftCard;
+  /** What it did in this draft's own exports: PA or batters faced, and runs per 700 on the scale of runsR (an arm's are runs allowed, saved). */
+  here?: { n: number; runs: number };
   /** Share of the field's full teams that drafted it (scripts/draft-study.ts). */
   share?: number;
   /**
@@ -560,15 +562,28 @@ export interface ExpectedPick { idx: number; ev: number; group: DraftGroup }
  * near the expected gain, and picking among them by a hair would move the
  * team's needs, and every round after, at random.
  */
-function expectedFrom(E: Engine, pool: readonly number[], plan: Plan, n: number): { idx: number; ev: number } | null {
+function expectedFrom(E: Engine, pool: readonly number[], plan: Plan, n: number, mix: Partial<Record<DraftGroup, number>> | null = null): { idx: number; ev: number } | null {
   if (!pool.length) return null;
-  const scored = pool.map((i) => ({ i, g: quickGain(E, i, plan) })).sort((a, b) => b.g - a.g || a.i - b.i);
+  const chance = mix ? dealChances(E, pool, n, mix) : null;
+  const scored = pool.map((i, k) => ({ i, g: quickGain(E, i, plan), q: chance ? chance[k] : 0 })).sort((a, b) => b.g - a.g || a.i - b.i);
   const P = scored.length;
   const share = new Map<DraftGroup, { gp: number; p: number }>();
   let ev = 0;
   if (n >= P) {
     ev = scored[0].g;
     share.set(E.cards[scored[0].i].group, { gp: ev, p: 1 });
+  } else if (mix) {
+    // The best card dealt: each in turn, when no better one was.
+    let none = 1;
+    for (const s of scored) {
+      const p = none * s.q, g = E.cards[s.i].group;
+      ev += p * s.g;
+      const cur = share.get(g) ?? { gp: 0, p: 0 };
+      cur.gp += p * s.g; cur.p += p;
+      share.set(g, cur);
+      none *= 1 - s.q;
+      if (none < 1e-6) break;
+    }
   } else {
     let p = n / P;
     for (let k = 1; k <= P - n + 1; k++) {
@@ -604,9 +619,56 @@ export interface PlayOptions {
    * the best of 12 and a "pick 2 of 12" round about the best of 8 a pick.
    */
   screenSize?: number;
+  /** Deal mixed packs evenly from the card pool, as before 12-31 (tests and scripts/draft-sim.mts only). */
+  evenDeal?: boolean;
+  /**
+   * How many times to finish the draft on dealt packs before ranking the cards on offer (dealtFinishes). Unset: the one expected
+   * play-out (playOut), which scripts/draft-sim.mts puts about 20 runs a team behind on the same packs.
+   */
+  deals?: number;
+  /** Cards of each position the packs still hold (PACK_MIX less what the draft has shown), when packs were entered. */
+  mix?: Partial<Record<DraftGroup, number>>;
 }
 
+/** Finishes per read on the live page: the top card's lead is steady to about a run, in a few tenths of a second. */
+export const DEALS = 40;
+
 export const kindOf = (r: RoundKind, o: PlayOptions): PackKind => o.packKinds?.[r.key] ?? r.pack;
+
+/**
+ * What a mixed pack holds, by position: the draft screen's "Positions Seen/Total" deals 12 of each fielding spot, 30 SP and 30 RP
+ * over the 5L's 13 packs of 12 (L.J.'s screen, 12-31). Drawing evenly from the card pool instead dealt 48 starters and 16
+ * relievers. A listed DH comes in the first basemen's share.
+ */
+export const PACK_MIX: Record<DraftGroup, number> = { C: 12, "1B": 12, "2B": 12, "3B": 12, SS: 12, LF: 12, CF: 12, RF: 12, DH: 0, SP: 30, RP: 30 };
+const mixGroup = (g: DraftGroup): DraftGroup => (g === "DH" ? "1B" : g);
+
+/** Each pool card's chance of being in a mixed pack of n: its position's share of the pack over the cards at that position. */
+export function dealChances(E: Engine, pool: readonly number[], n: number, mix: Partial<Record<DraftGroup, number>> = PACK_MIX): Float64Array {
+  const count = new Map<DraftGroup, number>();
+  for (const i of pool) { const g = mixGroup(E.cards[i].group); count.set(g, (count.get(g) ?? 0) + 1); }
+  let total = 0;
+  for (const g of count.keys()) total += mix[g] ?? 0;
+  return Float64Array.from(pool, (i) => { const g = mixGroup(E.cards[i].group); return total > 0 ? Math.min(1, (n * (mix[g] ?? 0)) / total / count.get(g)!) : Math.min(1, n / pool.length); });
+}
+
+/**
+ * What the packs to come still hold by position: PACK_MIX over the whole draft, less the cards shown so far (`shown`, card indices
+ * from the packs typed in) and a like share for packs that were not. Undefined where the draft's rounds are not all mixed packs.
+ */
+export function mixLeft(E: Engine, f: DraftFormat, shown: readonly number[], picksMade: number, size: number): PlayOptions["mix"] {
+  if (!f.screens?.length || !shown.length || f.rounds.some((r) => r.pack !== "mixed" || r.groups.length < ALL_GROUPS.length)) return undefined;
+  const all = Object.values(PACK_MIX).reduce((a, b) => a + b, 0), scale = (f.screens.length * size) / all;
+  let done = 0;
+  for (let left = picksMade; done < f.screens.length && left >= f.screens[done].keep; done++) left -= f.screens[done].keep;
+  const blind = Math.max(0, done * size - shown.length) / all;
+  const out: Partial<Record<DraftGroup, number>> = {};
+  for (const [g, n] of Object.entries(PACK_MIX) as [DraftGroup, number][]) out[g] = n * (scale - blind);
+  for (const i of shown) { const g = mixGroup(E.cards[i].group); out[g] = out[g]! - 1; }
+  // A count typed a card or two over a position's share leaves a little of it, never none.
+  for (const g of Object.keys(out) as DraftGroup[]) if (PACK_MIX[g]) out[g] = Math.max(0.5, out[g]!);
+  return out;
+}
 
 /** One round's expected pick for this team: a pick-a-position round takes the group with the best expected pack. */
 export function expectedPick(E: Engine, r: RoundKind, plan: Plan, taken: ReadonlySet<string | number>, o: PlayOptions, n = o.packSize): ExpectedPick | null {
@@ -618,7 +680,7 @@ export function expectedPick(E: Engine, r: RoundKind, plan: Plan, taken: Readonl
     }
     return best;
   }
-  const e = expectedFrom(E, poolOf(E, r, r.groups, taken), plan, n);
+  const e = expectedFrom(E, poolOf(E, r, r.groups, taken), plan, n, kindOf(r, o) === "mixed" && !o.evenDeal ? o.mix ?? PACK_MIX : null);
   return e ? { ...e, group: E.cards[e.idx].group } : null;
 }
 
@@ -694,6 +756,93 @@ export function playOut(E: Engine, f: DraftFormat, team0: readonly number[], rem
   return { team, plan, expected, value };
 }
 
+/* ------------------------------------------------------ dealt finishes */
+
+/** One of the draft's packs still to come: its round, the cards it shows and the cards kept from it. */
+export interface Deal { r: RoundKind; size: number; keep: number }
+
+/**
+ * The packs still to come after the one on screen (`rem` counts the pick on screen), and the picks left on that one. A format with
+ * the game's round list deals each screen whole; without one, each pick left is a pack of its own at o.packSize.
+ */
+export function dealsLeft(f: DraftFormat, rem: Remaining, o: PlayOptions, onScreen: string | null): { left: number; deals: Deal[] } {
+  const deals: Deal[] = [];
+  if (o.screenSize && f.screens) {
+    const byKey = new Map(f.rounds.map((r) => [r.key, r])), need = new Map(Object.entries(rem).map(([k, v]) => [k, Math.max(0, v)]));
+    for (let k = f.screens.length - 1; k >= 0; k--) {
+      const s = f.screens[k], r = byKey.get(s.round), n = Math.min(s.keep, need.get(s.round) ?? 0);
+      if (!r || n <= 0) continue;
+      need.set(s.round, need.get(s.round)! - n);
+      deals.unshift({ r, size: o.screenSize, keep: n });
+    }
+  } else for (const r of playOrder(f, rem, o)) deals.push({ r, size: o.packSize, keep: 1 });
+  if (!onScreen) return { left: 0, deals };
+  const at = deals.findIndex((d) => d.r.key === onScreen);
+  return at < 0 ? { left: 1, deals } : { left: deals[at].keep, deals: deals.filter((_, k) => k !== at) };
+}
+
+/** A small seeded generator (mulberry32), so the same state of a draft always reads the same. */
+export const seeded = (a: number) => (): number => {
+  a = (a + 0x6d2b79f5) | 0;
+  let x = Math.imul(a ^ (a >>> 15), 1 | a);
+  x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+  return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+};
+
+/** Deals packs the way the game does: a mixed pack by PACK_MIX (or what is left of it), a one-position pack evenly from that position. */
+export function dealer(E: Engine, o: PlayOptions, gone: ReadonlySet<string | number>, R: () => number): (r: RoundKind, size: number, group?: DraftGroup) => number[] {
+  const shelf = new Map<string, { pool: number[]; upto: Float64Array }>();
+  return (r, size, group) => {
+    const key = `${r.key}|${group ?? ""}`;
+    let s = shelf.get(key);
+    if (!s) {
+      const pool = poolOf(E, r, group ? [group] : r.groups, gone);
+      const w = !group && kindOf(r, o) === "mixed" && !o.evenDeal ? dealChances(E, pool, size, o.mix ?? PACK_MIX) : new Float64Array(pool.length).fill(1);
+      let sum = 0;
+      shelf.set(key, s = { pool, upto: w.map((x) => (sum += x)) });
+    }
+    const { pool, upto } = s, P = pool.length;
+    if (P <= size) return [...pool];
+    const out: number[] = [], used = new Set<number>();
+    for (let tries = 0; out.length < size && tries < 20 * size; tries++) {
+      const x = R() * upto[P - 1];
+      let lo = 0, hi = P - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (upto[m] <= x) lo = m + 1; else hi = m; }
+      if (!used.has(lo)) { used.add(lo); out.push(pool[lo]); }
+    }
+    return out;
+  };
+}
+
+/** Finish a draft on dealt packs: from each, the card that adds most to the team as it then stands. */
+export function finishOn(E: Engine, team0: readonly number[], deals: readonly Deal[], deal: ReturnType<typeof dealer>, o: PlayOptions): { team: number[]; plan: Plan; got: Playout["expected"] } {
+  const team = [...team0], got: Playout["expected"] = [], have = takenOf(E, team), who = (i: number) => E.cards[i].player ?? E.cards[i].id;
+  let plan = teamPlan(E, team);
+  for (const d of deals) {
+    const open = kindOf(d.r, o) === "choose" ? expectedPick(E, d.r, plan, have, o, d.size)?.group : undefined;
+    let pack = deal(d.r, d.size, open);
+    for (let k = 0; k < d.keep; k++) {
+      pack = pack.filter((i) => !have.has(who(i)));
+      let best = -1, gain = -Infinity;
+      for (const i of pack) { const g = quickGain(E, i, plan); if (g > gain) { gain = g; best = i; } }
+      if (best < 0) break;
+      team.push(best); have.add(who(best)); got.push({ idx: best, round: d.r.key, ev: gain });
+      plan = teamPlan(E, team);
+    }
+  }
+  return { team, plan, got };
+}
+
+/** The team these picks finish as: with `deals`, the average value over that many dealt finishes and the finish nearest it; else playOut. */
+export function projectedFinish(E: Engine, f: DraftFormat, team: readonly number[], rem: Remaining, o: PlayOptions): Playout {
+  if (!o.deals) return playOut(E, f, team, rem, o);
+  const gone = takenOf(E, team), { deals } = dealsLeft(f, rem, o, null);
+  const ends = Array.from({ length: deals.length ? o.deals : 1 }, (_, m) => finishOn(E, team, deals, dealer(E, o, gone, seeded(7919 * (m + 1))), o));
+  const value = ends.reduce((s, e) => s + e.plan.value, 0) / ends.length;
+  const e = ends.reduce((b, x) => (Math.abs(x.plan.value - value) < Math.abs(b.plan.value - value) ? x : b));
+  return { team: e.team, plan: e.plan, expected: e.got, value };
+}
+
 /* ---------------------------------------------------------- the advice */
 
 export interface Candidate {
@@ -759,6 +908,70 @@ export interface AdviseInput {
 }
 
 export function advise(E: Engine, a: AdviseInput): Advice {
+  return a.play.deals ? adviseDealt(E, a, a.play.deals) : adviseExpected(E, a);
+}
+
+/** Rank the rows, and set each one's distance to the best other. */
+function finishRows(rows: Candidate[], typical: { score: number } | null): Candidate[] {
+  rows.sort((x, y) => y.score - x.score || x.idx - y.idx);
+  const top = rows[0]?.score ?? 0, second = rows[1]?.score ?? top;
+  for (const [k, r] of rows.entries()) {
+    r.delta = k === 0 ? top - second : r.score - top;
+    r.overTypical = typical ? r.score - typical.score : 0;
+  }
+  return rows;
+}
+
+/**
+ * What each card on offer adds to the team this draft ends with. The draft is finished `deals` times without the pack on screen, on
+ * packs dealt the way the game deals them, and each card is then put on every one of those teams. A card nobody would use adds
+ * about nothing; one that fills a spot the later rounds often leave open adds a lot. On identical packs (scripts/draft-sim.mts)
+ * drafting this way ends about 20 runs a team ahead of the expected play-out below.
+ */
+function adviseDealt(E: Engine, a: AdviseInput, deals: number): Advice {
+  const { round, play } = a;
+  const pack = a.pack ?? [], taken = takenOf(E, a.team);
+  const { deals: later } = dealsLeft(a.format, a.rem, play, round.key);
+  // A player on screen now is not met again in a later pack.
+  const gone = new Set([...taken, ...pack.map((i) => E.cards[i].player ?? E.cards[i].id)]);
+  const groupsOpen = a.group ? [a.group] : round.groups;
+  const pool = pack.length ? [...pack] : poolOf(E, round, groupsOpen, taken, true);
+  const screen = play.screenSize ?? play.packSize, choose = kindOf(round, play) === "choose" && !a.group;
+  const sum = new Float64Array(pool.length), quick = new Float64Array(pool.length), uses = pool.map(() => new Map<string, number>());
+  const byGroup = new Map<DraftGroup, number>(round.groups.map((g) => [g, 0]));
+  // One generator per finish, set by the finish alone: every pick of a draft reads the same later packs, so ranks move on what changed.
+  const ends = Array.from({ length: deals }, (_, m) => { const R = seeded(7919 * (m + 1)), deal = dealer(E, play, gone, R); return { ...finishOn(E, a.team, later, deal, play), deal }; });
+  let typicalSum = 0;
+  for (const e of ends) pool.forEach((i, k) => { quick[k] += e.plan.value + quickGain(E, i, e.plan); });
+  // The quick read misses a chain of moves, so the cards in play are put on each finished team exactly.
+  const exact = new Set(pack.length ? pool.keys() : [...pool.keys()].sort((x, y) => quick[y] - quick[x]).slice(0, a.exactCount ?? EXACT_CANDIDATES));
+  for (const e of ends) {
+    for (const k of exact) {
+      const p = teamPlan(E, [...e.team, pool[k]]), use = spotOf(E, p, pool[k]);
+      sum[k] += p.value;
+      uses[k].set(use, (uses[k].get(use) ?? 0) + 1);
+    }
+    if (choose) for (const g of round.groups) byGroup.set(g, byGroup.get(g)! + (expectedFrom(E, poolOf(E, round, [g], taken), e.plan, play.packSize)?.ev ?? 0));
+    else typicalSum += e.plan.value + e.deal(round, screen, a.group ?? undefined).reduce((b, i) => Math.max(b, quickGain(E, i, e.plan)), 0);
+  }
+  const groups: Advice["groups"] = [];
+  const base = ends.reduce((s, e) => s + e.plan.value, 0) / deals, mid = ends[0].plan;
+  if (choose) {
+    for (const [group, v] of byGroup) groups.push({ group, ev: v / deals, delta: 0, idx: expectedFrom(E, poolOf(E, round, [group], taken), mid, play.packSize)?.idx ?? -1 });
+    groups.sort((x, y) => y.ev - x.ev);
+    for (const g of groups) g.delta = g.ev - groups[0].ev;
+  }
+  const like = expectedPick(E, round, mid, taken, play);
+  const typical = like ? { idx: like.idx, score: choose ? base + (groups[0]?.ev ?? 0) : typicalSum / deals } : null;
+  const rows = finishRows(pool.map((idx, k) => ({
+    idx, score: (exact.has(k) ? sum[k] : quick[k]) / deals, delta: 0, overTypical: 0,
+    use: [...uses[k]].sort((x, y) => y[1] - x[1])[0]?.[0] ?? "", exact: exact.has(k),
+  })), typical);
+  return { round, group: a.group ?? null, rows, typical, groups, baseline: { team: ends[0].team, plan: mid, expected: [], value: base } };
+}
+
+/** The read before 12-31: the rounds left played out once, each at the expected best of its pack. */
+function adviseExpected(E: Engine, a: AdviseInput): Advice {
   const { round, play } = a;
   const remAfter: Remaining = { ...a.rem, [round.key]: Math.max(0, (a.rem[round.key] ?? 0) - 1) };
   const taken = takenOf(E, a.team);
@@ -794,12 +1007,7 @@ export function advise(E: Engine, a: AdviseInput): Advice {
       use: plan ? spotOf(E, plan, q.i) : "", exact: !!s,
     };
   });
-  rows.sort((x, y) => y.score - x.score || x.idx - y.idx);
-  const top = rows[0]?.score ?? 0, second = rows[1]?.score ?? top;
-  for (const [k, r] of rows.entries()) {
-    r.delta = k === 0 ? top - second : r.score - top;
-    r.overTypical = typical ? r.score - typical.score : 0;
-  }
+  finishRows(rows, typical);
 
   /*
    * Pick-a-position: what each group's pack is expected to add, before it is
@@ -867,12 +1075,12 @@ export function draftView(E: Engine, v: ViewInput, now: () => number = () => Dat
   const t0 = now();
   const round = v.round ? v.format.rounds.find((r) => r.key === v.round && (v.rem[r.key] ?? 0) > 0) ?? null : null;
   if (!round) {
-    const p = playOut(E, v.format, v.team, v.rem, v.play);
+    const p = projectedFinish(E, v.format, v.team, v.rem, v.play);
     return { round: null, rows: [], typical: null, groups: [], finish: { value: p.value, plan: planView(p.plan), expected: p.expected }, ms: now() - t0 };
   }
   const a = advise(E, { format: v.format, team: v.team, rem: v.rem, round, group: v.group, pack: v.pack, play: v.play });
   // The finish shown is the one with the round's typical pick still to come: the picks so far, the rest expected.
-  const p = playOut(E, v.format, v.team, v.rem, v.play);
+  const p = projectedFinish(E, v.format, v.team, v.rem, v.play);
   return {
     round: round.key, rows: v.pack.length ? a.rows : a.rows.slice(0, v.keep ?? 40), typical: a.typical, groups: a.groups,
     finish: { value: p.value, plan: planView(p.plan), expected: p.expected }, ms: now() - t0,

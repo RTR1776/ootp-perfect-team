@@ -4,16 +4,19 @@
  * exactly as Card Fit and Build score them (env-fit runs, role trust 0.25,
  * the tournament terms), and the event's price of a run at each slot.
  *
- * Observed play is left out: the production blend (OBS_K 1,000,000) moves a
- * card by under 1% of the gap even with 10k PA on record.
+ * Each card carries its record (analytics/card-record): what it did in this
+ * draft whole, and in every other event at half, against its price there. Left
+ * out until 2026-12-31, when round 1 of the 5L put a 69 starter who had been
+ * hit hard in 22 events first.
  */
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cards, seriesMeta, tournaments } from "@/db/schema";
 import { envFitMaps, type EnvFitInput } from "@/lib/analytics/env-fit";
+import { eventRecord, recordShift } from "@/lib/analytics/card-record";
 import { eraFor, eraTable, parkFor } from "@/lib/analytics/tournament-env";
 import { gloveScale } from "@/lib/analytics/fielding";
-import { teamWeights } from "@/lib/analytics/calibration";
+import { RECORD_K, teamWeights } from "@/lib/analytics/calibration";
 import { armRole } from "@/lib/card-fit";
 import { cardEligibility, type RosterRules } from "@/lib/roster-rules";
 import { BENCH_SLOTS, BENCH_WEIGHT_DEFAULT, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT } from "@/lib/roster-objective";
@@ -90,13 +93,19 @@ export function draftCtx(f: DraftFormat, o: {
   };
 }
 
+/**
+ * What the card prices are built on. The study's field values are read against a finished team only when both used the same prices
+ * (scripts/draft-study.ts stamps the file); raise it when the ratings price or the record changes.
+ */
+export const DRAFT_PRICES = "record-2026-12-31";
+
 /** The field as measured off the current format's exports; scripts/draft-study.ts passes its fresh read here. */
 export type FieldRead = Pick<StudySeries, "files" | "lhpBfShare" | "lhbPaShare" | "spWeight" | "rpWeight" | "staff" | "seen" | "seenThrough" | "out">;
 
-export async function loadDraft(series: string, field?: FieldRead): Promise<DraftData | null> {
+export async function loadDraft(series: string, field?: FieldRead, blind = false): Promise<DraftData | null> {
   const format = formatFor(series);
   if (!format) return null;
-  return loadDraftFormat(format, { field });
+  return loadDraftFormat(format, { field, blind });
 }
 
 /**
@@ -105,7 +114,7 @@ export async function loadDraft(series: string, field?: FieldRead): Promise<Draf
  * compared; a row he picked still supplies the event's card rules (types,
  * years) and, through its series, the field's handedness.
  */
-export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldRead; custom?: { stadium: string | null } } = {}): Promise<DraftData | null> {
+export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldRead; custom?: { stadium: string | null }; /** leave this draft's own play out of the prices (a check against that same play) */ blind?: boolean } = {}): Promise<DraftData | null> {
   const { field, custom } = src;
   const [t] = format.eventId > 0 ? await db.select().from(tournaments).where(eq(tournaments.id, format.eventId)) : [];
   // A format with its own park needs no catalogue row (Merry Fishmas): it is read like a set-up draft.
@@ -170,8 +179,9 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
   const inputs: EnvFitInput[] = legal.map((c) => ({ cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.pitcherRole, ratings: c.ratings }));
   // Two-way cards (lib/two-way): score the other role too — a hitter's arm, and a pitcher's bat (with no DH he bats when he starts).
   for (const inp of [...inputs]) if (!inp.isPitcher || canHit(inp.ratings)) { const f = twoWayForm(inp); if (f) inputs.push(f); }
+  const record = eventRecord(legal.map((c) => c.cardId), { series: series || null, year: format.envYear, exclude: src.blind && series ? [series] : [] });
   const fit = envFitMaps(inputs, {
-    era: era.rates, park: park.row, roleTrust: ROLE_TRUST, leagueLhbShare: lhb, eraYear: format.envYear, runsOnly: true, tournamentTerms: true,
+    observed: record, observedK: RECORD_K, era: era.rates, park: park.row, roleTrust: ROLE_TRUST, leagueLhbShare: lhb, eraYear: format.envYear, runsOnly: true, tournamentTerms: true,
   });
 
   // What the field drafted lately: a card nobody took may be out of the rotating pool (engine.ts Engine.absent).
@@ -209,6 +219,11 @@ export async function loadDraftFormat(format: DraftFormat, src: { field?: FieldR
         hand: c.isPitcher ? c.bats : c.throws, year: c.year, player: c.brefId, runsR: oR, runsL: oL, pos: oPos,
         ...(!c.isPitcher && r.Stamina != null ? { stamina: r.Stamina } : {}),
       };
+    }
+    const rec = record.get(c.cardId);
+    if (rec && rec.own > 0) {
+      const price = (c.isPitcher ? runsR : (1 - lhp) * runsR + lhp * runsL) - recordShift(rec, c.isPitcher);
+      card.here = { n: rec.own, runs: price + rec.ownRuns };
     }
     const s = saved?.shares[String(c.cardId)];
     if (s != null) card.share = s;

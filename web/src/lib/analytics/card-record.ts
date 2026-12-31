@@ -26,7 +26,7 @@ export const RECORD_ACROSS_1946 = 0.25;
 
 export interface RecordFile { fittedAt: string; /** series name, its environment's year */ series: [string, number][]; /** "id:s,n,g;s,n,g|id:…": s = series index, n = PA or BF, g = runs above price ×10 */ cards: string }
 export interface RecordLine { series: number; n: number; runs: number }
-export interface CardRecord { /** effective sample, after the weights */ n: number; /** runs per 700 above the card's price */ runs: number; /** this event's own PA or BF in it */ own: number; /** the raw PA or BF behind it */ faced: number; series: number }
+export interface CardRecord { /** effective sample, after the weights */ n: number; /** runs per 700 above the card's price */ runs: number; /** this event's own PA or BF in it */ own: number; /** ...and its runs per 700 above price there (0 with none) */ ownRuns: number; /** the raw PA or BF behind it */ faced: number; series: number }
 
 let parsed: Map<number, RecordLine[]> | null = null;
 export function parseRecord(s: string): Map<number, RecordLine[]> {
@@ -54,9 +54,9 @@ export function cardRecords(ids: Iterable<number>, ev: { series?: string | null;
   for (const real of ids) {
     const l = lines.get(real);
     if (!l || out.has(real)) continue;
-    let n = 0, g = 0, o = 0, f = 0, k = 0;
-    for (const x of l) { const q = w[x.series]; if (!q) continue; n += q * x.n; g += q * x.runs; f += x.n; k++; if (own[x.series]) o += x.n; }
-    if (n > 0) out.set(real, { n, runs: (700 * g) / n, own: o, faced: f, series: k });
+    let n = 0, g = 0, o = 0, og = 0, f = 0, k = 0;
+    for (const x of l) { const q = w[x.series]; if (!q) continue; n += q * x.n; g += q * x.runs; f += x.n; k++; if (own[x.series]) { o += x.n; og += x.runs; } }
+    if (n > 0) out.set(real, { n, runs: (700 * g) / n, own: o, ownRuns: o > 0 ? (700 * og) / o : 0, faced: f, series: k });
   }
   return out;
 }
