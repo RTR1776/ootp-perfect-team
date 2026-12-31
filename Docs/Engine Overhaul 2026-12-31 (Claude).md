@@ -93,5 +93,7 @@ in the app's own runs, not results. Nothing is saved until L.J. says so.
 - The archive's own verdict on the record change and on V5: L.J. reruns `Run Win Tests.command` on the Mac.
 - `pnpm draft:study` on the Mac for the draft tool's real percentile.
 - 1,027 of 1,233 archive exports are skipped in the win tests because their event has no cap or tier rules on file (about
-  53 dated and 14 undated series). They need the rules filled in from the event pages.
-- Pen fatigue is not in the model.
+  53 dated and 14 undated series). They need the rules filled in from the event pages. `wins-ab.py --any-rules`,
+  which Run Win Tests runs, scores them without rules in the meantime.
+- Pen fatigue was checked and left alone. It is already priced (`challenger-v4.ts` `penPlan`: series length and pitches a day against each
+  reliever's Stamina), and the pen's Stamina showed no further effect over 3,779 team-events (`roster-objective.ts` `staminaTerm`).
