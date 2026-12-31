@@ -1,0 +1,36 @@
+# Thursday Night Gold Rush — Claude pick 2026-12-31 thu, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1983 --park Olympic Stadium --park-year 1984 --dh --min 40 --max 89 --size 26 --series goldweekly --sp 5 --rp 6 --bats 15)
+R:C Ivan Rodriguez #87777
+R:1B Pedro Alvarez #87062
+R:2B Marcus Semien (VAR) #86744
+R:3B Kaelen Culpepper (VAR) #85033
+R:SS Trevor Story #87503
+R:LF Bo Jackson #86966
+R:CF Darin Erstad #87242
+R:RF Andy Van Slyke (VAR) #86936
+R:DH Carlos Gonzalez #87533
+L:C Mike Zunino (VAR) #86431
+L:1B Honus Wagner #87641
+L:2B Ketel Marte #87791
+L:3B Kaelen Culpepper (VAR) #85033
+L:SS Trevor Story #87503
+L:LF Mike Donlin #87544
+L:CF Darin Erstad #87242
+L:RF Bo Jackson #86966
+L:DH Ryan Braun #87222
+SP1 Bob Lemon #87693
+SP2 Carl Hubbell (VAR) #86893
+SP3 Jered Weaver #87169
+SP4 Bob Feller (VAR) #85650
+SP5 Count Leblanc (VAR) #86978
+CL Troy Percival (VAR) #85371
+RP1 Joe Beggs (VAR) #86762
+RP2 Abner Uribe #87596
+RP3 Rollie Fingers #87688
+RP4 Steve Bedrosian (VAR) #82667
+RP5 Wilcy Moore #87734
+BN1 Mike Donlin #87544
+BN2 Ketel Marte #87791
+BN3 Pythias Russ (VAR) #87083
+BN4 Ryan Braun #87222
+BN5 Honus Wagner #87641
+BN6 Mike Zunino (VAR) #86431
