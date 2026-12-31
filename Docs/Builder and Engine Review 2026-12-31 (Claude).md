@@ -9,11 +9,20 @@
    - relievers against runs allowed: 0.3816 off, 0.3757 on (−0.0121 to −0.0013). Worse.
    - bats against runs scored: 0.3454 off, 0.3424 on (−0.0058 to −0.0002). Slightly worse.
    - Not covered: its track-record blend (`fieldHistory`), its glove range premium and its pen fatigue cost, which are hand-set constants. The older curves were partly tuned on these same exports, which favours "off". Needs the archive.
-2. **The official win test can't run in the cloud.** `wins-ab.py` leaves out all 42 exports as "unresolved/legacy" format, so it compares nothing.
-3. **Bench seats: the 12-30 fix was not enough.** Real Iron Cap build from the Partridge roster under the new rule: −15.8 (the saved 3055 scores −19.9 there) and Partridge is still on it, with Del Rice, Gore, Lanier and Neale. The model puts almost no value on the last seats, so it fills them with 40s. Diamond Cap and 100 Cap builds still running.
-4. **`current-rosters --changes` only looks for new cards.** A rule or model change leaves every saved roster as "current" (it skipped all three caps after the bench change). Daily Iron Cap sat at −73.5 against an available −19.4 for nine days.
+2. **The official win test had been broken since 12-13; fixed 12-31 (ea5a763).** `teams.mts` worked out each export's rule label (commit 9b8ad34) but never wrote it to `teams.json`, so `wins-ab.py` left out every export, on the Mac as well. Fixed, and V5 added to `Run Win Tests.command` as test 3. On the 13 cloud exports whose rules are known (975 teams, all caps) V5's card prices are better in **8 of 40** splits, 0.4245 off against 0.4234 on. The bar for adopting a change is 37 of 40. Small and caps only: the archive decides.
+3. **Bench seats: the 12-30 fix was not enough; second fix 12-31 (0c19131).** Under the bench rule alone the real cap builds still carried Partridge on all three caps, with Rice, Gore, Lanier and Neale on Iron Cap. The seats are worth under a run each, so which filler lands there is chance. `benchTidy` now gives up at most 1 run over the whole bench for men worth most as a starter: Iron Cap swaps Rice, Neale and Lanier for Walton, Wine and Walls at −15.8 both ways. **Partridge stays**, because the model rates him the best 40-point bat; his record is only 200 PA (.258 wOBA against a .325 field, level with Wine's .257). L.J.'s call whether to ban him (`--ban`); it costs under a run.
+4. **`current-rosters --changes` only looked for new cards; it now names rosters older than the builder** and `--stale` rebuilds them (0c19131). Daily Iron Cap had sat at −73.5 against an available −19.4 for nine days. On 12-31 the check also found 30 of 74 live events where an owned card adds 3+ runs: it had not been run across the board since about 12-20.
 5. **Fixed 12-30:** bench bats were priced against right-handers only, and bench gloves not at all.
+6. **Checked and sound:**
+   - Rules: the newest saved roster of all 90 catalogue events keeps its cap, value window, card years, variant cap and size. All have two catchers, a backup at 2B/3B/SS/CF, 4+ starters and 4+ relievers.
+   - Card prices against results: over 3,580 teams the predicted and actual run edge agree in every tenth of the field (top tenth +0.78 / +0.78, bottom −1.47 / −1.32).
+   - Team weights: a joint fit on the 42 exports gives bats 1.1, gloves 1.4 [0.7, 2.1], starters 0.9 [0.7, 1.1], pen 3.2 [2.6, 3.8], against 1 / 2 / 1.5 / 1.75 in use. The pen figure has the known leak (losing teams use more of their pen; Pen Weight vs Leverage 2026-12-17) and its weight is L.J.'s call. Starters at 1.5 look a little high here; the archive decides.
+7. **Our own teams in those 42 exports (37 teams, 537 games):** on paper top 39% of the field on average, and top 39% in results. On paper we were +0.13 runs a game, in results +0.41. So the old cap rosters were middling on paper, not unlucky.
+
+## Running
+
+Every live event (74) scored as saved, then climbed from there on today's cards and rules: how far behind the saved rosters are. Results go to scratch only.
 
 ## Still to check
 
-Search quality (seeded against from scratch, repeat runs), team weights and the pen (reliever slope reads 4.2 in one-variable tests, against a weight of 1.21–1.85), track-record blend, LHP share by event, gloves, park and era, saved rosters against event rules, predicted against actual finishes, app against scripts, drafts.
+Search quality (seeded against from scratch, repeat runs), V5's track-record blend, range premium and pen fatigue, LHP share by event, park and era, /build's search against the scripts, the draft tool's bench (still bat only).
