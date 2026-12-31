@@ -28,8 +28,8 @@ import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, BENCH_WEIGHT_DEF
 import { seriesMeta } from "@/db/schema";
 import { V4 } from "@/lib/analytics/challenger-v4";
 import { envFitMaps, batsLeftOn, referenceFits } from "@/lib/analytics/env-fit";
-import { loadObservedRuns } from "@/lib/analytics/observed-blend";
-import { OBS_K_OWN_SERIES, OBS_HALF_LIFE_DAYS, type ObsK } from "@/lib/analytics/calibration";
+import { eventRecord } from "@/lib/analytics/card-record";
+import { RECORD_K, type ObsK } from "@/lib/analytics/calibration";
 import { eraTable, parkRow } from "@/lib/analytics/runenv-view";
 import { eraFor, PT_DEFAULT_ENV_YEAR } from "@/lib/analytics/tournament-env";
 import { hitterRates, marginalRatings, pitcherRates, rangeFlags } from "@/lib/analytics/card-value";
@@ -198,15 +198,15 @@ const PEN_LEVERAGE = !flag("no-leverage");
 /** --pen-stamina: keep the staff-stamina term on pen arms (the pricing before 11-01; roster-objective staminaTerm). For before/after checks. */
 const PEN_STAMINA = !flag("pen-stamina");
 /**
- * --obs-k N: how many PA (or BF) of the event's own play count as much as the model, both sides (default: calibration OBS_K_OWN_SERIES, measured 11-04). Was:
+ * --obs-k N: how many PA (or BF) of the event's own play count as much as the model, both sides (default: calibration RECORD_K, measured 12-31). Was:
  * the model. 5000 is where held-out prediction peaks on the calibrated scale
  * (observed-blend.ts, pnpm observed:validate). 0 turns observed play off.
  */
-// 2026-11-04: default is the event's own series at OBS_K_OWN_SERIES (calibration.ts);
-// --obs-k N uses N for both sides (still own series), 0 turns play off.
-const OBS_K: ObsK = val("obs-k") != null ? num("obs-k", 0)! : OBS_K_OWN_SERIES;
+// 2026-12-31: default is the card's record in every event it has played (card-record.ts) at RECORD_K;
+// --obs-k N uses N for both sides, 0 turns the record off.
+const OBS_K: ObsK = val("obs-k") != null ? num("obs-k", 0)! : RECORD_K;
 const OBS_ON = typeof OBS_K !== "number" || OBS_K > 0;
-const OBS_K_LABEL = typeof OBS_K === "number" ? String(OBS_K) : `${OBS_K.hit} PA bats / ${OBS_K.pit} BF arms, own series only, each run weighed by age (half-life ${OBS_HALF_LIFE_DAYS} days)`;
+const OBS_K_LABEL = typeof OBS_K === "number" ? String(OBS_K) : `${OBS_K.hit} PA bats / ${OBS_K.pit} BF arms; its play here whole, elsewhere at half; arms on runs allowed`;
 /**
  * --obs-exclude "bronzeweekly": series left out of every card's observed play.
  * For an event whose format just changed: its own exports on file describe the
@@ -519,25 +519,12 @@ async function main() {
       console.log(`  avg eligible arm: ${PK.map(k=>`${k} ${aP[k].toFixed(0)}`).join(" ")}`);
     }
   }
-  /**
-   * Observed play. The level of each series is built from the model's own
-   * runs over EVERY card that played it, so the universe is scored once at
-   * the target environment (no observed, no floor - it is only the zero
-   * point) before the pool is scored with the blend.
-   */
-  let observed: Map<number, { runs: number; n: number }> | undefined;
-  if (OBS_ON && SERIES) {
-    const all = universe.map((c) => ({
-      cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.pitcherRole,
-      ratings: (c.ratings ?? {}) as Record<string, number>,
-    }));
-    // The blend's reference carries no tournament-only terms (env-fit referenceFits): play can't see Speed or Stamina.
-    const base = referenceFits(all, { era: scoringRates, park: pr, roleTrust: ROLE_TRUST, leagueLhbShare: LHB_SHARE, eraYear: ERA_YEAR, capped: CAP != null });
-    const both = (id: number) => { const r = base.runsR.get(id), l = base.runsL.get(id); return r == null || l == null ? null : 0.7 * r + 0.3 * l; };
-    // `both` is already env-fit's 0.7 R / 0.3 L read, so it is also the reference that lets a variant keep its boost.
-    observed = await loadObservedRuns(pool.map((c) => c.cardId), both, both, OBS_EXCLUDE, { series: SERIES, ratingsMax: MAX, ownSeriesOnly: true });
-    const n = [...observed.values()];
-    console.log(`observed play: ${n.length} of ${pool.length} pool cards have innings on record (median ${n.length ? Math.round(n.map((x) => x.n).sort((a, b) => a - b)[n.length >> 1]) : 0} PA/BF); K = ${OBS_K_LABEL}${OBS_EXCLUDE.length ? `; left out: ${OBS_EXCLUDE.join(", ")}` : ""}`);
+  /** The card's record: what it did in this event and every other, against its price there (card-record.ts). */
+  let observed: ReturnType<typeof eventRecord> | undefined;
+  if (OBS_ON) {
+    observed = eventRecord(pool.map((c) => c.cardId), { series: SERIES, year: ERA_YEAR, exclude: OBS_EXCLUDE });
+    const n = [...observed.values()].map((x) => x.faced).sort((x, y) => x - y);
+    console.log(`record: ${n.length} of ${pool.length} pool cards have play on file (median ${n.length ? n[n.length >> 1] : 0} PA/BF, ${[...observed.values()].filter((x) => x.own > 0).length} of them in this event); K = ${OBS_K_LABEL}${OBS_EXCLUDE.length ? `; left out: ${OBS_EXCLUDE.join(", ")}` : ""}`);
   }
   const fits = envFitMaps(pool, { era: scoringRates, park: pr, minPosRating: MIN_POS, roleTrust: ROLE_TRUST, observed, observedK: OBS_K, leagueLhbShare: LHB_SHARE, eraYear: ERA_YEAR, tournamentTerms: true, capped: CAP != null, ...(PITCH_LHB != null ? { pitchLhbShare: PITCH_LHB } : {}) });
   /*

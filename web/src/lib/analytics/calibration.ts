@@ -98,7 +98,12 @@ export const OBS_K_DEFAULT = 1_000_000;
  * bats (1,200-1,900 across the three cuts), 900 BF for arms (800-1,000).
  */
 export const OBS_HALF_LIFE_DAYS = 30;
-export const OBS_K_OWN_SERIES = { hit: 1300, pit: 900 } as const;
+/**
+ * 2026-12-31: replaced. The two K's above were fitted on FIP for arms and on the event's own play alone. A card now carries its
+ * record in every event it has played (card-record.ts): bats on wOBA, arms on RUNS ALLOWED, own event whole and other events at
+ * half. These are the plate appearances (batters faced) of that record that count as much as the ratings.
+ */
+export const RECORD_K = { hit: 3000, pit: 10000 } as const;
 export type ObsK = number | { hit: number; pit: number };
 
 /**

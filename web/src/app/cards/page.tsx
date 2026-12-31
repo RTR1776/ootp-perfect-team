@@ -38,8 +38,9 @@ import { cards, collectionCards, seriesMeta, tournaments, uploads } from "@/db/s
 import { projectCard, projectionEnvs, type HitterLine, type PitcherLine } from "@/lib/analytics/projections";
 import { eraFor, eraTable, parkFor } from "@/lib/analytics/tournament-env";
 import { armReads, envFitMaps, pitchLhbShareFor, referenceFits, type EnvFitInput } from "@/lib/analytics/env-fit";
-import { bothHands, loadObservedBook, observedRunsFrom, OBS_K_DEFAULT, seriesLevels, seriesSide } from "@/lib/analytics/observed-blend";
-import { OBS_K_OWN_SERIES } from "@/lib/analytics/calibration";
+import { eventRecord } from "@/lib/analytics/card-record";
+import { loadObservedBook, seriesLevels, seriesSide } from "@/lib/analytics/observed-blend";
+import { RECORD_K } from "@/lib/analytics/calibration";
 import { staffStaminaRuns } from "@/lib/roster-objective";
 import { armRole } from "@/lib/card-fit";
 import { fitRules } from "@/lib/card-fit-load";
@@ -182,9 +183,8 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
   /*
    * The engine's read (env-roster, Card Fit). The reference is ratings only, without the tournament-only
    * terms play can't see (env-fit referenceFits): it sets each series' level and is what play is set
-   * against. The model adds those terms; the blend adds play: the event's own series at
-   * OBS_K_OWN_SERIES when an event is picked, else every series at OBS_K_DEFAULT (play elsewhere
-   * was tested and barely moves a card).
+   * against. The model adds those terms; the blend adds the card's record in every event
+   * it has played, this one whole and the others at half (card-record.ts).
    */
   const opts = { era: era.rates, park: park?.row ?? null, roleTrust: 0.25, leagueLhbShare: lhb, eraYear: envYear ?? 2010, capped };
   const asInput = (c: { cardId: number; isPitcher: boolean | null; bats: string | null; throws: string | null; ratings: unknown }, role: string | null): EnvFitInput =>
@@ -192,11 +192,11 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
   const ref = ids.length ? referenceFits(universe.map((c) => asInput(c, c.role)), opts) : null;
   const level = (id: number) => { const r = ref?.runsR.get(id), l = ref?.runsL.get(id); return r == null || l == null ? null : (1 - lhp) * r + lhp * l; };
   const levels = book && ref ? seriesLevels(book, level) : new Map<string, number>();
-  const observed = book && ref ? observedRunsFrom(book, level, bothHands(ref), ev?.series ? { series: ev.series, ratingsMax: ev.ratingsMax, ownSeriesOnly: true } : undefined) : new Map();
+  const observed = eventRecord(ids, { series: ev?.series, year: envYear });
   const input = hits.map((c) => asInput(c, c.pitcherRole));
   const engine = { ...opts, tournamentTerms: true };
   const modelFits = ids.length ? envFitMaps(input, engine) : null;
-  const playFits = ids.length ? envFitMaps(input, { ...engine, observed, observedK: ev?.series ? OBS_K_OWN_SERIES : OBS_K_DEFAULT }) : null;
+  const playFits = ids.length ? envFitMaps(input, { ...engine, observed, observedK: RECORD_K }) : null;
   /** All / vL / vR runs per 700 as Build prices the card: a reliever without the staff-stamina term (the pen slots price him so). */
   const reads = (fits: typeof modelFits, c: (typeof hits)[number]) => {
     const r = fits?.runsR.get(c.cardId), l = fits?.runsL.get(c.cardId);

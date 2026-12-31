@@ -39,7 +39,7 @@ import { neon } from "@neondatabase/serverless";
 import { db } from "@/db/client";
 import { cards } from "@/db/schema";
 import { envFitMaps } from "@/lib/analytics/env-fit";
-import { CALIBRATION } from "@/lib/analytics/calibration";
+import { CALIBRATION, RECORD_K } from "@/lib/analytics/calibration";
 import { eraFor, parkFor, eraTable, leagueRow } from "@/lib/analytics/tournament-env";
 import { fieldingRuns, framingRuns, gloveScale } from "@/lib/analytics/fielding";
 import { parseLeagueExport, collectionVocab, type LeagueStint } from "@/lib/ingest/league";
@@ -47,6 +47,7 @@ import { formRatings } from "@/lib/card-forms";
 import { scanForJimBeaters } from "@/lib/ingest/jim";
 import { fitEraYear, leagueEnvYear } from "@/lib/analytics/league-era";
 import { loadObservedBook, observedRunsFrom } from "@/lib/analytics/observed-blend";
+import { cardRecords } from "@/lib/analytics/card-record";
 const OBS_KS = [20000, 5000, 1500, 500, 150];
 
 const OUT = process.env.MV2_DIR ?? "/tmp/mv2";
@@ -216,7 +217,12 @@ for (const u of units) {
   // League seasons keep the field's own share, the frame their weights were fitted in. MV2_PITCH_LHB=field puts every
   // unit on the field's share (this harness before 2026-11-13); =flat on 0.45 (production before that date).
   const pitchLhb = process.env.MV2_PITCH_LHB === "flat" ? { pitchLhbShare: 0.45 } : process.env.MV2_PITCH_LHB === "field" || u.kind !== "tour" ? { pitchLhbShare: lhb } : {};
-  const fits = envFitMaps(pool, { era: era.row.rates, park, eraYear: u.year, roleTrust: 0.25, leagueLhbShare: lhb, ...pitchLhb, tournamentTerms: u.kind === "tour", capped: u.pricing?.capped });
+  // MV2_RECORD=1: price each card with its record in OTHER events too (card-record.ts). The unit's own event is left out, so no play is scored on itself. =bats / =arms takes one side.
+  const RECORD = process.env.MV2_RECORD;
+  const selfSeries = u.id.startsWith("ptcs7champ") ? Object.keys(CHAMP).map((b) => `ptcs7champ${b}`) : [u.id.replace(/_\d+$/, "")];
+  const recs = RECORD && u.kind === "tour" ? cardRecords(ids.map(Math.abs), { year: u.year, exclude: selfSeries }) : null;
+  const observed = recs ? new Map(ids.flatMap((id) => { const r = recs.get(Math.abs(id)), p = !!card.get(Math.abs(id))!.isPitcher; return r && (RECORD === "bats" ? !p : RECORD === "arms" ? p : true) ? [[id, { runs: r.runs, n: r.n, model: 0 }] as const] : []; })) : undefined;
+  const fits = envFitMaps(pool, { observed, observedK: { ...RECORD_K }, era: era.row.rates, park, eraYear: u.year, roleTrust: 0.25, leagueLhbShare: lhb, ...pitchLhb, tournamentTerms: u.kind === "tour", capped: u.pricing?.capped });
   const gs = gloveScale(era.row.rates);
   // Track record from OTHER event types only (this unit's own series excluded), tournaments only.
   let obs: Map<number, { runs: number; n: number }> | null = null;

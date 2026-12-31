@@ -149,7 +149,7 @@ export interface EnvFitOptions {
    * (found 2026-09-26). Without `model` the level blend applies, as before.
    */
   observed?: Map<number, { runs: number; n: number; model?: number | null }>;
-  /** One K for both sides, or { hit, pit } (calibration OBS_K_OWN_SERIES). */
+  /** One K for both sides, or { hit, pit } (calibration RECORD_K). */
   observedK?: ObsK;
   /**
    * Put the model's runs on the observed scale (default true).
