@@ -191,7 +191,7 @@ export function savedRosterBoard(
 
 export function restoreBoard(
   saved: SavedBoard,
-  ctx: { inPool: (id: number) => boolean; baseline: Counts; lineupPos: readonly string[] },
+  ctx: { inPool: (id: number) => boolean; baseline: Counts; lineupPos: readonly string[]; freeVariant?: (id: number) => boolean },
 ): Restored {
   const counts: Counts = { bench: clampCount("bench", saved.counts.bench), sp: clampCount("sp", saved.counts.sp), rp: clampCount("rp", saved.counts.rp) };
   const keys = new Set(slotKeys(ctx.lineupPos, counts));
@@ -206,7 +206,7 @@ export function restoreBoard(
   const dropped: Dropped[] = [...gone].filter(([id]) => !onBoard.has(id))
     .map(([id, why]) => ({ id, name: saved.names[id] ?? `#${id}`, why }));
   const forms: Record<number, boolean> = {};
-  for (const [id, v] of Object.entries(saved.forms)) if (ctx.inPool(Number(id))) forms[Number(id)] = v;
+  for (const [id, v] of Object.entries(saved.forms)) if (ctx.inPool(Number(id))) forms[Number(id)] = v || (ctx.freeVariant?.(Number(id)) ?? false);
   const adj: Counts = { bench: counts.bench - ctx.baseline.bench, sp: counts.sp - ctx.baseline.sp, rp: counts.rp - ctx.baseline.rp };
   return { slots, forms, adj, counts, dropped };
 }

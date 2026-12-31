@@ -523,6 +523,13 @@ export function RosterBuilder({
      Pearson, owned only as a variant, and failed its checks with no way to
      flip it — the toggle is disabled when the base is not owned). */
   const preferVariant = defaultToVariant(tournament);
+  /* A saved roster or kept board names the copy he had THEN. Where variants cost nothing, an owned
+     variant replaces the base copy it names: Walcott's stayed the base on Goldfather, and Optimise
+     kept it, because the roster was saved before the variant arrived (L.J., 2026-12-31). */
+  const freeVariant = (id: number): boolean => {
+    const c = preferVariant ? basePool.find((x) => x.cardId === id) : undefined;
+    return c != null && c.variantOwned && hasVariantSplitRatings(c.variantRatings, c.isPitcher);
+  };
   const lhpShare = env?.lhpShare ?? LHP_SHARE_DEFAULT;
   /* Gloves are worth more where more balls are put in play (fielding.ts gloveScale), and a glove run and a
      pitching run buy more run differential than a bat run (calibration.ts teamWeights, by era). */
@@ -1374,7 +1381,7 @@ export function RosterBuilder({
     if (rec && (!kept || (rec.savedAt ?? 0) > kept.savedAt)) {
       const ids = new Set(basePool.map((c) => c.cardId));
       const names = Object.fromEntries(rec.slots.map((s) => [s.cardId, byId.get(s.cardId)?.name ?? `#${s.cardId}`]));
-      const r = restoreBoard(savedRosterBoard(rec.slots, rec.savedAt ?? 0, names), { inPool: (cid) => ids.has(cid), baseline, lineupPos });
+      const r = restoreBoard(savedRosterBoard(rec.slots, rec.savedAt ?? 0, names), { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant });
       const next = { tid: id, slots: r.slots, forms: r.forms, adj: r.adj, sets: setList };
       resetBoard(next);
       lastKept.current = JSON.stringify(boardContent(next, slotKeys(lineupPos, r.counts), r.counts));
@@ -1387,7 +1394,7 @@ export function RosterBuilder({
           label: "Use my board",
           onClick: () => {
             if (lastTid.current !== id) return;
-            const mine = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos });
+            const mine = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant });
             latest.current.bulk({ type: "set", next: { slots: mine.slots, forms: mine.forms, adj: mine.adj }, label: "Your board" }, {
               say: ({ runs, inOut }) => `Your board from ${stamp(kept.savedAt)}${runs ? `: ${runs}` : ""}. ${inOut}`,
               same: "Your board is already on it.",
@@ -1402,7 +1409,7 @@ export function RosterBuilder({
     }
     if (kept) {
       const ids = new Set(basePool.map((c) => c.cardId));
-      const r = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos });
+      const r = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant });
       const next = { tid: id, slots: r.slots, forms: r.forms, adj: r.adj, sets: setList };
       resetBoard(next);
       lastKept.current = JSON.stringify(boardContent(next, slotKeys(lineupPos, r.counts), r.counts));
@@ -1501,7 +1508,7 @@ export function RosterBuilder({
     for (const s of r.slots) {
       const key = s.versusHand === "R" || s.versusHand === "L" ? `${s.versusHand}:${s.slot}` : s.slot;
       loaded[key] = s.cardId;
-      savedForms[s.cardId] = s.useVariant;
+      savedForms[s.cardId] = s.useVariant || freeVariant(s.cardId);
       const bn = /^BN(\d+)$/.exec(key); if (bn) maxBn = Math.max(maxBn, +bn[1]);
       const sp = /^SP(\d+)$/.exec(key); if (sp) maxSp = Math.max(maxSp, +sp[1]);
       const rp = /^RP(\d+)$/.exec(key); if (rp) maxRp = Math.max(maxRp, +rp[1]);

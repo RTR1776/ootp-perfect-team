@@ -1,0 +1,36 @@
+# Daily Goldfather II — Claude pick 2026-12-31 ve, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1990 --park Yankee Stadium --park-year 2008 --dh --min 40 --max 89 --size 26 --series goldfather --sp 5 --rp 6 --bats 15)
+R:C Ivan Rodriguez #87777
+R:1B Joey Votto (VAR) #87275
+R:2B Brian Roberts #87216
+R:3B Kaelen Culpepper (VAR) #85033
+R:SS Trevor Story #87503
+R:LF Carlos Gonzalez #87533
+R:CF Darin Erstad #87242
+R:RF Bo Jackson #86966
+R:DH Tim Anderson (VAR) #87523
+L:C Pythias Russ (VAR) #87083
+L:1B Honus Wagner #87641
+L:2B Ketel Marte #87791
+L:3B Kaelen Culpepper (VAR) #85033
+L:SS Trevor Story #87503
+L:LF Darin Erstad #87242
+L:CF Andy Pages #87595
+L:RF Bo Jackson #86966
+L:DH Ryan Braun #87222
+SP1 Bob Lemon #87693
+SP2 Carl Hubbell (VAR) #86893
+SP3 Bob Feller (VAR) #85650
+SP4 Jered Weaver #87169
+SP5 Count Leblanc (VAR) #86978
+CL Troy Percival (VAR) #85371
+RP1 Rollie Fingers #87688
+RP2 Joe Beggs (VAR) #86762
+RP3 Abner Uribe #87596
+RP4 Steve Bedrosian (VAR) #82667
+RP5 Wilcy Moore #87734
+BN1 Sebastian Walcott (VAR) #85136
+BN2 Andy Pages #87595
+BN3 Pythias Russ (VAR) #87083
+BN4 Ketel Marte #87791
+BN5 Ryan Braun #87222
+BN6 Honus Wagner #87641

@@ -117,3 +117,14 @@ test("a saved roster opens as the board: its keys, forms and counts", () => {
   assert.equal(b.forms[2], true);
   assert.equal(b.savedAt, 123);
 });
+
+test("a saved base copy opens as the variant he owns now, only where variants are free", () => {
+  const b = savedRosterBoard([
+    { cardId: 1, slot: "BN1", versusHand: "both", useVariant: false },
+    { cardId: 2, slot: "BN2", versusHand: "both", useVariant: false },
+    { cardId: 3, slot: "BN3", versusHand: "both", useVariant: true },
+  ], 1);
+  const ctx = { inPool: () => true, baseline: { bench: 3, sp: 5, rp: 7 }, lineupPos: ["C"] };
+  assert.deepEqual(restoreBoard(b, { ...ctx, freeVariant: (id) => id === 1 }).forms, { 1: true, 2: false, 3: true });
+  assert.deepEqual(restoreBoard(b, ctx).forms, { 1: false, 2: false, 3: true });
+});
