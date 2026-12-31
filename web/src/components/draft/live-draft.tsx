@@ -16,7 +16,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { cardIndex, matchCards } from "@/lib/card-search";
-import { draftView, makeEngine, type DraftCard, type DraftView, type ViewInput } from "@/lib/draft/engine";
+import { DEALS, draftView, makeEngine, mixLeft, type DraftCard, type DraftView, type ViewInput } from "@/lib/draft/engine";
 import { keepFor, nextRound, pricedPack, replay, roundFor, screenAt, withCounts, type DraftFormat, type DraftGroup, type PackKind, type RoundKind } from "@/lib/draft/formats";
 import { ScreenStrip } from "@/components/draft/screen-strip";
 import { freshDraft, useLiveDraft, withPick } from "@/components/draft/use-live-draft";
@@ -123,9 +123,13 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
   const choose = round != null && kindOf(round) === "choose";
   const group: DraftGroup | null = choose ? (saved.group ?? (pack.length ? E.cards[pack[0]].group : null)) : null;
 
+  const mix = React.useMemo(
+    () => mixLeft(E, f, (saved.shown ?? []).map(idxOf).filter((i): i is number => i != null), picked.length, saved.packSize),
+    [E, f, saved.shown, saved.packSize, idxOf, picked.length],
+  );
   const viewInput: ViewInput | null = loaded ? {
     format: f, team, rem, round: round?.key ?? null, group, pack,
-    play: { packSize: pricedPack(saved.packSize, keep), packKinds: saved.kinds, screenSize: f.screens ? saved.packSize : undefined }, keep: 60,
+    play: { packSize: pricedPack(saved.packSize, keep), packKinds: saved.kinds, screenSize: f.screens ? saved.packSize : undefined, deals: DEALS, mix }, keep: 60,
   } : null;
   const { view, busy, error } = useDraftView(data, viewInput);
   const current = view && view.round === (round?.key ?? null) ? view : null;
@@ -182,7 +186,8 @@ export function LiveDraft({ events, data, openEvent }: { events: { series: strin
 
   const pickNo = team.length + 1;
   const done = team.length >= f.cards;
-  const pct = current || view ? fieldPercentile(data.study?.fieldValues, (current ?? view)!.finish.value) : null;
+  // The field's values are on the study's card prices: compared only when they are the ones on this page (load.ts DRAFT_PRICES).
+  const pct = data.study?.prices && (current || view) ? fieldPercentile(data.study.fieldValues, (current ?? view)!.finish.value) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -474,6 +479,7 @@ function Picks({ E, view, pack, onTake }: {
             <th className="hidden w-24 font-normal sm:table-cell">Plays</th>
             <th className="w-12 text-right font-normal" title="The finished team's value against the top pick (the top pick: its lead)">vs top</th>
             <th className="w-14 text-right font-normal" title="Model runs per 700: a bat vs RHP / vs LHP; an arm saved">runs</th>
+            <th className="hidden w-16 text-right font-normal sm:table-cell" title="What it did in this draft's own results: runs per 700 (an arm's are runs allowed, saved), and the PA or batters faced behind it">here</th>
             <th className="hidden w-10 text-right font-normal sm:table-cell" title="Share of the field's full teams that drafted it (current-format exports)">field</th>
             <th className="w-14 sm:w-12" />
           </tr>
@@ -499,6 +505,9 @@ function Picks({ E, view, pack, onTake }: {
                 <td className={cn("py-1 text-right font-mono", k === 0 ? "text-positive" : r.delta < -3 ? "text-negative" : "")}
                   title={typical ? `${signed(r.overTypical)} over a typical pick here` : undefined}>{signed(r.delta)}</td>
                 <td className="py-1 text-right font-mono">{c.isPitcher ? c.runsR.toFixed(0) : `${c.runsR.toFixed(0)}/${c.runsL.toFixed(0)}`}</td>
+                <td className="hidden py-1 text-right font-mono leading-tight sm:table-cell">
+                  {c.here ? <>{signed(c.here.runs, 0)}<span className="block text-[10px] text-muted-foreground">{c.here.n >= 1000 ? `${(c.here.n / 1000).toFixed(1)}k` : Math.round(c.here.n)}</span></> : ""}
+                </td>
                 <td className="hidden py-1 text-right font-mono sm:table-cell">{c.share != null ? `${Math.round(c.share * 100)}%` : ""}</td>
                 <td className="py-1 text-right">
                   <button className="rounded border border-border px-2.5 py-2 text-xs hover:bg-muted sm:px-1.5 sm:py-0.5 sm:text-[11px]" onClick={() => onTake(r.idx)}>Take</button>
@@ -509,8 +518,9 @@ function Picks({ E, view, pack, onTake }: {
         </tbody>
       </table>
       <p className="text-[11px] leading-snug text-muted-foreground">
-        Scores are the expected value of your finished team with that pick: the rounds left played out each time. Grey rows are a
-        quick read (what the card adds to the team you are expected to finish with), outside the {view.rows.filter((r) => r.exact).length} played out.
+        The draft is finished {DEALS} times on packs dealt the way the game deals them; a card scores what it adds to those teams.
+        “Here” is what it did in this draft&apos;s own results (runs per 700, PA or batters faced under it); that and its results in
+        every other event are already in the score. Grey rows are a quicker read of the same thing.
       </p>
     </div>
   );
@@ -520,7 +530,7 @@ function TeamPanel({ E, data, format: f, view, team, used, pct, onRemove }: {
   E: ReturnType<typeof makeEngine>; data: DraftPageData; format: DraftFormat; view: DraftView | null; team: number[]; used: (string | null)[]; pct: number | null; onRemove: (k: number) => void;
 }) {
   const complete = team.length >= f.cards;
-  const fv = data.study?.fieldValues;
+  const fv = data.study?.prices ? data.study.fieldValues : undefined;
   const field = fv?.length ? { median: Math.round(fv[50]), top: Math.round(fv[90]) } : null;
   const label = (key: string | null) => key?.startsWith("seed:") ? `R${key.slice(5)} fixed` : f.rounds.find((r) => r.key === key)?.label ?? "no round";
   const mine = new Set(team);
@@ -549,7 +559,7 @@ function TeamPanel({ E, data, format: f, view, team, used, pct, onRemove }: {
       <div className="flex items-baseline justify-between">
         <span className="label-eyebrow">Your team</span>
         {view && (
-          <span className="text-xs text-muted-foreground" title="The finished team's value on this model: picks so far, plus the rounds left at a typical pack. Against the teams the field drafted in the current-format exports, scored the same way; a percentile once every pick is in.">
+          <span className="text-xs text-muted-foreground" title="The finished team's value on this model: picks so far, plus the rounds left drafted from dealt packs. Against the teams the field drafted in the current-format exports, scored the same way; a percentile once every pick is in.">
             {complete ? "finished" : "projected"} {view.finish.value.toFixed(0)}
             {complete && pct != null ? ` · ${ordinal(pct)} pct of field teams` : field ? ` · field median ${field.median}, top tenth ${field.top}` : ""}
           </span>

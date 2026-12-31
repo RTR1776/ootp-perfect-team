@@ -8,6 +8,9 @@
  *
  * The scan is for the team as it was when it ran; after any change the list
  * dims until it is run again. Cards already added drop out of it.
+ *
+ * Above the lists: the best team he owns at this size, solved whole, which finds the changes that take
+ * several men at once (2026-12-31).
  */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +21,8 @@ import { edit, type ModelAction, type ModelState, type ScoreBody } from "@/lib/l
 
 interface ScanBat { entry: string; label: string; season: number; vR: string | null; vL: string | null; sitsR: string[]; sitsL: string[] }
 interface ScanArm { entry: string; label: string; season: number; slot: string | null; replaces: string[]; sits: string[] }
-interface Scan { minValue: number; collectionOn: string | null; park: string | null; scanned: { bats: number; arms: number }; bats: ScanBat[]; arms: ScanArm[] }
+interface BestTeam { bats: string[]; arms: string[]; batGain: number; armGain: number; batsIn: string[]; batsOut: string[]; armsIn: string[]; armsOut: string[] }
+interface Scan { best: BestTeam | null; minValue: number; collectionOn: string | null; park: string | null; scanned: { bats: number; arms: number }; bats: ScanBat[]; arms: ScanArm[] }
 
 const short = (label: string) => label.replace(/ \d+( VAR)?$/, "$1");
 
@@ -26,6 +30,22 @@ function batWhere(b: ScanBat): string {
   const side = (name: string, slot: string | null, sits: string[]) =>
     slot ? `${name} ${slot}${sits.length ? ` (${sits.map(short).join(", ")} sits)` : ""}` : null;
   return [side("vs RHP", b.vR, b.sitsR), side("vs LHP", b.vL, b.sitsL)].filter(Boolean).join(" · ") || "bench";
+}
+
+function BestTeamNote({ best: b, stale, use }: { best: BestTeam; stale: boolean; use: () => void }) {
+  const gain = b.batGain + b.armGain;
+  const moves = (on: string[], off: string[]) => (on.length ? `${on.join(", ")} in for ${off.join(", ")}` : "no change");
+  if (gain < 0.3) return <p className={cn("text-xs text-muted-foreground", stale && "opacity-60")}>This is the best team you own at this size.</p>;
+  return (
+    <section aria-label="Best team you own" className={cn("space-y-1 rounded-md border p-3 text-xs", stale && "opacity-60")}>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="font-semibold">Best team you own <span className="tabular-nums">{signed(gain)} runs a season</span></h3>
+        <Button size="sm" variant="outline" onClick={use} disabled={stale}>Use this team</Button>
+      </div>
+      <p>Hitters {signed(b.batGain)}: <span className="text-muted-foreground">{moves(b.batsIn, b.batsOut)}</span></p>
+      <p>Pitchers {signed(b.armGain)}: <span className="text-muted-foreground">{moves(b.armsIn, b.armsOut)}</span></p>
+    </section>
+  );
 }
 
 export function CollectionPanel({ state, body, act }: {
@@ -78,6 +98,7 @@ export function CollectionPanel({ state, body, act }: {
           )}
           {error && <span className="text-xs text-destructive">{error}</span>}
         </div>
+        {scan?.data.best && <BestTeamNote best={scan.data.best} stale={stale} use={() => act(edit.useTeam(scan.data.best!.bats, scan.data.best!.arms))} />}
         {scan && (
           <div className={cn("grid gap-4 md:grid-cols-2", stale && "opacity-60")}>
             <section aria-label="Bats" className="min-w-0 space-y-1">

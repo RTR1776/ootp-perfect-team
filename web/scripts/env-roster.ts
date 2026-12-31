@@ -28,13 +28,15 @@ import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, BENCH_WEIGHT_DEF
 import { seriesMeta } from "@/db/schema";
 import { V4 } from "@/lib/analytics/challenger-v4";
 import { envFitMaps, batsLeftOn, referenceFits } from "@/lib/analytics/env-fit";
-import { loadObservedRuns } from "@/lib/analytics/observed-blend";
-import { OBS_K_OWN_SERIES, OBS_HALF_LIFE_DAYS, type ObsK } from "@/lib/analytics/calibration";
+import { eventRecord } from "@/lib/analytics/card-record";
+import { RECORD_K, type ObsK } from "@/lib/analytics/calibration";
 import { eraTable, parkRow } from "@/lib/analytics/runenv-view";
 import { eraFor, PT_DEFAULT_ENV_YEAR } from "@/lib/analytics/tournament-env";
 import { hitterRates, marginalRatings, pitcherRates, rangeFlags } from "@/lib/analytics/card-value";
 import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupPositions, BENCH_TIDY, optimizeRoster } from "@/lib/roster-optimize";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
+import { solveRoster, type ExactResult } from "@/lib/roster-exact";
+import { highs } from "@/lib/highs-load";
 import { runSearch, toPlainFits, type SearchBest } from "@/lib/roster-search";
 import { rateLine, solveEnv, blendPark, applyPark } from "@/lib/analytics/run-env";
 import { matchEligible, readEligible } from "@/lib/ingest/eligible-pool";
@@ -49,6 +51,7 @@ import { staffPerTeam, topShape, type SeriesBuild } from "@/lib/field-constructi
 import { setRuleGuard } from "@/lib/set-evidence";
 import { cardTypeNames } from "@/lib/card-sets";
 import { loadSetEvidence } from "@/lib/set-evidence-server";
+import { isBlocked } from "@/lib/blocked-cards";
 import { bothRoles, cardIdOf, formIdForSlot, isTwoWayForm, otherFormId, playersOn, twoWayForm, unitOf } from "@/lib/two-way";
 import { boardRow } from "@/lib/load-file";
 import { fitsPosition, slotCapacityIssues, slotOverflow, tierCode, TIER_ORDER } from "@/lib/roster-rules";
@@ -163,6 +166,10 @@ const SEED = val("seed") ?? null;
 const SCORE = val("score") ?? null;
 /** The λ a seeded start reports (it was not filled at any λ). */
 const SEED_LAMBDA = -1;
+/** The same for the exact search's board. */
+const EXACT_LAMBDA = -2;
+/** --search exact (default), climb (the search used until 2026-12-31) or both. */
+const SEARCH = (val("search") ?? "exact") as "exact" | "climb" | "both";
 /**
  * --candidate-limit N: prune each slot to its N best candidates by runs
  * before hill-climbing (what /build does with 30, so the search finishes in
@@ -198,15 +205,15 @@ const PEN_LEVERAGE = !flag("no-leverage");
 /** --pen-stamina: keep the staff-stamina term on pen arms (the pricing before 11-01; roster-objective staminaTerm). For before/after checks. */
 const PEN_STAMINA = !flag("pen-stamina");
 /**
- * --obs-k N: how many PA (or BF) of the event's own play count as much as the model, both sides (default: calibration OBS_K_OWN_SERIES, measured 11-04). Was:
+ * --obs-k N: how many PA (or BF) of the event's own play count as much as the model, both sides (default: calibration RECORD_K, measured 12-31). Was:
  * the model. 5000 is where held-out prediction peaks on the calibrated scale
  * (observed-blend.ts, pnpm observed:validate). 0 turns observed play off.
  */
-// 2026-11-04: default is the event's own series at OBS_K_OWN_SERIES (calibration.ts);
-// --obs-k N uses N for both sides (still own series), 0 turns play off.
-const OBS_K: ObsK = val("obs-k") != null ? num("obs-k", 0)! : OBS_K_OWN_SERIES;
+// 2026-12-31: default is the card's record in every event it has played (card-record.ts) at RECORD_K;
+// --obs-k N uses N for both sides, 0 turns the record off.
+const OBS_K: ObsK = val("obs-k") != null ? num("obs-k", 0)! : RECORD_K;
 const OBS_ON = typeof OBS_K !== "number" || OBS_K > 0;
-const OBS_K_LABEL = typeof OBS_K === "number" ? String(OBS_K) : `${OBS_K.hit} PA bats / ${OBS_K.pit} BF arms, own series only, each run weighed by age (half-life ${OBS_HALF_LIFE_DAYS} days)`;
+const OBS_K_LABEL = typeof OBS_K === "number" ? String(OBS_K) : `${OBS_K.hit} PA bats / ${OBS_K.pit} BF arms; its play here whole, elsewhere at half; arms on runs allowed`;
 /**
  * --obs-exclude "bronzeweekly": series left out of every card's observed play.
  * For an event whose format just changed: its own exports on file describe the
@@ -421,6 +428,13 @@ async function main() {
     if (cardEligibility(card, rules).errors.length) continue;
     pool.push(card);
   }
+  // The cards L.J. never wants (lib/blocked-cards.ts), unless --must names one. A fixed or drafted pool plays as dealt.
+  if (!POOL_IDS.length && !POOL_CSV) {
+    const asked = new Set(MUST.map((n) => n.toLowerCase()));
+    const gone = pool.filter((c) => isBlocked(c.cardId) && !asked.has(c.name.toLowerCase()) && !asked.has(`#${Math.abs(c.cardId)}`));
+    for (const c of gone) pool.splice(pool.indexOf(c), 1);
+    if (gone.length) console.log(`blocked from every build: ${gone.map((c) => `${c.name} ${c.val}`).join(", ")}`);
+  }
   if (BAN.length) {
     const before = pool.length;
     for (let i = pool.length - 1; i >= 0; i--) if (BAN.includes(pool[i].name.toLowerCase())) pool.splice(i, 1);
@@ -519,25 +533,12 @@ async function main() {
       console.log(`  avg eligible arm: ${PK.map(k=>`${k} ${aP[k].toFixed(0)}`).join(" ")}`);
     }
   }
-  /**
-   * Observed play. The level of each series is built from the model's own
-   * runs over EVERY card that played it, so the universe is scored once at
-   * the target environment (no observed, no floor - it is only the zero
-   * point) before the pool is scored with the blend.
-   */
-  let observed: Map<number, { runs: number; n: number }> | undefined;
-  if (OBS_ON && SERIES) {
-    const all = universe.map((c) => ({
-      cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.pitcherRole,
-      ratings: (c.ratings ?? {}) as Record<string, number>,
-    }));
-    // The blend's reference carries no tournament-only terms (env-fit referenceFits): play can't see Speed or Stamina.
-    const base = referenceFits(all, { era: scoringRates, park: pr, roleTrust: ROLE_TRUST, leagueLhbShare: LHB_SHARE, eraYear: ERA_YEAR, capped: CAP != null });
-    const both = (id: number) => { const r = base.runsR.get(id), l = base.runsL.get(id); return r == null || l == null ? null : 0.7 * r + 0.3 * l; };
-    // `both` is already env-fit's 0.7 R / 0.3 L read, so it is also the reference that lets a variant keep its boost.
-    observed = await loadObservedRuns(pool.map((c) => c.cardId), both, both, OBS_EXCLUDE, { series: SERIES, ratingsMax: MAX, ownSeriesOnly: true });
-    const n = [...observed.values()];
-    console.log(`observed play: ${n.length} of ${pool.length} pool cards have innings on record (median ${n.length ? Math.round(n.map((x) => x.n).sort((a, b) => a - b)[n.length >> 1]) : 0} PA/BF); K = ${OBS_K_LABEL}${OBS_EXCLUDE.length ? `; left out: ${OBS_EXCLUDE.join(", ")}` : ""}`);
+  /** The card's record: what it did in this event and every other, against its price there (card-record.ts). */
+  let observed: ReturnType<typeof eventRecord> | undefined;
+  if (OBS_ON) {
+    observed = eventRecord(pool.map((c) => c.cardId), { series: SERIES, year: ERA_YEAR, exclude: OBS_EXCLUDE });
+    const n = [...observed.values()].map((x) => x.faced).sort((x, y) => x - y);
+    console.log(`record: ${n.length} of ${pool.length} pool cards have play on file (median ${n.length ? n[n.length >> 1] : 0} PA/BF, ${[...observed.values()].filter((x) => x.own > 0).length} of them in this event); K = ${OBS_K_LABEL}${OBS_EXCLUDE.length ? `; left out: ${OBS_EXCLUDE.join(", ")}` : ""}`);
   }
   const fits = envFitMaps(pool, { era: scoringRates, park: pr, minPosRating: MIN_POS, roleTrust: ROLE_TRUST, observed, observedK: OBS_K, leagueLhbShare: LHB_SHARE, eraYear: ERA_YEAR, tournamentTerms: true, capped: CAP != null, ...(PITCH_LHB != null ? { pitchLhbShare: PITCH_LHB } : {}) });
   /*
@@ -624,18 +625,41 @@ async function main() {
     eraYear: ERA_YEAR, shape, runsR: fits.runsR, runsL: fits.runsL, lhpShare: LHP_SHARE, rpWeight: RP_WEIGHT, benchWeight: BENCH_WEIGHT, spWeight: SP_WEIGHT, fieldSp: FIELD_SP, fieldRp: FIELD_RP, gloveScale: GLOVE, framingWeight: FRAMING, mustIds, staminaTerm: PEN_STAMINA, penLeverage: PEN_LEVERAGE,
     catcherRest: C_REST, posFloor: MIN_POS,
   };
-  let { objective, rank, defAt, slotValue } = rosterObjective(pool, objectiveOpts);
+  const eventObj = rosterObjective(pool, objectiveOpts);
+  let { objective, rank, defAt, slotValue } = eventObj;
   /**
    * The objective for a board's own shape (roster-fill boardShape). A seeded dual pick holds a bench key the
    * event's shape lacks (BN7: the spot his second role frees); on its own shape that slot is priced and
    * climbed like any bench slot, and printed, so the card in it reaches the load file.
    */
-  const baseShape = shape, baseObj = { objective, rank, defAt, slotValue };
+  const baseShape = shape, baseObj = eventObj;
   const objFor = (sh: FillShape): typeof baseObj => (sh === baseShape ? baseObj : rosterObjective(pool, { ...objectiveOpts, shape: sh }));
   /** A reliever's runs as the pen slots price them (without the staff-stamina term unless --pen-stamina): orders the pen. */
   const poolByIdAll = new Map(pool.map((c) => [c.cardId, c]));
   const penValueOf = (id: number) => (fits.runsR.get(id) ?? -Infinity) - (PEN_STAMINA ? staffStaminaRuns(poolByIdAll.get(id)) : 0);
   void defAt;
+
+  /**
+   * The --seed roster exactly as he saved it: its own slots on its own staff shape. A roster saved with a
+   * seven-man pen and rebuilt on six used to be refilled first (seedStart) and that refill's score read as
+   * his: Saturday Negro Leagues Slots showed 264.5 where the saved roster scores 331.0, so its rebuild
+   * claimed +89 for +22 (12-31). Null when a card has left the pool or a slot can't be read.
+   */
+  function savedBoard(path: string): { slots: Record<string, number>; shape: FillShape } | null {
+    const byIdSaved = new Map(pool.map((c) => [c.cardId, c]));
+    const slots: Record<string, number> = {};
+    for (const l of readFileSync(path, "utf8").split("\n")) {
+      const m = /^(\S+)\s.*#(\d+)\s*$/.exec(l.trim());
+      if (!m || m[1]!.startsWith("#")) continue;
+      const id = formIdForSlot(Number(m[2]), m[1]!, (x) => byIdSaved.get(x));
+      if (!byIdSaved.has(id)) return null;
+      slots[m[1]!] = id;
+    }
+    const keys = (re: RegExp) => Object.keys(slots).filter((k) => re.test(k)).sort((a, b) => (a === "CL" ? -1 : b === "CL" ? 1 : Number(/\d+/.exec(a)?.[0]) - Number(/\d+/.exec(b)?.[0])));
+    const benchKeys = keys(/^BN\d+$/);
+    const own: FillShape = { ...shape, spKeys: keys(/^SP\d+$/), rpKeys: keys(/^(RP\d+|CL)$/), benchKeys, bats: shape.lineupPos.length + benchKeys.length };
+    return isComplete(slots, own) && Object.keys(slots).length === shapeKeys(own).length ? { slots, shape: own } : null;
+  }
 
   /**
    * The --seed roster as a hill-climb start: its own slots when every card is
@@ -757,18 +781,17 @@ async function main() {
     // --starts N: how finely to sample λ (default 64 steps over 0..8). Fewer
     // starts is the lever when a run has to fit a time budget.
     const N_STARTS = num("starts", 64)!;
-    for (let i = 0; i <= N_STARTS; i++) {
+    const addLambdaStarts = () => { for (let i = 0; i <= N_STARTS; i++) {
       const lam = N_STARTS > 0 ? (i / N_STARTS) * 8 : 0;
       const r = fillOnce(pool, rules, shape, fits, lam);
       if (!isComplete(r, shape)) continue;
       starts.set([...new Set(Object.values(r))].sort((a, b) => a - b).join(","), { slots: r, lambda: lam });
-    }
+    } };
+    if (SEARCH !== "exact") addLambdaStarts();
     if (SEED) {
       const seed = seedStart(SEED);
       if (seed) {
         starts.set("seed", { slots: seed, lambda: SEED_LAMBDA });
-        // The saved roster's own score (on its own shape: a dual pick's BN7 counts), so a card-change rebuild shows what it gained.
-        console.log(`seed: scores ${objFor(boardShape(shape, seed)).objective(seed).toFixed(1)} before the climb`);
       }
     }
 
@@ -793,9 +816,23 @@ async function main() {
     };
     /** The climb's options on a board's own objective (objFor). */
     const climbOptsFor = (ob: typeof baseObj) => ({ ...climbOpts, objective: ob.objective, slotValue: ob.slotValue, pairMoves: { ...climbOpts.pairMoves, rank: ob.rank } });
-    const fromLabel = (l: number) => (l === SEED_LAMBDA ? "seed" : `λ ${l.toFixed(2)}`);
+    const fromLabel = (l: number) => (l === SEED_LAMBDA ? "seed" : l === EXACT_LAMBDA ? "exact" : `λ ${l.toFixed(2)}`);
     const climbed: (typeof best)[] = [];
-    for (const [key, st] of COMPARE_ONLY ? [] : starts) {
+    // The exact search (roster-exact.ts): the best board there is, and the bound that says so. --search climb is
+    // the old search from many starts; --search both runs the two. No answer (no legal board as written) falls back to the climb.
+    let exact: ExactResult | null = null;
+    const exactOpts = {
+      minDefShare: MIN_DEF, posFloor: MIN_POS, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS, keep: mustIds,
+      starterStamina: starterStaminaFloor(YEAR) - STAMINA_SLACK, gap: num("exact-gap", 0.2)!, timeLimit: num("exact-seconds", 120)!, log: (s: string) => console.log(s),
+    };
+    if (SEARCH !== "climb" && !COMPARE_ONLY && !POOL_IDS.length) {
+      exact = solveRoster(await highs(), pool, rules, shape, baseObj, exactOpts);
+      if (exact) {
+        console.log(`exact: ${exact.score.toFixed(1)} runs, ${exact.proven ? "the best roster there is for these prices and rules" : "the best found, not proven to be the best there is"} (${exact.solves} solves, ${(exact.ms / 1000).toFixed(0)} s)`);
+        best = { slots: exact.slots, score: exact.score, from: EXACT_LAMBDA, moves: 0, shape, obj: baseObj };
+      } else { console.log("exact: no answer; climbing instead"); if (SEARCH === "exact") addLambdaStarts(); }
+    } else if (SEARCH === "exact") addLambdaStarts();
+    for (const [key, st] of COMPARE_ONLY || (exact && SEARCH === "exact") ? [] : starts) {
       // Each board climbs on its own shape: a seeded dual pick keeps its BN7 as a bench slot the climb can fill
       // and the printout shows (on the event's shape he sat there unpriced and unprinted, 11-14).
       const sh = boardShape(shape, st.slots), ob = objFor(sh);
@@ -859,7 +896,7 @@ async function main() {
         console.log(`compare-search: /build ${mode === "quick" ? "Optimise" : "Search longer"} ${b ? objective(b.slots).toFixed(1) : "none"} runs (from ${b?.from ?? "-"}) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
       }
     }
-    console.log(`\noptimiser: ${starts.size} ${starts.has("seed") ? "starts (λ + seed)" : "λ starts"} hill-climbed; best ${best.score.toFixed(1)} runs vs ${(greedyClimbScore ?? greedyScore).toFixed(1)} greedy (+${(best.score - (greedyClimbScore ?? greedyScore)).toFixed(1)}; both less ${BACKUP_PENALTY} a missing backup or long man), ${best.moves} moves from ${best.from === SEED_LAMBDA ? "the seed" : `λ ${best.from.toFixed(2)}`}${seedScore != null && best.from !== SEED_LAMBDA ? ` (the seed's climb: ${seedScore.toFixed(1)})` : ""}`);
+    if (!exact || SEARCH !== "exact") console.log(`\noptimiser: ${starts.size} ${starts.has("seed") ? "starts (λ + seed)" : "λ starts"} hill-climbed; best ${best.score.toFixed(1)} runs vs ${(greedyClimbScore ?? greedyScore).toFixed(1)} greedy (+${(best.score - (greedyClimbScore ?? greedyScore)).toFixed(1)}; both less ${BACKUP_PENALTY} a missing backup or long man), ${best.moves} moves from ${best.from === SEED_LAMBDA ? "the seed" : `λ ${best.from.toFixed(2)}`}${seedScore != null && best.from !== SEED_LAMBDA ? ` (the seed's climb: ${seedScore.toFixed(1)})` : ""}`);
     slots = best.slots; lambda = best.from;
     // The board's own shape and objective from here on: the dual phase, the stamina repair and the printout.
     shape = best.shape; ({ objective, rank, defAt, slotValue } = best.obj);
@@ -904,7 +941,15 @@ async function main() {
         };
         let dbest: { slots: Record<string, number>; score: number; who: string } | null = null;
         const dtake = new Map<number, { slots: Record<string, number>; score: number; who: string }>();
-        for (const c of cands) {
+        if (exact) for (const c of cands) {
+          const r = solveRoster(await highs(), pool, rules, dshape, dobj, { ...exactOpts, dual: c.cardId, beat: Math.max(best.score, dbest?.score ?? -Infinity) });
+          console.log(`dual: ${c.name} in both roles${r ? `, ${r.score.toFixed(1)} runs${r.proven ? "" : " (not proven)"}` : ": nothing that beats the board above"}`);
+          if (!r || playersOn(r.slots) !== SIZE) continue;
+          const got = { slots: r.slots, score: r.score, who: c.name };
+          if (!dbest || r.score > dbest.score) dbest = got;
+          dtake.set(c.cardId, got);
+        }
+        for (const c of exact ? [] : cands) {
           const bat = c.cardId, arm = otherFormId(bat);
           const seed: Record<string, number> = { ...slots };
           const on = new Set(Object.values(seed));
@@ -1184,7 +1229,7 @@ async function main() {
   // A two-way card in both roles is one card (two-way unitOf): its value counts once.
   const totalVal = [...new Map(rostered.map((c) => [unitOf(c.cardId), c.val ?? 0])).values()].reduce((n, x) => n + x, 0);
   const lhbStarters = lineupPos.filter((p) => { const c = poolById.get(slots[`R:${p}`]); return c && batsLeftOn(c.bats, "R"); }).length;
-  console.log(`\n${new Set(rostered.map((c) => unitOf(c.cardId))).size} players · value ${totalVal}${CAP ? ` / ${CAP} (${CAP - totalVal} spare)` : ""} · ${lambda === SEED_LAMBDA ? "from seed" : `λ ${lambda.toFixed(3)}`} · ${rostered.filter((c) => c.variant).length} variants`);
+  console.log(`\n${new Set(rostered.map((c) => unitOf(c.cardId))).size} players · value ${totalVal}${CAP ? ` / ${CAP} (${CAP - totalVal} spare)` : ""} · ${lambda === SEED_LAMBDA ? "from seed" : lambda === EXACT_LAMBDA ? "exact search" : `λ ${lambda.toFixed(3)}`} · ${rostered.filter((c) => c.variant).length} variants`);
   console.log(`vs RHP lineup: ${lhbStarters} of ${lineupPos.length} bat from the left side (the platoon edge)${pr ? `; this park favours ${solveEnv(era.rates, era.rg, blendPark(pr, 1)).RG > solveEnv(era.rates, era.rg, blendPark(pr, 0)).RG ? "left" : "right"}-handed bats` : ""}`);
   const bats2 = rostered.filter((c) => !c.isPitcher);
   console.log(`\n--- order inputs (rostered bats) ---`);
@@ -1207,6 +1252,21 @@ async function main() {
 
   const spend = rostered.filter((c) => (prices.get(cardIdOf(c.cardId)) ?? 0) > 0).length;
   if (spend) console.log(`(${spend} of ${rostered.length} have a live ask in the last shop snapshot)`);
+  if (SEED) {
+    // What the rebuild is worth, split: his saved roster as saved, the same men in their best order, and the new men.
+    const was = savedBoard(SEED), now = objective(slots), one = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(1)}`;
+    if (!was) console.log("saved: a card on it is no longer in the pool, or a slot can't be read; not scored");
+    else {
+      const its = objFor(was.shape), scored = its.objective(was.slots), staff = `${was.shape.bats} bats / ${was.shape.spKeys.length} SP / ${was.shape.rpKeys.length} RP`;
+      const units = new Set(Object.values(was.slots).map(unitOf)), men = pool.filter((c) => units.has(unitOf(c.cardId)));
+      const inStaff = new Set([...was.shape.spKeys, ...was.shape.rpKeys].map((k) => was.slots[k]!));
+      const both = men.find((c) => !c.isPitcher && inStaff.has(otherFormId(c.cardId)) && Object.values(was.slots).includes(c.cardId))?.cardId;
+      const same = solveRoster(await highs(), men, rules, was.shape, its, { minDefShare: 0, posFloor: MIN_POS, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS, dual: both, gap: 0.05, timeLimit: 30 });
+      const best26 = same ? Math.max(scored, its.objective(same.slots)) : scored;
+      console.log(`saved: ${scored.toFixed(1)} as saved (${staff}) · ${same ? `${best26.toFixed(1)} the same players in their best order` : "the same players can't be arranged under today's rules"}`);
+      console.log(`gain: ${one(now - scored)} on the saved roster: ${one(best26 - scored)} from order alone, ${one(now - best26)} from new players`);
+    }
+  }
   console.log(`objective: ${objective(slots).toFixed(1)} weighted runs (bats ${Math.round((1-LHP_SHARE)*100)}/${Math.round(LHP_SHARE*100)} R/L, SP ${SP_WEIGHT}, RP ${RP_WEIGHT}, bench ${BENCH_WEIGHT}, C rest ${C_REST})`);
   const group = (keys: string[]) => keys.map((k) => poolById.get(slots[k])).filter(Boolean).reduce((n, c) => n + (c!.val ?? 0), 0);
   const lineupIds = new Set(lineupPos.flatMap((p) => [slots[`R:${p}`], slots[`L:${p}`]]).filter((x) => x != null));

@@ -19,6 +19,8 @@ export interface StudyTeam {
 
 export interface StudySeries {
   files: string[];
+  /** The card prices its field values were scored on (load.ts DRAFT_PRICES); absent before 12-31, and then not comparable. */
+  prices?: string;
   /** Teams in the files, and those with every card on file (the rest had a card that never played). */
   teams: number;
   fullTeams: number;

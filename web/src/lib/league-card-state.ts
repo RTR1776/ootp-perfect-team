@@ -34,7 +34,7 @@ export const ROTATION_SLOTS = ["SP1", "SP2", "SP3", "SP4", "SP5"];
 /** A staff slot: a starter (SPn), the closer, or a reliever (RPn). The API takes the same. */
 export const ARM_SLOT = /^(SP[1-9]|CL|RP[1-9]\d?)$/;
 /** Stamina an arm needs to start (lib/league-arms STARTER_STAMINA; that module reads the database). */
-export const STARTER_STAMINA = 25;
+export const STARTER_STAMINA = 59;
 export const GLOVES: Array<[value: string, name: string]> = [["1", "Full"], ["0.5", "Half"], ["0", "Bat only"]];
 /** The run environment PT plays by default, listed as 2010 (lib/analytics/tournament-env). */
 export const DEFAULT_YEAR = "2010";
@@ -110,6 +110,7 @@ type Edit =
   | { type: "remove"; entry: string }
   | { type: "addArm"; entry: string }
   | { type: "removeArm"; entry: string }
+  | { type: "useTeam"; bats: string[]; arms: string[] }
   | { type: "lock"; board: Board; slot: string; entry: string | null }
   | { type: "armLock"; slot: string; entry: string | null }
   | { type: "clearLocks" }
@@ -167,6 +168,7 @@ export const edit = {
   remove: (entry: string): ModelAction => ({ type: "remove", entry, label: `Remove ${nameOf(entry)}` }),
   addArm: (entry: string): ModelAction => ({ type: "addArm", entry, label: `Add ${nameOf(entry)} to the staff` }),
   removeArm: (entry: string): ModelAction => ({ type: "removeArm", entry, label: `Remove ${nameOf(entry)}` }),
+  useTeam: (bats: string[], arms: string[]): ModelAction => ({ type: "useTeam", bats, arms, label: "Use the best team I own" }),
   lock: (board: Board, slot: string, entry: string | null): ModelAction => ({
     type: "lock", board, slot, entry,
     label: entry ? `Lock ${nameOf(entry)} at ${slot} ${BOARD_NAME[board]}` : `Unlock ${slot} ${BOARD_NAME[board]}`,
@@ -288,6 +290,13 @@ export function modelReducer(s: ModelState, a: ModelAction): ModelState {
       return !a.entry || s.arms.includes(a.entry) ? s : { ...s, arms: [...s.arms, a.entry] };
     case "removeArm":
       return s.arms.includes(a.entry) ? { ...s, arms: s.arms.filter((e) => e !== a.entry), armLocks: keepArmLocks(s.armLocks, (e) => e !== a.entry) } : s;
+    case "useTeam":
+      // The best team he owns: the men change, and locks stay with the men who do.
+      return {
+        ...s, bats: [...a.bats], arms: a.arms.length ? [...a.arms] : s.arms,
+        locks: keepLocks(s.locks, (e) => a.bats.includes(e)),
+        armLocks: a.arms.length ? keepArmLocks(s.armLocks, (e) => a.arms.includes(e)) : s.armLocks,
+      };
     case "lock": {
       const cur = s.locks[a.board];
       const noChange = a.entry ? cur[a.slot] === a.entry || !s.bats.includes(a.entry) : cur[a.slot] == null;

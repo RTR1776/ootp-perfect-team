@@ -15,6 +15,8 @@ export interface LiveSaved {
   round: string | null;
   /** In a pick-a-position round, the position whose pack is open. */
   group: DraftGroup | null;
+  /** Every card typed into a pack that is done with: what the draft has shown, by position, says what the packs left hold (engine PACK_MIX). */
+  shown?: number[];
   /** Cards a pack (a round's screen) shows. */
   packSize: number;
   /** Cards kept from each pack, over the format's (DraftFormat.keep). */
@@ -41,5 +43,7 @@ export function withPick(s: LiveSaved, id: number, keep = 1): LiveSaved {
     const rest = s.pack.filter((x) => x !== id);
     if (rest.length) return { ...s, picks: [...s.picks, id], pack: rest, packTaken: taken };
   }
-  return { ...s, picks: [...s.picks, id], pack: [], packTaken: 0, round: null, group: null };
+  // The pack is done with: its cards (the earlier picks from it too) have been shown.
+  const shown = s.pack.length ? [...new Set([...(s.shown ?? []), ...s.picks.slice(s.picks.length - (taken - 1)), ...s.pack])] : s.shown;
+  return { ...s, picks: [...s.picks, id], pack: [], packTaken: 0, round: null, group: null, ...(shown ? { shown } : {}) };
 }

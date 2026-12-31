@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addArm, armKey, dropSuperseded, blendArm, ipPerSlotFrom, leagueArmRatings, poolArmEdges, roleOf, staffSolve, strengthShift, variantFace, type ArmRow, type ArmSide, type StaffArm } from "./league-arms";
+import { addArm, armKey, dropSuperseded, blendArm, ipPerSlotFrom, leagueArmRatings, poolArmEdges, roleOf, STARTER_STAMINA, staffSolve, strengthShift, variantFace, type ArmRow, type ArmSide, type StaffArm } from "./league-arms";
 
 const line = (o: Partial<ArmRow> & { snapshotId: number; name: string; ip: number; k: number; bb: number; hr: number; gs?: number; g?: number }): ArmRow => ({
   league: "HD451", capturedOn: "2026-09-20", org: o.org ?? "Team A", isFreeAgent: false, cid: o.cid ?? null, isVariant: o.isVariant ?? false, pos: o.pos ?? "SP",
@@ -110,7 +110,7 @@ test("the staff is the best split of starters, relievers and sitters (brute forc
     const walk = (i: number, sp: number, rp: number, total: number) => {
       if (i === arms.length) { if (sp === starters && rp === relievers) best = Math.max(best, total); return; }
       const a = arms[i];
-      const starts = a.sp != null && (a.stamina == null || a.stamina > 25);
+      const starts = a.sp != null && (a.stamina == null || a.stamina > STARTER_STAMINA);
       if (starts) walk(i + 1, sp + 1, rp, total + (a.sp! * ip.sp) / 9);
       walk(i + 1, sp, rp + 1, total + ((a.rp ?? a.sp ?? 0) * ip.rp) / 9);
       walk(i + 1, sp, rp, total);
@@ -124,7 +124,7 @@ test("the staff is the best split of starters, relievers and sitters (brute forc
       const reliefOnly = rnd() < 0.3;
       return arm(`a${i}`, reliefOnly && rnd() < 0.5 ? null : rnd() - 0.4, rnd() < 0.1 ? null : rnd() - 0.4, reliefOnly ? 20 : 60);
     });
-    const canStart = arms.filter((a) => a.sp != null && (a.stamina ?? 99) > 25).length;
+    const canStart = arms.filter((a) => a.sp != null && (a.stamina ?? 99) > STARTER_STAMINA).length;
     // A staff always has its rotation, so it is never smaller than that.
     for (const size of [n, n - 1, n - 2].filter((z) => z >= Math.min(5, canStart))) {
       const s = staffSolve(arms, ip, {}, size);

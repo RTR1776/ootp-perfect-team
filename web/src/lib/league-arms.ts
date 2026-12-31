@@ -295,8 +295,12 @@ export interface Staff {
   total: number;
 }
 
-/** Below this Stamina an arm can't turn a lineup over (card-value roleRuns' break). */
-export const STARTER_STAMINA = 25;
+/**
+ * An arm at or under this Stamina only relieves. Every rotation spot is priced at the same innings, so a short arm would
+ * otherwise look like a starter. In the PEL and HD exports (38,000 arm lines, 12-31) no regular starter is under 60, and at
+ * 60-69 in HD a start is already 5.0 innings against 6.1 at 90. It was 25, the point card-value's roleRuns breaks at.
+ */
+export const STARTER_STAMINA = 59;
 export const ROTATION = 5;
 
 /**

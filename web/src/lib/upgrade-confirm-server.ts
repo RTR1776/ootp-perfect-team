@@ -115,17 +115,18 @@ const objectiveOf = (text: string) => { const v = Number(/^objective: ([-0-9.]+)
  */
 const baselines = new Map<string, Promise<string>>();
 
-export async function confirmBuy(eventId: number, variants: readonly number[], owned: readonly number[]): Promise<ConfirmResult> {
+/** `have`: cards bought since the last collection upload, his in both builds. */
+export async function confirmBuy(eventId: number, variants: readonly number[], owned: readonly number[], have: readonly number[] = []): Promise<ConfirmResult> {
   const t0 = Date.now();
   const job = await jobFor(eventId);
-  const key = `${eventId}:${job.rosterId}:${job.collectionId}:${job.args.join(" ")}`;
+  const key = `${eventId}:${job.rosterId}:${job.collectionId}:${job.args.join(" ")}:${have.join(",")}`;
   let base = baselines.get(key);
   if (!base) {
-    base = runBuild(job, []);
+    base = runBuild(job, have.length ? ["--assume-owned", have.join(",")] : []);
     baselines.set(key, base);
     base.catch(() => baselines.delete(key));
   }
-  const extra = [...(variants.length ? ["--assume-variant", variants.join(",")] : []), ...(owned.length ? ["--assume-owned", owned.join(",")] : [])];
+  const his = [...have, ...owned], extra = [...(variants.length ? ["--assume-variant", variants.join(",")] : []), ...(his.length ? ["--assume-owned", his.join(",")] : [])];
   try {
     const [before, after] = await Promise.all([base, runBuild(job, extra)]);
     const a = rosteredCards(before), b = rosteredCards(after);
