@@ -1,0 +1,137 @@
+Win tests on the whole archive (Run Win Tests.command), 2026-12-30 22:13
+"off" is the first build named, "on" the second. The bar is better in 37 of 40 on the whole score, ALL row.
+
+=== 1. Arms by throwing hand: off = one share (0.45), on = by hand (LHP 0.35, RHP 0.50). In use since 11-13.
+16872 comparable team-events in 206 known-format exports; excluded 1027 unresolved/legacy, 0 mismatched, 0 unpaired exports
+Retrospective: final rosters, PA/BF and field handedness are from the completed events, not frozen forecasts. Repeated half-samples are not independent tests.
+offence term moved: mean |on - off| 0.000 runs a game; spread off 0.632, on 0.632
+whole score (bats + gloves + framing + arms, production weights):
+   ALL                    n 16872  206 exports   off 0.3639   on 0.3645   +0.0006   better in 40/40
+   <=1945                 n  2535  29 exports   off 0.3156   on 0.3154   -0.0002   better in 19/40
+   1946-76                n   796   9 exports   off 0.3293   on 0.3305   +0.0012   better in 33/40
+   1977-93                n   413   7 exports   off 0.3428   on 0.3435   +0.0007   better in 28/40
+   1994-09                n  3724  55 exports   off 0.4067   on 0.4084   +0.0018   better in 40/40
+   2010+                  n  9404  106 exports   off 0.3615   on 0.3618   +0.0002   better in 32/40
+   cap events             n  5911  72 exports   off 0.4069   on 0.4074   +0.0005   better in 40/40
+   slots events           n  7784  112 exports   off 0.3861   on 0.3871   +0.0010   better in 40/40
+   no cap, no slots       n  3177  22 exports   off 0.1724   on 0.1718   -0.0006   better in 7/40
+the offence term alone:
+   ALL                    n 16872  206 exports   off 0.2965   on 0.2965   -0.0000   better in 1/40
+   <=1945                 n  2535  29 exports   off 0.2665   on 0.2665   +0.0000   better in 39/40
+   1946-76                n   796   9 exports   off 0.2680   on 0.2679   -0.0000   better in 20/40
+   1977-93                n   413   7 exports   off 0.3364   on 0.3364   +0.0000   better in 0/40
+   1994-09                n  3724  55 exports   off 0.3504   on 0.3504   -0.0000   better in 4/40
+   2010+                  n  9404  106 exports   off 0.2896   on 0.2896   -0.0000   better in 0/40
+   cap events             n  5911  72 exports   off 0.3333   on 0.3333   -0.0000   better in 6/40
+   slots events           n  7784  112 exports   off 0.3392   on 0.3392   -0.0000   better in 2/40
+   no cap, no slots       n  3177  22 exports   off 0.1248   on 0.1248   +0.0000   better in 21/40
+(a) shape without scale: the bend-eligible offence term times 1.000 to match its off spread; cap unchanged
+   ALL                    n 16872  206 exports   off 0.3639   on 0.3645   +0.0006   better in 40/40
+   <=1945                 n  2535  29 exports   off 0.3156   on 0.3154   -0.0002   better in 19/40
+   1946-76                n   796   9 exports   off 0.3293   on 0.3305   +0.0012   better in 33/40
+   1977-93                n   413   7 exports   off 0.3428   on 0.3435   +0.0007   better in 28/40
+   1994-09                n  3724  55 exports   off 0.4067   on 0.4084   +0.0018   better in 40/40
+   2010+                  n  9404  106 exports   off 0.3615   on 0.3618   +0.0002   better in 32/40
+   cap events             n  5911  72 exports   off 0.4069   on 0.4074   +0.0005   better in 40/40
+   slots events           n  7784  112 exports   off 0.3861   on 0.3871   +0.0010   better in 40/40
+   no cap, no slots       n  3177  22 exports   off 0.1724   on 0.1718   -0.0006   better in 7/40
+(b) each build's own offence multiplier, fitted on the other half of the exports
+   ALL                    off 0.3637 (x1.07)   on 0.3643 (x1.07)   +0.0006   better in 39/40
+   <=1945                 off 0.3140 (x0.82)   on 0.3138 (x0.82)   -0.0002   better in 19/40
+   1946-76                off 0.3248 (x1.12)   on 0.3260 (x1.11)   +0.0012   better in 34/40
+   1977-93                off 0.3533 (x1.56)   on 0.3538 (x1.55)   +0.0005   better in 26/40
+   1994-09                off 0.4066 (x0.76)   on 0.4085 (x0.73)   +0.0020   better in 40/40
+   2010+                  off 0.3615 (x1.16)   on 0.3618 (x1.16)   +0.0002   better in 34/40
+   cap events             off 0.4062 (x0.85)   on 0.4068 (x0.84)   +0.0006   better in 39/40
+   slots events           off 0.3855 (x1.06)   on 0.3865 (x1.06)   +0.0010   better in 40/40
+   no cap, no slots       off 0.1745 (x1.40)   on 0.1743 (x1.41)   -0.0002   better in 14/40
+
+=== 2. Curved bat calibration: off = the straight slope, on = the bend where the builder allows it. Team-value caps stay straight in both builds.
+16872 comparable team-events in 206 known-format exports; excluded 1027 unresolved/legacy, 0 mismatched, 0 unpaired exports
+Retrospective: final rosters, PA/BF and field handedness are from the completed events, not frozen forecasts. Repeated half-samples are not independent tests.
+offence term moved: mean |on - off| 0.045 runs a game; spread off 0.653, on 0.632
+whole score (bats + gloves + framing + arms, production weights):
+   ALL                    n 16872  206 exports   off 0.3633   on 0.3645   +0.0012   better in 37/40
+   <=1945                 n  2535  29 exports   off 0.3126   on 0.3154   +0.0028   better in 37/40
+   1946-76                n   796   9 exports   off 0.3305   on 0.3305   +0.0000   better in 0/40
+   1977-93                n   413   7 exports   off 0.3450   on 0.3435   -0.0015   better in 13/40
+   1994-09                n  3724  55 exports   off 0.4088   on 0.4084   -0.0004   better in 17/40
+   2010+                  n  9404  106 exports   off 0.3610   on 0.3618   +0.0008   better in 28/40
+   cap events             n  5911  72 exports   off 0.4074   on 0.4074   +0.0000   better in 0/40
+   slots events           n  7784  112 exports   off 0.3864   on 0.3871   +0.0007   better in 31/40
+   no cap, no slots       n  3177  22 exports   off 0.1712   on 0.1718   +0.0006   better in 23/40
+the offence term alone:
+   ALL                    n 16872  206 exports   off 0.2892   on 0.2965   +0.0073   better in 40/40
+   <=1945                 n  2535  29 exports   off 0.2603   on 0.2665   +0.0062   better in 40/40
+   1946-76                n   796   9 exports   off 0.2679   on 0.2679   +0.0000   better in 0/40
+   1977-93                n   413   7 exports   off 0.3330   on 0.3364   +0.0034   better in 28/40
+   1994-09                n  3724  55 exports   off 0.3478   on 0.3504   +0.0026   better in 36/40
+   2010+                  n  9404  106 exports   off 0.2833   on 0.2896   +0.0063   better in 38/40
+   cap events             n  5911  72 exports   off 0.3333   on 0.3333   +0.0000   better in 0/40
+   slots events           n  7784  112 exports   off 0.3325   on 0.3392   +0.0067   better in 40/40
+   no cap, no slots       n  3177  22 exports   off 0.1235   on 0.1248   +0.0013   better in 21/40
+(a) shape without scale: the bend-eligible offence term times 1.033 to match its off spread; cap unchanged
+   ALL                    n 16872  206 exports   off 0.3633   on 0.3645   +0.0012   better in 38/40
+   <=1945                 n  2535  29 exports   off 0.3126   on 0.3152   +0.0026   better in 37/40
+   1946-76                n   796   9 exports   off 0.3305   on 0.3305   +0.0000   better in 0/40
+   1977-93                n   413   7 exports   off 0.3450   on 0.3446   -0.0004   better in 19/40
+   1994-09                n  3724  55 exports   off 0.4088   on 0.4083   -0.0005   better in 13/40
+   2010+                  n  9404  106 exports   off 0.3610   on 0.3618   +0.0008   better in 30/40
+   cap events             n  5911  72 exports   off 0.4074   on 0.4074   +0.0000   better in 0/40
+   slots events           n  7784  112 exports   off 0.3864   on 0.3871   +0.0007   better in 32/40
+   no cap, no slots       n  3177  22 exports   off 0.1712   on 0.1725   +0.0014   better in 26/40
+(b) each build's own offence multiplier, fitted on the other half of the exports
+   ALL                    off 0.3630 (x1.03)   on 0.3643 (x1.07)   +0.0013   better in 39/40
+   <=1945                 off 0.3110 (x0.81)   on 0.3138 (x0.82)   +0.0028   better in 37/40
+   1946-76                off 0.3260 (x1.11)   on 0.3260 (x1.11)   +0.0000   better in 0/40
+   1977-93                off 0.3524 (x1.52)   on 0.3538 (x1.55)   +0.0014   better in 28/40
+   1994-09                off 0.4085 (x0.80)   on 0.4085 (x0.73)   +0.0000   better in 22/40
+   2010+                  off 0.3606 (x1.11)   on 0.3618 (x1.16)   +0.0012   better in 32/40
+   cap events             off 0.4068 (x0.84)   on 0.4068 (x0.84)   +0.0000   better in 0/40
+   slots events           off 0.3858 (x1.05)   on 0.3865 (x1.06)   +0.0007   better in 32/40
+   no cap, no slots       off 0.1717 (x1.33)   on 0.1743 (x1.41)   +0.0026   better in 28/40
+
+=== 3. Challenger V5: off = card prices without it (before 12-18), on = with it. Card prices only: its track-record blend, glove range premium and pen fatigue are not in this test.
+16872 comparable team-events in 206 known-format exports; excluded 1027 unresolved/legacy, 0 mismatched, 0 unpaired exports
+Retrospective: final rosters, PA/BF and field handedness are from the completed events, not frozen forecasts. Repeated half-samples are not independent tests.
+offence term moved: mean |on - off| 0.073 runs a game; spread off 0.658, on 0.632
+whole score (bats + gloves + framing + arms, production weights):
+   ALL                    n 16872  206 exports   off 0.3630   on 0.3645   +0.0015   better in 39/40
+   <=1945                 n  2535  29 exports   off 0.3125   on 0.3154   +0.0029   better in 40/40
+   1946-76                n   796   9 exports   off 0.3296   on 0.3305   +0.0009   better in 26/40
+   1977-93                n   413   7 exports   off 0.3386   on 0.3435   +0.0049   better in 32/40
+   1994-09                n  3724  55 exports   off 0.4076   on 0.4084   +0.0008   better in 31/40
+   2010+                  n  9404  106 exports   off 0.3610   on 0.3618   +0.0008   better in 31/40
+   cap events             n  5911  72 exports   off 0.4065   on 0.4074   +0.0010   better in 36/40
+   slots events           n  7784  112 exports   off 0.3862   on 0.3871   +0.0009   better in 36/40
+   no cap, no slots       n  3177  22 exports   off 0.1700   on 0.1718   +0.0017   better in 31/40
+the offence term alone:
+   ALL                    n 16872  206 exports   off 0.2938   on 0.2965   +0.0027   better in 40/40
+   <=1945                 n  2535  29 exports   off 0.2688   on 0.2665   -0.0023   better in 0/40
+   1946-76                n   796   9 exports   off 0.2666   on 0.2679   +0.0013   better in 29/40
+   1977-93                n   413   7 exports   off 0.3363   on 0.3364   +0.0001   better in 20/40
+   1994-09                n  3724  55 exports   off 0.3437   on 0.3504   +0.0067   better in 40/40
+   2010+                  n  9404  106 exports   off 0.2881   on 0.2896   +0.0015   better in 37/40
+   cap events             n  5911  72 exports   off 0.3306   on 0.3333   +0.0027   better in 40/40
+   slots events           n  7784  112 exports   off 0.3365   on 0.3392   +0.0027   better in 40/40
+   no cap, no slots       n  3177  22 exports   off 0.1261   on 0.1248   -0.0013   better in 12/40
+(a) shape without scale: the bend-eligible offence term times 1.049 to match its off spread; cap unchanged
+   ALL                    n 16872  206 exports   off 0.3630   on 0.3645   +0.0015   better in 39/40
+   <=1945                 n  2535  29 exports   off 0.3125   on 0.3151   +0.0026   better in 40/40
+   1946-76                n   796   9 exports   off 0.3296   on 0.3305   +0.0009   better in 26/40
+   1977-93                n   413   7 exports   off 0.3386   on 0.3451   +0.0065   better in 39/40
+   1994-09                n  3724  55 exports   off 0.4076   on 0.4082   +0.0006   better in 30/40
+   2010+                  n  9404  106 exports   off 0.3610   on 0.3618   +0.0008   better in 34/40
+   cap events             n  5911  72 exports   off 0.4065   on 0.4074   +0.0010   better in 36/40
+   slots events           n  7784  112 exports   off 0.3862   on 0.3871   +0.0009   better in 36/40
+   no cap, no slots       n  3177  22 exports   off 0.1700   on 0.1729   +0.0029   better in 35/40
+(b) each build's own offence multiplier, fitted on the other half of the exports
+   ALL                    off 0.3628 (x1.06)   on 0.3643 (x1.07)   +0.0015   better in 39/40
+   <=1945                 off 0.3106 (x0.84)   on 0.3138 (x0.82)   +0.0032   better in 38/40
+   1946-76                off 0.3251 (x1.11)   on 0.3260 (x1.11)   +0.0009   better in 27/40
+   1977-93                off 0.3506 (x1.57)   on 0.3538 (x1.55)   +0.0032   better in 27/40
+   1994-09                off 0.4081 (x0.69)   on 0.4085 (x0.73)   +0.0004   better in 28/40
+   2010+                  off 0.3610 (x1.17)   on 0.3618 (x1.16)   +0.0008   better in 29/40
+   cap events             off 0.4060 (x0.83)   on 0.4068 (x0.84)   +0.0009   better in 36/40
+   slots events           off 0.3855 (x1.05)   on 0.3865 (x1.06)   +0.0010   better in 35/40
+   no cap, no slots       off 0.1731 (x1.43)   on 0.1743 (x1.41)   +0.0012   better in 26/40
