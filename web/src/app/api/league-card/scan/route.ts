@@ -16,16 +16,22 @@ import { pelWeek } from "@/lib/pel-week";
  * number of spots (lib/league-arms addArm). Cards under `minValue` (default
  * 90) are skipped. Locks hold. Only cards that add something are returned,
  * best first.
+ *
+ * `best` is the best team in the collection at his roster's size, solved whole (lib/league-best) rather
+ * than one addition at a time: a change that needs three men at once never shows in the lists. Locked men stay.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { leagueFamily, type Board, type LeagueFamily } from "@/lib/analytics/league-model";
 import { keptLocks, leagueLineups, solveAround, type Lineup, type Locks } from "@/lib/analytics/league-lineup";
 import { eraFor, parkFor } from "@/lib/analytics/tournament-env";
-import { loadHitterUniverse, resolveRoster } from "@/lib/league-hitters";
-import { addArm } from "@/lib/league-arms";
+import { loadHitterUniverse, normName, resolveRoster } from "@/lib/league-hitters";
+import { addArm, staffSolve } from "@/lib/league-arms";
+import { bestLeagueTeam } from "@/lib/league-best";
+import { highs } from "@/lib/highs-load";
 import { leagueArmLines, leagueIpPerSlot, resolveArms, scoreArms, toStaffArm } from "@/lib/league-staff";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const BOARDS: Board[] = ["vR", "vL"];
 const SLOTS = new Set(["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]);
@@ -114,7 +120,29 @@ export async function POST(request: NextRequest) {
     return [{ entry: c.entry, label: c.label, cardId: c.cardId, season: g.season, wins: g.season / m.rpw, slot: g.slot?.slot ?? null, replaces: g.replaces, sits: g.sits }];
   }).filter((x) => x.season >= MIN_GAIN).sort((a, b) => b.season - a.season).slice(0, LIMIT) : [];
 
+  // ---- the best team he owns
+  const playerOf = (cardId: number) => normName(u.shopById.get(cardId)?.name ?? `#${cardId}`);
+  const season = (vR: Lineup | null, vL: Lineup | null) => (vR && vL ? (1 - m.lhp) * vR.total + m.lhp * vL.total : null);
+  const allPicks = [...staffPicks, ...candPicks];
+  const lockedBats = BOARDS.flatMap((b) => Object.values(locks[b]).filter((x): x is number => x != null));
+  const top = bestLeagueTeam(await highs(), {
+    bats: all.map((h) => ({ id: h.id, player: playerOf(h.cardId), ratings: h.ratings })), lineups: m, batCount: team.length, keepBats: new Set(lockedBats),
+    arms: allPicks.map((a) => ({ player: a.cardId == null ? a.entry : playerOf(a.cardId), arm: toStaffArm(a, scores.get(a.entry)!) })), armCount: staffArms.length, ip, armLocks,
+  });
+  const batsNow = season(now.vR, now.vL);
+  const batsBest = top.bats && season(solveAround(m.solve, top.bats.ids, "vR", locks.vR).lineup, solveAround(m.solve, top.bats.ids, "vL", locks.vL).lineup);
+  const staffNow = staffArms.length ? staffSolve(staffArms, ip, armLocks).total : null;
+  const byId = new Map(all.map((h) => [h.id, h]));
+  const bestArms = top.staff ? [...top.staff.rotation, ...top.staff.bullpen] : [];
+  const best = top.bats && batsNow != null && batsBest != null ? {
+    bats: top.bats.ids.map((id) => byId.get(id)!.entry!), arms: bestArms.map((a) => a.entry),
+    batGain: batsBest - batsNow, armGain: top.staff && staffNow != null ? top.staff.total - staffNow : 0,
+    batsIn: top.bats.ids.filter((id) => !rosterIds.includes(id)).map((id) => labelOf.get(id)!), batsOut: rosterIds.filter((id) => !top.bats!.ids.includes(id)).map((id) => labelOf.get(id)!),
+    armsIn: bestArms.filter((a) => !staffEntries.has(a.entry)).map((a) => a.label), armsOut: top.staff ? staffPicks.filter((a) => !bestArms.some((x) => x.entry === a.entry)).map((a) => a.label) : [],
+  } : null;
+
   return NextResponse.json({
+    best,
     forecastWeek: week?.end ?? null,
     minValue, collectionOn: u.collectionOn, park: park?.row ? park.label : null,
     scanned: { bats: batEntries.length, arms: candPicks.length }, bats, arms,

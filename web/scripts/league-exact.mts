@@ -4,13 +4,14 @@
  * upload. Names the moves and what each is worth. Writes nothing.
  *
  *   pnpm league:exact [--family HD] [--year 2010]
- *     [--park "1987 Yankee Stadium"] [--add 87607,85414] [--try 87607,85414] [--bats 14] [--arms 12] [--min 90] [--starter-stamina 60]
+ *     [--park "1987 Yankee Stadium"] [--add 87607,85414] [--try 87607,85414] [--bats 14] [--arms 12] [--min 90]
  *
  * --add: cards bought since the upload. --try: cards he might buy, each priced on its own on top of that.
  */
 import { loadHitterUniverse, normName, resolveRoster } from "@/lib/league-hitters";
 import { leagueLineups } from "@/lib/analytics/league-lineup";
 import { bestLeagueBats } from "@/lib/league-exact";
+import { oneCardEach } from "@/lib/league-best";
 import { highs } from "@/lib/highs-load";
 import { parkFor } from "@/lib/analytics/tournament-env";
 import { leagueArmLines, leagueIpPerSlot, resolveArms, scoreArms, toStaffArm } from "@/lib/league-staff";
@@ -60,18 +61,10 @@ const armIds = [...new Set([...mine, ...ADD, ...TRY])].filter((id) => u.shopById
 const { arms } = resolveArms(armIds.map(entry), u);
 const [lines, ip] = await Promise.all([leagueArmLines(family), leagueIpPerSlot(family)]);
 const scored = scoreArms(arms, lines, undefined, undefined, parkName);
-/**
- * Every rotation spot is priced at the same innings, so a short arm would look like a starter. Under this he only
- * relieves: in the HD exports (28,442 arm-weeks, 12-31) no regular starter is under 60, and at 60-69 a start is
- * 5.0 innings against 6.0 at 90.
- */
-const FLOOR = Number(val("starter-stamina", "60"));
-const staff = arms.filter((a) => scored.has(a.entry)).map((a) => {
-  const arm = toStaffArm(a, scored.get(a.entry)!);
-  return { id: a.cardId!, name: normName(u.shopById.get(a.cardId!)!.name), arm: (arm.stamina ?? 99) < FLOOR ? { ...arm, sp: null } : arm };
-});
-/** One card a player: his best. */
-const oneEach = (l: typeof staff) => { const by = new Map<string, (typeof staff)[number]>(); for (const x of l) { const o = by.get(x.name), v = Math.max(x.arm.sp ?? -99, x.arm.rp ?? -99); if (!o || v > Math.max(o.arm.sp ?? -99, o.arm.rp ?? -99)) by.set(x.name, x); } return [...by.values()].map((x) => x.arm); };
+const staff = arms.filter((a) => scored.has(a.entry)).map((a) => ({ id: a.cardId!, player: normName(u.shopById.get(a.cardId!)!.name), arm: toStaffArm(a, scored.get(a.entry)!) }));
+// A player bats or pitches, not both: the best hitters' other cards are off the list.
+const batting = new Set(best?.ids.map((i) => normName(u.shopById.get(hitters.find((h) => h.id === i)!.cardId)!.name)));
+const oneEach = (l: typeof staff) => oneCardEach(l.filter((a) => !batting.has(a.player)));
 const nowArms = staff.filter((a) => active.has(a.id)).map((a) => a.arm), haveArms = oneEach(staff.filter((a) => !TRY.includes(a.id) || active.has(a.id)));
 const s0 = staffSolve(nowArms, ip), s1 = staffSolve(haveArms, ip, {}, NA);
 const names = (s: typeof s0) => [...s.rotation, ...s.bullpen].map((x) => x.label);

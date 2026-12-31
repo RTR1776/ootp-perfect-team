@@ -67,8 +67,10 @@ once was never seen.
 solver. `pnpm league:exact --add <cards bought since the upload> --try <cards he might buy>`. Writes nothing. Checked
 against every legal set by hand in `league-exact.test.ts`.
 
-- An arm under 60 Stamina only relieves. In 28,442 HD arm-weeks no regular starter is under 60, and the first run of this
-  tool had Grant Taylor (49) as the number two starter because every rotation spot is priced at the same innings.
+- On /league-card, "Scan my collection" now also shows **Best team you own** with one button to use it (1.4 s in the running
+  app). Locked men stay. The one-card lists are still there underneath.
+- An arm under 60 Stamina only relieves, everywhere the league staff is worked out. The line was 25. In 38,000 PEL and HD arm
+  lines no regular starter is under 60, and the first run of this tool had Grant Taylor (49) as the number two starter.
 - On the 12-30 collection plus Speaker and Marte: hitters 102.8 to 112.9 runs a season (+10.1), arms 18.2 to 22.8 (+4.5).
   Most of it is within the model's noise one man at a time.
 
@@ -93,4 +95,3 @@ in the app's own runs, not results. Nothing is saved until L.J. says so.
 - 1,027 of 1,233 archive exports are skipped in the win tests because their event has no cap or tier rules on file (about
   53 dated and 14 undated series). They need the rules filled in from the event pages.
 - Pen fatigue is not in the model.
-- The league page still shows its old one-swap advice; the exact version is a script for now.

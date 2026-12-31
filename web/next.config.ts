@@ -11,9 +11,12 @@ const config: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
-  // The solver behind Optimise and the weekly board check finds its own .wasm next to itself (src/lib/highs-load.ts).
+  // The solver behind Optimise, the weekly board check and the best league team finds its own .wasm next to itself (src/lib/highs-load.ts).
   serverExternalPackages: ["highs"],
-  outputFileTracingIncludes: { "/api/model": ["./node_modules/highs/build/highs.wasm"] },
+  outputFileTracingIncludes: {
+    "/api/model": ["./node_modules/highs/build/highs.wasm"],
+    "/api/league-card/scan": ["./node_modules/highs/build/highs.wasm"],
+  },
   // Old v1 routes (retired 2026-08-27) land on the builder. /draft is not one
   // of them any more: the Draft Board (141da61) lives there.
   async redirects() {
