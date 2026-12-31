@@ -1,0 +1,36 @@
+# keepingit100cap, bench gloves for Partridge, 2026-12-31: a hand edit of the saved roster, proposed to L.J., not saved
+R:C Bob Boone (VAR) #87032
+R:1B Dave Orr #87720
+R:2B Marcus Semien (VAR) #86744
+R:3B Jose Bautista #87073
+R:SS Trevor Story #87503
+R:LF Abner Dalrymple #87718
+R:CF Carlos Beltran #87066
+R:RF Matt Kemp #87504
+R:DH Joe Medwick #87620
+L:C Bob Boone (VAR) #87032
+L:1B Dave Orr #87720
+L:2B Marcus Semien (VAR) #86744
+L:3B Jose Bautista #87073
+L:SS Trevor Story #87503
+L:LF Abner Dalrymple #87718
+L:CF Carlos Beltran #87066
+L:RF Matt Kemp #87504
+L:DH Joe Medwick #87620
+SP1 Zack Greinke #87804
+SP2 Sandy Alcantara #82679
+SP3 Bob Lemon #87693
+SP4 Francisco Liriano #87528
+SP5 Greg Maddux #87615
+CL John Bale (VAR) #87234
+RP1 Randy Choate #87026
+RP2 Joe Thatcher #87526
+RP3 Todd Jones (VAR) #86434
+RP4 Charlie Morton #87586
+RP5 Bob Gibson (VAR) #86658
+RP6 R.T. Walker (VAR) #86952
+BN1 Taylor Walls #87768
+BN2 Deacon White #87609
+BN3 Bobby Wine #87593
+BN4 Alfredo Amezaga #87188
+BN5 Cal Raleigh #87281
