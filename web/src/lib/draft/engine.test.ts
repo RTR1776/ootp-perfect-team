@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  advise, assign, BACKUP_C_MISSING, BACKUP_C_WEIGHT, expectedBestOfN, makeEngine, playOut, playSteps, poolOf, quickGain, slotRuns, starterBatRuns, teamPlan, spotOf,
+  advise, assign, BACKUP_C_MISSING, BACKUP_C_WEIGHT, dealChances, dealer, dealsLeft, expectedBestOfN, makeEngine, mixLeft, PACK_MIX, playOut, projectedFinish, seeded, playSteps, poolOf, quickGain, slotRuns, starterBatRuns, teamPlan, spotOf,
   type DraftCard, type DraftCtx,
 } from "./engine";
 import { allRounds, type DraftFormat, type DraftGroup } from "./formats";
@@ -319,4 +319,60 @@ test("bench rule: each fielding spot needs a man off the field at its floor; a u
   assert.ok(gain >= 8 * 3 - 1e-9, "the utility man is worth the three spots he covers");
   const off = makeEngine(cards, { ...bctx, benchBackups: undefined });
   assert.deepEqual(teamPlan(off, base.map((i) => off.byId.get(E.cards[i].id)!)).uncovered, { R: [], L: [] });
+});
+
+/* Packs dealt the way the draft screen counts them (12 a fielding spot, 30 SP, 30 RP over 156 cards). */
+const mixed: DraftFormat = {
+  ...toy, cards: 4, ordered: true, packSize: 12,
+  rounds: [{ key: "B", label: "Bronze", tier: "Bronze", groups: ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH", "SP", "RP"], count: 4, pack: "mixed" }],
+  screens: [{ round: "B", keep: 2 }, { round: "B", keep: 2 }],
+};
+const wide = () => pool([
+  ...Array.from({ length: 60 }, (_, k) => arm(`SP ${k}`, "SP", k / 6)), ...Array.from({ length: 15 }, (_, k) => arm(`RP ${k}`, "RP", k / 2)),
+  ...(["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"] as const).flatMap((g) => Array.from({ length: 10 }, (_, k) => bat(`${g} ${k}`, g, k, k, { [g]: 80 }))),
+]);
+
+test("a mixed pack holds each position's share of the draft screen's count, not the card pool's", () => {
+  const E = makeEngine(wide(), ctx), all = poolOf(E, mixed.rounds[0], mixed.rounds[0].groups, new Set());
+  const w = dealChances(E, all, 12), of = (g: string) => all.reduce((s, i, k) => s + (E.cards[i].group === g ? w[k] : 0), 0);
+  assert.ok(Math.abs(of("SP") - (12 * 30) / 156) < 1e-9 && Math.abs(of("RP") - of("SP")) < 1e-9, "as many relievers as starters, though the pool has four times the starters");
+  assert.ok(Math.abs(of("SS") - (12 * 12) / 156) < 1e-9);
+  const deal = dealer(E, { packSize: 12, screenSize: 12 }, new Set(), seeded(1));
+  let rp = 0;
+  for (let k = 0; k < 400; k++) { const p = deal(mixed.rounds[0], 12); assert.equal(new Set(p).size, 12); rp += p.filter((i) => E.cards[i].group === "RP").length; }
+  assert.ok(Math.abs(rp / 400 - 2.3) < 0.25, `relievers a pack ${rp / 400}`);
+});
+
+test("the packs still to come: the one on screen is left out, with the picks still to make from it", () => {
+  const o = { packSize: 8, screenSize: 12 };
+  assert.deepEqual(dealsLeft(mixed, { B: 4 }, o, "B"), { left: 2, deals: [{ r: mixed.rounds[0], size: 12, keep: 2 }] });
+  assert.equal(dealsLeft(mixed, { B: 3 }, o, "B").left, 1, "one taken: one left from this pack");
+  assert.deepEqual(dealsLeft(mixed, { B: 2 }, o, "B").deals, []);
+  assert.equal(dealsLeft(toy, allRounds(toy), { packSize: 2 }, "B-C").deals.length, 2, "no screen list: a pack a pick");
+});
+
+test("cards shown so far come off what the packs left hold", () => {
+  const E = makeEngine(wide(), ctx), f = { ...mixed, screens: Array.from({ length: 13 }, () => ({ round: "B", keep: 2 })), rounds: [{ ...mixed.rounds[0], count: 26 }] };
+  const sps = E.cards.map((c, i) => [c, i] as const).filter(([c]) => c.group === "SP").slice(0, 12).map(([, i]) => i);
+  const mix = mixLeft(E, f, sps, 2, 12)!;
+  assert.equal(mix.SP, PACK_MIX.SP - 12);
+  assert.equal(mix.RP, PACK_MIX.RP);
+  assert.equal(mixLeft(E, f, [], 2, 12), undefined, "nothing typed in: the plain mix");
+  assert.ok(Math.abs(mixLeft(E, f, sps, 4, 12)!.RP! - (30 - (12 * 30) / 156)) < 1e-9, "a pack that was not typed in takes its share");
+});
+
+test("the dealt read ranks a card by what it adds to the finished team, the same every time, and the last pick exactly", () => {
+  const E = makeEngine(wide(), ctx), id = (n: string) => E.cards.findIndex((c) => c.name === n);
+  const pack = [id("SS 9"), id("SS 1"), id("SP 59"), id("SP 2"), id("RP 1")], play = { packSize: 8, screenSize: 12, deals: 30 };
+  const a = advise(E, { format: mixed, team: [], rem: { B: 4 }, round: mixed.rounds[0], pack, play }), b = advise(E, { format: mixed, team: [], rem: { B: 4 }, round: mixed.rounds[0], pack, play });
+  assert.deepEqual(a.rows, b.rows);
+  const at = (n: string) => a.rows.findIndex((r) => r.idx === id(n));
+  assert.equal(at("SS 9"), 0);
+  assert.ok(at("SP 59") < at("SP 2") && at("SS 9") < at("SS 1"));
+  assert.ok(a.rows.every((r) => r.exact && r.use));
+  const last = advise(E, { format: mixed, team: [id("C 9"), id("SP 59"), id("SP 58")], rem: { B: 1 }, round: mixed.rounds[0], pack: [id("SS 9"), id("SS 1")], play });
+  assert.ok(Math.abs(last.rows[0].score - teamPlan(E, [id("C 9"), id("SP 59"), id("SP 58"), id("SS 9")]).value) < 1e-9);
+  const end = projectedFinish(E, mixed, [], { B: 4 }, play);
+  assert.equal(end.team.length, 4);
+  assert.deepEqual(end.expected.map((e) => e.round), ["B", "B", "B", "B"]);
 });

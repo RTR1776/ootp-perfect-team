@@ -8,7 +8,7 @@
  * which sets each series' level; then every legal card, his owned forms and
  * the targets scored with observed play blended in, exactly as Build's pool.
  * Observed play is loaded once and re-read in each environment
- * (observed-blend observedRunsFrom).
+ * (card-record eventRecord).
  *
  * His team there is his newest saved roster for the event, else the best team
  * his legal cards make (card-fit bestTeam). Ownership is the newest collection,
@@ -23,10 +23,11 @@ import { cards, cardSnapshots, collectionCards, importBatches, rosters, rosterSl
 import { V5 } from "./analytics/challenger-v5";
 import { V4 } from "./analytics/challenger-v4";
 import { envFitMaps, observedShift, tournamentTermRuns, type EnvFitInput } from "@/lib/analytics/env-fit";
-import { bothHands, loadObservedBook, observedRunsFrom, type ObservedBook, type ObservedRuns } from "@/lib/analytics/observed-blend";
+import { eventRecord, type EventRecord } from "@/lib/analytics/card-record";
+import { loadObservedBook, type ObservedBook } from "@/lib/analytics/observed-blend";
 import { eraFor, eraTable, parkFor } from "@/lib/analytics/tournament-env";
 import { gloveScale } from "@/lib/analytics/fielding";
-import { OBS_K_OWN_SERIES, rationedEvent, teamWeights } from "@/lib/analytics/calibration";
+import { RECORD_K, rationedEvent, teamWeights } from "@/lib/analytics/calibration";
 import { assumedVariantRatings, formRatings } from "@/lib/card-forms";
 import { CARD_TYPE_SHORT } from "@/lib/card-sets";
 import { armRole, bestTeam, dualFitIn, FIELD_POS, fitIn, savedTeam, spotsOf, spotValue, type Fit, type FitCtx, type Room, type ScoredForm, type Spot } from "@/lib/card-fit";
@@ -307,15 +308,8 @@ export function scoreFitEvent(w: FitWorld, t: FitTournament, legal: Set<number>,
   const slots = roster ? w.slotRows.filter((s) => s.rosterId === roster.id) : [];
 
   const base = envFitMaps(w.allInputs, opts2);
-  // The blend's reference carries no tournament-only terms (env-fit referenceFits): play can't see
-  // Speed or Stamina. `base` has them, because a base card is read straight from it below, so the
-  // reference is `base` less each card's term rather than a second pass over the catalogue.
-  const term = new Map<number, number>();
-  for (const c of w.allInputs) term.set(c.cardId, tournamentTermRuns(c));
-  const less = (v: number | null | undefined, id: number) => (v == null ? null : v - (term.get(id) ?? 0));
-  const both = (id: number) => { const r = base.runsR.get(id), l = base.runsL.get(id); return r == null || l == null ? null : less((1 - lhp) * r + lhp * l, id); };
-  const ref = bothHands(base);
-  const observed = observedRunsFrom(w.book, both, (id) => less(ref(id), id), { series: t.series, ratingsMax: t.ratingsMax, ownSeriesOnly: true });
+  // Each card's record in every event it has played, against its price there (card-record.ts).
+  const observed = eventRecord(w.allInputs.map((c) => c.cardId), { series: t.series, year: envYear });
 
   // The forms read with play blended in: every legal base card, his legal variants, the targets and his saved roster.
   const variantsOk = rx?.variantsAllowed !== false && rx?.variantCap !== 0;
@@ -326,7 +320,7 @@ export function scoreFitEvent(w: FitWorld, t: FitTournament, legal: Set<number>,
   const assumed = new Set<number>();
   if (variantsOk) for (const id of opts.assumeVariant ?? []) if (legal.has(id) && !variantForms.has(id) && w.byId.has(id)) assumed.add(id);
   const inputs: EnvFitInput[] = [];
-  const obs = new Map<number, ObservedRuns>();
+  const obs = new Map<number, EventRecord>();
   for (const id of want) { const c = w.byId.get(id); if (!c) continue; inputs.push(inputOf(c)); const o = observed.get(id); if (o) obs.set(id, o); }
   for (const id of variantForms) { const c = w.byId.get(id)!; inputs.push(inputOf(c, w.variantRatings.get(id), -id)); const o = observed.get(id); if (o) obs.set(-id, o); }
   for (const id of assumed) { const c = w.byId.get(id)!; inputs.push(inputOf(c, assumedVariantRatings(ratingsOf(c)), -id)); const o = observed.get(id); if (o) obs.set(-id, o); }
@@ -334,13 +328,13 @@ export function scoreFitEvent(w: FitWorld, t: FitTournament, legal: Set<number>,
   for (const inp of [...inputs]) { const f = twoWayForm(inp); if (f) inputs.push(f); }
   // A base card reads as the catalogue pass read it, with its play blended in; only variants
   // and two-way forms need scoring again.
-  const rescored = envFitMaps(inputs.filter((inp) => inp.cardId < 0 || isTwoWayForm(inp.cardId)), { ...opts2, observed: obs, observedK: OBS_K_OWN_SERIES });
+  const rescored = envFitMaps(inputs.filter((inp) => inp.cardId < 0 || isTwoWayForm(inp.cardId)), { ...opts2, observed: obs, observedK: RECORD_K });
   const runsOf = (id: number): [number, number] | null => {
     const m = id < 0 || isTwoWayForm(id) ? rescored : base;
     const r = m.runsR.get(id), l = m.runsL.get(id);
     if (r == null || l == null) return null;
     const o = m === base ? obs.get(id) : undefined;
-    const shift = o ? observedShift(r, l, o, OBS_K_OWN_SERIES, !!w.byId.get(id)?.isPitcher) : 0;
+    const shift = o ? observedShift(r, l, o, RECORD_K, !!w.byId.get(id)?.isPitcher) : 0;
     return [r + shift, l + shift];
   };
 

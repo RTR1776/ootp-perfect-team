@@ -34,7 +34,7 @@ import { pelWeek } from "@/lib/pel-week";
  *   PBABIP vR, STM): the arm to model; `armAdd` is what he adds to the staff
  *   on the same number of pitching spots, and `armAdd.staff` the staff he
  *   would join. candidateRole "SP" or "RP" puts him in the rotation or the
- *   pen instead of wherever he scores best (a starter needs Stamina over 25).
+ *   pen instead of wherever he scores best (a starter needs Stamina 60).
  * Arms are scored in the team's league family (`family`): its own play
  * first, play in the other families scaled to it (lib/league-staff).
  */

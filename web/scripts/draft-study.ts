@@ -27,7 +27,7 @@ import path from "node:path";
 import { parseLeagueExport, type LeagueStint } from "@/lib/ingest/league";
 import { staffPerTeam, summariseSeries, teamBuilds, type TeamBuild } from "@/lib/field-construction";
 import { isMyOrg } from "@/lib/my-team";
-import { loadDraft } from "@/lib/draft/load";
+import { DRAFT_PRICES, loadDraft } from "@/lib/draft/load";
 import { makeEngine, teamPlan, type Engine } from "@/lib/draft/engine";
 import { DRAFT_FORMATS, type DraftFormat } from "@/lib/draft/formats";
 import { DRAFT_STUDY, type DraftStudy, type StudySeries, type StudyTeam } from "@/lib/draft/study";
@@ -200,16 +200,18 @@ async function study(series: string): Promise<StudySeries | null> {
   const data = await loadDraft(series, field);
   if (!data) throw new Error(`${series}: no catalogue row ${f.eventId}`);
   const E = makeEngine(data.cards, data.ctx);
+  // The page's prices count what each card did in these very events, so the check runs on prices that leave them out.
+  const blindData = (await loadDraft(series, field, true))!, Eb = makeEngine(blindData.cards, blindData.ctx);
 
   const teams = runs.flatMap((r) => r.teams);
   const full = teams.filter((t) => t.ids.length === f.cards);
   const missing = new Set<number>();
   const scored = teams.map((t) => {
     const idxs = t.ids.map((id) => { const i = E.byId.get(id); if (i == null) missing.add(id); return i; }).filter((i): i is number => i != null);
-    const plan = teamPlan(E, idxs);
+    const value = teamPlan(E, idxs).value, plan = teamPlan(Eb, t.ids.map((id) => Eb.byId.get(id)).filter((i): i is number => i != null));
     const games = t.build.w + t.build.l;
     return {
-      t, value: plan.value, bats: plan.parts.lineup + plan.parts.bench + plan.parts.backup, arms: plan.parts.rotation + plan.parts.pen,
+      t, value, check: plan.value, bats: plan.parts.lineup + plan.parts.bench + plan.parts.backup, arms: plan.parts.rotation + plan.parts.pen,
       win: games > 0 ? t.build.w / games : 0.5, rd: games > 0 ? (t.runsFor - t.runsAgainst) / games : 0, games,
       full: t.ids.length === f.cards,
       cardValue: idxs.reduce((a, i) => a + E.cards[i].val, 0),
@@ -229,10 +231,10 @@ async function study(series: string): Promise<StudySeries | null> {
   const cx: number[] = [], cb: number[] = [], ca: number[] = [], cw: number[] = [], cr: number[] = [], cv: number[] = [];
   const quarters = [[], [], [], []] as number[][];
   for (const [, list] of byFile) {
-    const mv = mean(list.map((s) => s.value)), mb = mean(list.map((s) => s.bats)), ma = mean(list.map((s) => s.arms));
+    const mv = mean(list.map((s) => s.check)), mb = mean(list.map((s) => s.bats)), ma = mean(list.map((s) => s.arms));
     const mw = mean(list.map((s) => s.win)), mr = mean(list.map((s) => s.rd)), mc = mean(list.map((s) => s.cardValue));
-    for (const s of list) { cx.push(s.value - mv); cb.push(s.bats - mb); ca.push(s.arms - ma); cw.push(s.win - mw); cr.push(s.rd - mr); cv.push(s.cardValue - mc); }
-    const sorted = [...list].sort((a, b) => a.value - b.value);
+    for (const s of list) { cx.push(s.check - mv); cb.push(s.bats - mb); ca.push(s.arms - ma); cw.push(s.win - mw); cr.push(s.rd - mr); cv.push(s.cardValue - mc); }
+    const sorted = [...list].sort((a, b) => a.check - b.check);
     sorted.forEach((s, k) => quarters[Math.min(3, Math.floor((4 * k) / sorted.length))].push(s.win));
   }
   // Every team, with the cards on file held fixed within each run (a fairer read than full teams alone, which are mostly the deep runs).
@@ -248,7 +250,7 @@ async function study(series: string): Promise<StudySeries | null> {
       const b = sxx > 0 ? sxy / sxx : 0;
       return ys.map((y, i) => y - my - b * (n[i] - mn));
     };
-    px.push(...res(list.map((s) => s.value))); pw.push(...res(list.map((s) => s.win))); pv.push(...res(list.map((s) => s.cardValue)));
+    px.push(...res(list.map((s) => s.check))); pw.push(...res(list.map((s) => s.win))); pv.push(...res(list.map((s) => s.cardValue)));
   }
 
   // L.J.'s teams against the full teams of their own run (his value is a floor when a card of his never played).
@@ -313,7 +315,7 @@ async function study(series: string): Promise<StudySeries | null> {
   notes.push(`Cards a team, every team: ${roleMix(scored)}.`);
 
   const out: StudySeries = {
-    ...field,
+    ...field, prices: DRAFT_PRICES,
     teams: teams.length, fullTeams: full.length,
     shares, fieldValues,
     validation: {
@@ -321,7 +323,7 @@ async function study(series: string): Promise<StudySeries | null> {
       quarters: quarters.map((q) => r3(mean(q))), rBats: r3(pearson(cb, cw)), rArms: r3(pearson(ca, cw)),
       rCardValue: r3(pearson(cv, cw)),
       allTeams: scored.length, rWinAll: r3(pearson(px, pw)), rCardValueAll: r3(pearson(pv, pw)),
-      cards: cardCheck(E, data.ctx.lhp, runs.flatMap((r) => r.stints)),
+      cards: cardCheck(Eb, data.ctx.lhp, runs.flatMap((r) => r.stints)),
     },
     lj, notes,
   };

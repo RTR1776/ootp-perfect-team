@@ -263,6 +263,28 @@ export interface RosterObjective {
    * assignment and then score the whole roster.
    */
   slotValue: (key: string, cardId: number) => number;
+  /** The roster-wide terms in parts, for the exact search (roster-exact.ts), which has to write them as rows. */
+  terms: ObjectiveTerms;
+}
+
+export interface ObjectiveTerms {
+  /** Share of PA against left-handers: the L board's weight, and 1 - lhp the R board's. */
+  lhp: number;
+  /** The catcher's rest days: 0 when off. */
+  restShare: number;
+  /** A hitter as the rest-day catcher on each board, and whether he clears the C floor; null for an arm. */
+  rest: (id: number) => { R: number; L: number; ok: boolean } | null;
+  /** The positions the bench covers, the share of each it fields, and each hitter's glove runs there. */
+  coverPos: readonly string[];
+  coverShare: number;
+  cover: (id: number) => Float64Array | null;
+  /** The staff's batted balls against the lineup's range (defenseFit): each arm's share per slot, each man's range runs. */
+  staffMix: (key: string, id: number) => { inf: number; out: number };
+  rangeAt: (pos: string, id: number) => number;
+  rangeScale: number;
+  /** A two-way starter off his spot on the days he pitches (dualCorrection): a rotation slot's share of the starts, and whether the pitcher bats. */
+  starts: (key: string) => number;
+  noDh: boolean;
 }
 
 export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions): RosterObjective {
@@ -508,5 +530,18 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     return (key.startsWith("L:") ? (runsL.get(c.cardId) ?? -1e6) : (runsR.get(c.cardId) ?? -1e6)) + d;
   };
 
-  return { objective, rank, defAt, slotValue };
+  let staffWeight = 0;
+  const armWeight = (key: string) => (spSet.has(key) ? spW * (spTilt.get(key) ?? 1) : rpW * (tilt.get(key) ?? 1));
+  for (const k of staff) staffWeight += armWeight(k);
+  const terms: ObjectiveTerms = {
+    starts: (key) => (spTilt.get(key) ?? 1) / Math.max(shape.spKeys.length, 1), noDh,
+    lhp, restShare: shape.lineupPos.includes("C") ? Math.max(0, restShare) : 0, rest: restCard, coverPos, coverShare, cover: coverOf,
+    staffMix: (key, id) => {
+      const f = profiles.get(id), w = staffWeight ? armWeight(key) / staffWeight : 0;
+      return f ? { inf: w * f.inf, out: w * f.out } : { inf: 0, out: 0 };
+    },
+    rangeAt: (pos, id) => premiums.get(pos)?.get(id) ?? 0,
+    rangeScale: joint ? o.gloveScale ?? 1 : 0,
+  };
+  return { objective, rank, defAt, slotValue, terms };
 }

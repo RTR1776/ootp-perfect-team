@@ -8,15 +8,15 @@
  * - a card's gain is quickGain against the seeded team (what it adds over the
  *   man it displaces, glove and both boards in), so a filled position prices
  *   low and an open one high;
- * - a board row's score is advise's: the finished team with that pick, every
- *   round left played out as the expected best of its pack. That play-out is
- *   where scarcity lives: a 3B taken in Gold is scored against the Silver,
- *   Bronze and Iron 3B the rounds after are expected to bring.
+ * - a board row's score is advise's: what the card adds to the finished team,
+ *   the rounds left dealt and drafted many times. That is where scarcity
+ *   lives: a 3B taken in Gold is scored against the Silver, Bronze and Iron
+ *   3B the rounds after bring.
  * What this adds is the table that shows it (scarcity) and the path.
  */
 import { ALL_GROUPS, allRounds, pricedPack, type DraftFormat, type DraftGroup, type Remaining } from "@/lib/draft/formats";
 import { TIER_ORDER } from "@/lib/tiers";
-import { advise, playOut, poolOf, quickGain, spotOf, takenOf, teamPlan, type Candidate, type Engine, type PlayOptions } from "@/lib/draft/engine";
+import { advise, DEALS, projectedFinish, poolOf, quickGain, spotOf, takenOf, teamPlan, type Candidate, type Engine, type PlayOptions } from "@/lib/draft/engine";
 
 export interface ScarcityCell {
   /** Cards of this position in the tier's pool (players not on the team). */
@@ -83,7 +83,7 @@ export function ownValue(E: Engine, i: number): number {
 }
 
 export function playFor(f: DraftFormat, screenSize = f.packSize): PlayOptions {
-  return { packSize: pricedPack(screenSize, f.keep ?? 1), screenSize: f.screens ? screenSize : undefined };
+  return { packSize: pricedPack(screenSize, f.keep ?? 1), screenSize: f.screens ? screenSize : undefined, deals: DEALS };
 }
 
 export function draftPrep(E: Engine, f: DraftFormat, opts: { rowsPerRound?: number; screenSize?: number } = {}): Prep {
@@ -93,7 +93,7 @@ export function draftPrep(E: Engine, f: DraftFormat, opts: { rowsPerRound?: numb
   const plan = teamPlan(E, seed);
   const taken = takenOf(E, seed);
   const rem0 = allRounds(f);
-  const finish = playOut(E, f, seed, rem0, play);
+  const finish = projectedFinish(E, f, seed, rem0, play);
 
   const groups = ALL_GROUPS.filter((g) => g !== "DH" || E.ctx.dh);
   const scarcity: Prep["scarcity"] = {};

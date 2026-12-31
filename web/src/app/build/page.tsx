@@ -31,7 +31,7 @@ import { LHP_SHARE_DEFAULT } from "@/lib/roster-objective";
 import { eraFor, eraTable, parkFor, solveFor } from "@/lib/analytics/tournament-env";
 import { envFitMaps, referenceFits } from "@/lib/analytics/env-fit";
 import { V4, rangeRuns } from "@/lib/analytics/challenger-v4";
-import { bothHands, loadObservedRuns } from "@/lib/analytics/observed-blend";
+import { eventRecord } from "@/lib/analytics/card-record";
 import { eraBand } from "@/lib/analytics/calibration";
 import { dataConfidence, type Confidence } from "@/lib/data-confidence";
 import type { BuilderEnv } from "@/components/roster-builder";
@@ -339,9 +339,8 @@ export default async function BuildPage({
       }).from(cards);
       const base = referenceFits(withTwoWayForms(universe.map((c) => ({ cardId: c.cardId, isPitcher: c.isPitcher ?? false, bats: c.bats, throws: c.throws, role: c.pitcherRole, ratings: (c.ratings ?? {}) as Record<string, number> }))), { era: eraRow.rates, park, roleTrust: 0.25, leagueLhbShare: lhbShare, eraYear: envYear ?? 2010, capped: (tournament?.restrictions as { teamCap?: number | null } | null)?.teamCap != null });
       const both = (id: number) => { const r = base.runsR.get(id), l = base.runsL.get(id); return r == null || l == null ? null : (1 - lhpShare) * r + lhpShare * l; };
-      // The reference (the base card's model, env-fit's 0.7 R / 0.3 L read) lets an
-      // owned variant keep its boost; a base card blends exactly as before.
-      const observed = await loadObservedRuns(pool.map((c) => c.cardId), both, bothHands(base), [], { series: full.series, ratingsMax: full.ratingsMax, ownSeriesOnly: true });
+      // Each card's record in every event it has played, against its price there (card-record.ts).
+      const observed = eventRecord(pool.map((c) => c.cardId), { series: full.series, year: envYear });
       env = { rates: eraRow.rates, park, lhpShare, lhbShare, eraYear: envYear ?? 2010, observed: [...observed.entries()].map(([id, o]) => [id, o.runs, o.n, o.model]) };
       {
         const ns = cardsOnly.map((c) => observed.get(c.cardId)?.n ?? 0).filter((n) => n > 0).sort((a, b) => a - b);
