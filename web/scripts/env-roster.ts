@@ -33,7 +33,7 @@ import { OBS_K_OWN_SERIES, OBS_HALF_LIFE_DAYS, type ObsK } from "@/lib/analytics
 import { eraTable, parkRow } from "@/lib/analytics/runenv-view";
 import { eraFor, PT_DEFAULT_ENV_YEAR } from "@/lib/analytics/tournament-env";
 import { hitterRates, marginalRatings, pitcherRates, rangeFlags } from "@/lib/analytics/card-value";
-import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupPositions, optimizeRoster } from "@/lib/roster-optimize";
+import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupPositions, BENCH_TIDY, optimizeRoster } from "@/lib/roster-optimize";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
 import { runSearch, toPlainFits, type SearchBest } from "@/lib/roster-search";
 import { rateLine, solveEnv, blendPark, applyPark } from "@/lib/analytics/run-env";
@@ -833,6 +833,15 @@ async function main() {
       if (playersOn(r.slots) !== SIZE) continue;
       polished.push(`${fromLabel(b.from)} ${b.score.toFixed(1)}${r.score > b.score + 1e-9 ? ` -> ${r.score.toFixed(1)} (${r.moves} move${r.moves === 1 ? "" : "s"})` : " (no change)"}`);
       if (r.score > best.score + 1e-9) best = { slots: r.slots, score: r.score, from: b.from, moves: b.moves + r.moves, shape: b.shape, obj: b.obj };
+    }
+    // The last bench seats are ties: settle them on who would do most as a starter (roster-optimize benchTidy).
+    if (!flag("no-bench-tidy") && POOL_IDS.length === 0 && !COMPARE_ONLY) {
+      const r = optimizeRoster(best.slots, pool, rules, best.shape, { ...climbOptsFor(best.obj), maxPasses: 0, benchTidy: BENCH_TIDY });
+      if (r.legal && r.moves && playersOn(r.slots) === SIZE) {
+        const was = new Set(Object.values(best.slots)), now = new Set(Object.values(r.slots)), nm = (id: number) => pool.find((c) => c.cardId === id)?.name ?? `#${id}`;
+        console.log(`bench tidy: ${[...now].filter((i) => !was.has(i)).map(nm).join(", ")} for ${[...was].filter((i) => !now.has(i)).map(nm).join(", ")}, ${best.score.toFixed(1)} -> ${r.score.toFixed(1)} runs`);
+        best = { ...best, slots: r.slots, score: r.score, moves: best.moves + r.moves };
+      }
     }
     if (polished.length) console.log(`staff polish, best ${polished.length} boards: ${polished.join("; ")}`);
     let deepBoard: Record<string, number> | null = null;

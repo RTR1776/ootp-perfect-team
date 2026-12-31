@@ -132,6 +132,12 @@ export interface OptimizeOptions {
    * (env-roster --pool-ids: a drafted 26). Needs slotValue.
    */
   exactBoards?: boolean;
+  /**
+   * When everything else has stopped: how many runs, in all, the bench may give up for men who
+   * would do more as a starter (benchTidy below). A bench seat is worth under a run, so the last
+   * seats are ties the search breaks at random.
+   */
+  benchTidy?: number;
   pairMoves?: {
     /** Upgrade candidates considered per slot, best-ranked first. */
     aTop: number;
@@ -153,6 +159,9 @@ export interface OptimizeResult {
   /** Positions and hands ("2B vR") still without a bench backup when `backups` was asked for (the pool had two who could play it). */
   missingBackups: string[];
 }
+
+/** Runs the whole bench may give up for men who would do more as a starter (OptimizeOptions.benchTidy): the search's own noise is about 3. */
+export const BENCH_TIDY = 1;
 
 /** Runs the search gives up to carry a backup at a position — more than any bench bat is worth. */
 export const BACKUP_PENALTY = 25;
@@ -967,6 +976,53 @@ export function optimizeRoster(
     moves++;
     const settled = settle(slots, score);
     if (settled) { slots = settled.slots; score = settled.score; }
+  }
+  /*
+   * The last bench seats. A reserve bats a tenth of a lineup slot, so ten runs of bat between two
+   * of them is one run on the score, and which filler the search lands on is chance (L.J. 12-30:
+   * "I keep seeing Jay Partridge show up ... it is a shit card"). Inside `benchTidy` runs of the
+   * score, prefer the men worth most if they had to start: bat and glove at their best position,
+   * floors kept. One seat at a time, or two so a point of cap can move between them.
+   */
+  if (o.benchTidy && o.slotValue && Number.isFinite(score) && shape.benchKeys.length) {
+    const sv = o.slotValue, floorScore = score - o.benchTidy;
+    const worths = new Map<number, number>();
+    const worth = (id: number) => {
+      let w = worths.get(id);
+      if (w === undefined) {
+        w = -Infinity;
+        for (const p of shape.lineupPos) if (eligible.get(`R:${p}`)?.has(id) && eligible.get(`L:${p}`)?.has(id)) w = Math.max(w, sv(`R:${p}`, id) + sv(`L:${p}`, id));
+        worths.set(id, w);
+      }
+      return w;
+    };
+    for (let pass = 0; pass < 2 * shape.benchKeys.length; pass++) {
+      const on = new Set(Object.values(slots));
+      // Seats held by a man who starts against neither hand; the rest of the board stays as it is.
+      const seats = shape.benchKeys.filter((k) => slots[k] != null && !shape.lineupPos.some((p) => slots[`R:${p}`] === slots[k] || slots[`L:${p}`] === slots[k]));
+      // Value rationed: only cards near the seats' own price can fit. Otherwise any card he owns.
+      const priciest = rules.restrictions?.teamCap != null || rules.restrictions?.slots ? Math.max(0, ...seats.map((k) => byId.get(slots[k])?.val ?? 0)) + 3 : Infinity;
+      const pick = (full.get(shape.benchKeys[0]) ?? []).filter((c) => !on.has(c.cardId) && (c.val ?? 0) <= priciest && Number.isFinite(worth(c.cardId)))
+        .sort((a, b) => worth(b.cardId) - worth(a.cardId)).slice(0, 40);
+      const to: { best: { slots: FillResult; score: number } | null; gain: number } = { best: null, gain: 0.5 };
+      const consider = (t: FillResult, gain: number) => {
+        if (gain <= to.gain + 1e-9) return;
+        if (!legal(t, byId, rules, shape, minPlayers, minC, cFloor, minSS, ssFloor, minLong)) return;
+        const s = obj(t);
+        if (s >= floorScore - 1e-9) { to.best = { slots: t, score: s }; to.gain = gain; }
+      };
+      for (let i = 0; i < seats.length; i++) for (const c of pick) {
+        const g1 = worth(c.cardId) - worth(slots[seats[i]]), t1 = { ...slots, [seats[i]]: c.cardId };
+        consider(t1, g1);
+        for (let j = 0; j < seats.length; j++) if (j !== i) for (const d of pick) if (d !== c) {
+          const g = g1 + worth(d.cardId) - worth(slots[seats[j]]);
+          if (g > to.gain) consider({ ...t1, [seats[j]]: d.cardId }, g);
+        }
+      }
+      if (!to.best) break;
+      ({ slots, score } = to.best);
+      moves++;
+    }
   }
   // No legal board reachable from an illegal start: hand the start back as it was scored.
   return { slots, score: Number.isFinite(score) ? score : startScore, moves, startScore, startLegal, legal: Number.isFinite(score), missingBackups: missing(slots) };

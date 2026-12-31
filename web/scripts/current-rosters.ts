@@ -43,10 +43,11 @@
  * Card Fit's one-swap test, --min-gain runs). Each build starts from the event's saved
  * roster, so it is quick. --bought cards count as owned until an upload lists them
  * (env-roster --assume-owned); --sold cards are out of every pool (env-roster --sold).
+ * --stale adds the events saved before the builder or the run model last changed (they are named either way).
  * --save writes each legal build to /build as "Claude pick <tag>" (roster:save), so the
  * whole update is one command. Docs/New Cards Workflow.md has the steps.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { desc, eq } from "drizzle-orm";
@@ -99,6 +100,22 @@ const BOUGHT = [...new Set([...ids("bought"), ...ids("assume-owned")])];
 /** --changes: --new-cards plus the events whose saved roster holds a card no longer owned. */
 const CHANGES = flag("changes");
 const TRIAGE = CHANGES || flag("new-cards");
+/**
+ * --stale: with --changes, also rebuild the events whose roster was saved before the builder or the
+ * run model last changed (the last commit to any of these files). Without it --changes only names them.
+ * Until 12-31 it said nothing: after the bench change it left every event "as saved", and Daily Iron
+ * Cap had sat 54 runs behind an available build for nine days.
+ */
+const STALE = flag("stale");
+const BUILDER_FILES = ["scripts/env-roster.ts", "src/lib/roster-objective.ts", "src/lib/roster-optimize.ts", "src/lib/roster-fill.ts", "src/lib/event-roster-args.ts",
+  "src/lib/pos-floor.ts", "src/lib/analytics/env-fit.ts", "src/lib/analytics/calibration.ts", "src/lib/analytics/fielding.ts", "src/lib/analytics/observed-blend.ts",
+  "src/lib/analytics/challenger-v2.ts", "src/lib/analytics/challenger-v3.ts", "src/lib/analytics/challenger-v4.ts", "src/lib/analytics/challenger-v5.ts"];
+function builderChanged(): Date | null {
+  try {
+    const at = new Date(execFileSync("git", ["log", "-1", "--format=%cI", "--", ...BUILDER_FILES], { encoding: "utf8" }).trim());
+    return Number.isFinite(at.getTime()) ? at : null;
+  } catch { return null; } // no git here: the check is skipped
+}
 /**
  * --tag: names the batch's load files, manifest and saved rosters ("Claude pick
  * <tag>"). Default the Chicago day; give a second batch the same day its own
@@ -178,7 +195,7 @@ async function newestSaved() {
     let l = seedOf.get(s.rosterId); if (!l) seedOf.set(s.rosterId, (l = []));
     l.push(`${s.hand === "L" || s.hand === "R" ? `${s.hand}:` : ""}${s.slot} #${s.cardId}`);
   }
-  return new Map([...by].map(([t, r]) => [t, { id: r.id, name: r.name, collection: savedCollectionId(r.notes), cards: cardsOf.get(r.id) ?? new Set<string>(), seed: seedOf.get(r.id) ?? [] }]));
+  return new Map([...by].map(([t, r]) => [t, { id: r.id, name: r.name, at: r.at, collection: savedCollectionId(r.notes), cards: cardsOf.get(r.id) ?? new Set<string>(), seed: seedOf.get(r.id) ?? [] }]));
 }
 
 /**
@@ -265,6 +282,15 @@ async function main() {
   }).sort((a, b) => a.name.localeCompare(b.name));
 
   const why = TRIAGE ? await newCardEvents(current, latest.id, savedNow, BOUGHT) : null;
+  if (why && CHANGES) {
+    const changed = builderChanged();
+    const behind = changed ? current.filter((t) => { const s = savedNow.get(t.id); return s != null && s.at < changed && !why.get(t.id); }) : [];
+    if (behind.length) {
+      console.log(`${behind.length} more saved before the builder last changed (${chicagoDay(changed!)}): ${STALE ? "rebuilding them too" : "their cards still fit, but a rebuild may do better; --stale rebuilds them"}.`);
+      console.log(`  ${behind.map((t) => `${t.id} ${t.name} (${chicagoDay(savedNow.get(t.id)!.at)})`).join("; ")}`);
+      if (STALE) for (const t of behind) why.set(t.id, "saved before the builder last changed");
+    }
+  }
   const metaBy = new Map((await db.select().from(seriesMeta)).map((m) => [m.series, m]));
   const jobs: Job[] = [], skipped: string[] = [];
   let noNew = 0;

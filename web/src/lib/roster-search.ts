@@ -38,7 +38,7 @@
  * progress and Stop keeps the best found. Everything arrives as plain data
  * (Maps as entry arrays) because functions and Maps are rebuilt here.
  */
-import { optimizeRoster } from "./roster-optimize";
+import { BENCH_TIDY, optimizeRoster } from "./roster-optimize";
 import { rosterObjective } from "./roster-objective";
 import { LJ_FLOOR } from "./pos-floor";
 import { fillOnce, fillRoster, isComplete, type FillCard, type FillResult, type FillShape, type FitMaps } from "./roster-fill";
@@ -234,6 +234,15 @@ export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, no
   for (const b of top) {
     post({ type: "progress", done, total, best, current: b.from + POLISH.tag });
     climb(b.slots, { ...POLISH, staffTier: plan.staffTier }, b.from + POLISH.tag);
+  }
+  // The last bench seats are ties: settle them on who would do most as a starter (roster-optimize benchTidy).
+  if (best) {
+    const b: SearchBest = best;
+    const r = optimizeRoster(b.slots, d.pool, d.rules, d.shape, {
+      objective: obj.objective, slotValue: obj.slotValue, minDefShare: 0.6, posFloor: LJ_FLOOR, keep: locks, maxPasses: 0, benchTidy: BENCH_TIDY,
+      minCatchers: d.minCatchers, minShortstops: d.minShortstops ?? 0, minLongMen: d.minLongMen ?? 0, backups: d.backups ?? false,
+    });
+    if (r.legal && r.moves) best = { ...b, slots: r.slots, score: r.score, moves: b.moves + r.moves };
   }
   // Fewer distinct boards than planned polishes: the count ends where the work did.
   post({ type: "done", done, total: done, best, cut });
