@@ -624,7 +624,7 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     ],
     packSize: 12,
     confirmed: [
-      "Event screen 12-17 (run 2390039): 1989, DH, 1927 Yankee Stadium, 256 teams, Bo7, Bronze cards only in every round.",
+      "Event screen 12-31 (starts 1-1): 1989, DH, 1915 Harrison Park (1927 Yankee Stadium on 12-17), 256 teams, Bo7, Bronze cards only in every round.",
       "26 Bronze on all 86 full teams of run 38 (12-11 export); positions free (teams carry 1-4 catchers, 1-4 at each spot).",
       "1989 run environment (L.J.'s run-38 game save); DH on (pitchers took 0.4% of plate appearances).",
       "Live cards are in (319 of 401 Bronze Live drafted).",
