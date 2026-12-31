@@ -35,6 +35,8 @@ import { eraFor, PT_DEFAULT_ENV_YEAR } from "@/lib/analytics/tournament-env";
 import { hitterRates, marginalRatings, pitcherRates, rangeFlags } from "@/lib/analytics/card-value";
 import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupPositions, BENCH_TIDY, optimizeRoster } from "@/lib/roster-optimize";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
+import { solveRoster, type ExactResult } from "@/lib/roster-exact";
+import { highs } from "@/lib/highs-load";
 import { runSearch, toPlainFits, type SearchBest } from "@/lib/roster-search";
 import { rateLine, solveEnv, blendPark, applyPark } from "@/lib/analytics/run-env";
 import { matchEligible, readEligible } from "@/lib/ingest/eligible-pool";
@@ -163,6 +165,10 @@ const SEED = val("seed") ?? null;
 const SCORE = val("score") ?? null;
 /** The λ a seeded start reports (it was not filled at any λ). */
 const SEED_LAMBDA = -1;
+/** The same for the exact search's board. */
+const EXACT_LAMBDA = -2;
+/** --search exact (default), climb (the search used until 2026-12-31) or both. */
+const SEARCH = (val("search") ?? "exact") as "exact" | "climb" | "both";
 /**
  * --candidate-limit N: prune each slot to its N best candidates by runs
  * before hill-climbing (what /build does with 30, so the search finishes in
@@ -611,13 +617,14 @@ async function main() {
     eraYear: ERA_YEAR, shape, runsR: fits.runsR, runsL: fits.runsL, lhpShare: LHP_SHARE, rpWeight: RP_WEIGHT, benchWeight: BENCH_WEIGHT, spWeight: SP_WEIGHT, fieldSp: FIELD_SP, fieldRp: FIELD_RP, gloveScale: GLOVE, framingWeight: FRAMING, mustIds, staminaTerm: PEN_STAMINA, penLeverage: PEN_LEVERAGE,
     catcherRest: C_REST, posFloor: MIN_POS,
   };
-  let { objective, rank, defAt, slotValue } = rosterObjective(pool, objectiveOpts);
+  const eventObj = rosterObjective(pool, objectiveOpts);
+  let { objective, rank, defAt, slotValue } = eventObj;
   /**
    * The objective for a board's own shape (roster-fill boardShape). A seeded dual pick holds a bench key the
    * event's shape lacks (BN7: the spot his second role frees); on its own shape that slot is priced and
    * climbed like any bench slot, and printed, so the card in it reaches the load file.
    */
-  const baseShape = shape, baseObj = { objective, rank, defAt, slotValue };
+  const baseShape = shape, baseObj = eventObj;
   const objFor = (sh: FillShape): typeof baseObj => (sh === baseShape ? baseObj : rosterObjective(pool, { ...objectiveOpts, shape: sh }));
   /** A reliever's runs as the pen slots price them (without the staff-stamina term unless --pen-stamina): orders the pen. */
   const poolByIdAll = new Map(pool.map((c) => [c.cardId, c]));
@@ -744,12 +751,13 @@ async function main() {
     // --starts N: how finely to sample λ (default 64 steps over 0..8). Fewer
     // starts is the lever when a run has to fit a time budget.
     const N_STARTS = num("starts", 64)!;
-    for (let i = 0; i <= N_STARTS; i++) {
+    const addLambdaStarts = () => { for (let i = 0; i <= N_STARTS; i++) {
       const lam = N_STARTS > 0 ? (i / N_STARTS) * 8 : 0;
       const r = fillOnce(pool, rules, shape, fits, lam);
       if (!isComplete(r, shape)) continue;
       starts.set([...new Set(Object.values(r))].sort((a, b) => a - b).join(","), { slots: r, lambda: lam });
-    }
+    } };
+    if (SEARCH !== "exact") addLambdaStarts();
     if (SEED) {
       const seed = seedStart(SEED);
       if (seed) {
@@ -780,9 +788,23 @@ async function main() {
     };
     /** The climb's options on a board's own objective (objFor). */
     const climbOptsFor = (ob: typeof baseObj) => ({ ...climbOpts, objective: ob.objective, slotValue: ob.slotValue, pairMoves: { ...climbOpts.pairMoves, rank: ob.rank } });
-    const fromLabel = (l: number) => (l === SEED_LAMBDA ? "seed" : `λ ${l.toFixed(2)}`);
+    const fromLabel = (l: number) => (l === SEED_LAMBDA ? "seed" : l === EXACT_LAMBDA ? "exact" : `λ ${l.toFixed(2)}`);
     const climbed: (typeof best)[] = [];
-    for (const [key, st] of COMPARE_ONLY ? [] : starts) {
+    // The exact search (roster-exact.ts): the best board there is, and the bound that says so. --search climb is
+    // the old search from many starts; --search both runs the two. No answer (no legal board as written) falls back to the climb.
+    let exact: ExactResult | null = null;
+    const exactOpts = {
+      minDefShare: MIN_DEF, posFloor: MIN_POS, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS, keep: mustIds,
+      starterStamina: starterStaminaFloor(YEAR) - STAMINA_SLACK, gap: num("exact-gap", 0.2)!, timeLimit: num("exact-seconds", 120)!, log: (s: string) => console.log(s),
+    };
+    if (SEARCH !== "climb" && !COMPARE_ONLY && !POOL_IDS.length) {
+      exact = solveRoster(await highs(), pool, rules, shape, baseObj, exactOpts);
+      if (exact) {
+        console.log(`exact: ${exact.score.toFixed(1)} runs, ${exact.proven ? "the best roster there is for these prices and rules" : "best found when the time ran out"} (${exact.solves} solves, ${(exact.ms / 1000).toFixed(0)} s)`);
+        best = { slots: exact.slots, score: exact.score, from: EXACT_LAMBDA, moves: 0, shape, obj: baseObj };
+      } else { console.log("exact: no answer; climbing instead"); if (SEARCH === "exact") addLambdaStarts(); }
+    } else if (SEARCH === "exact") addLambdaStarts();
+    for (const [key, st] of COMPARE_ONLY || (exact && SEARCH === "exact") ? [] : starts) {
       // Each board climbs on its own shape: a seeded dual pick keeps its BN7 as a bench slot the climb can fill
       // and the printout shows (on the event's shape he sat there unpriced and unprinted, 11-14).
       const sh = boardShape(shape, st.slots), ob = objFor(sh);
@@ -846,7 +868,7 @@ async function main() {
         console.log(`compare-search: /build ${mode === "quick" ? "Optimise" : "Search longer"} ${b ? objective(b.slots).toFixed(1) : "none"} runs (from ${b?.from ?? "-"}) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
       }
     }
-    console.log(`\noptimiser: ${starts.size} ${starts.has("seed") ? "starts (λ + seed)" : "λ starts"} hill-climbed; best ${best.score.toFixed(1)} runs vs ${(greedyClimbScore ?? greedyScore).toFixed(1)} greedy (+${(best.score - (greedyClimbScore ?? greedyScore)).toFixed(1)}; both less ${BACKUP_PENALTY} a missing backup or long man), ${best.moves} moves from ${best.from === SEED_LAMBDA ? "the seed" : `λ ${best.from.toFixed(2)}`}${seedScore != null && best.from !== SEED_LAMBDA ? ` (the seed's climb: ${seedScore.toFixed(1)})` : ""}`);
+    if (!exact || SEARCH !== "exact") console.log(`\noptimiser: ${starts.size} ${starts.has("seed") ? "starts (λ + seed)" : "λ starts"} hill-climbed; best ${best.score.toFixed(1)} runs vs ${(greedyClimbScore ?? greedyScore).toFixed(1)} greedy (+${(best.score - (greedyClimbScore ?? greedyScore)).toFixed(1)}; both less ${BACKUP_PENALTY} a missing backup or long man), ${best.moves} moves from ${best.from === SEED_LAMBDA ? "the seed" : `λ ${best.from.toFixed(2)}`}${seedScore != null && best.from !== SEED_LAMBDA ? ` (the seed's climb: ${seedScore.toFixed(1)})` : ""}`);
     slots = best.slots; lambda = best.from;
     // The board's own shape and objective from here on: the dual phase, the stamina repair and the printout.
     shape = best.shape; ({ objective, rank, defAt, slotValue } = best.obj);
@@ -891,7 +913,15 @@ async function main() {
         };
         let dbest: { slots: Record<string, number>; score: number; who: string } | null = null;
         const dtake = new Map<number, { slots: Record<string, number>; score: number; who: string }>();
-        for (const c of cands) {
+        if (exact) for (const c of cands) {
+          const r = solveRoster(await highs(), pool, rules, dshape, dobj, { ...exactOpts, dual: c.cardId, beat: Math.max(best.score, dbest?.score ?? -Infinity) });
+          console.log(`dual: ${c.name} in both roles${r ? `, ${r.score.toFixed(1)} runs${r.proven ? "" : " (time ran out)"}` : ": nothing that beats the board above"}`);
+          if (!r || playersOn(r.slots) !== SIZE) continue;
+          const got = { slots: r.slots, score: r.score, who: c.name };
+          if (!dbest || r.score > dbest.score) dbest = got;
+          dtake.set(c.cardId, got);
+        }
+        for (const c of exact ? [] : cands) {
           const bat = c.cardId, arm = otherFormId(bat);
           const seed: Record<string, number> = { ...slots };
           const on = new Set(Object.values(seed));
@@ -1171,7 +1201,7 @@ async function main() {
   // A two-way card in both roles is one card (two-way unitOf): its value counts once.
   const totalVal = [...new Map(rostered.map((c) => [unitOf(c.cardId), c.val ?? 0])).values()].reduce((n, x) => n + x, 0);
   const lhbStarters = lineupPos.filter((p) => { const c = poolById.get(slots[`R:${p}`]); return c && batsLeftOn(c.bats, "R"); }).length;
-  console.log(`\n${new Set(rostered.map((c) => unitOf(c.cardId))).size} players · value ${totalVal}${CAP ? ` / ${CAP} (${CAP - totalVal} spare)` : ""} · ${lambda === SEED_LAMBDA ? "from seed" : `λ ${lambda.toFixed(3)}`} · ${rostered.filter((c) => c.variant).length} variants`);
+  console.log(`\n${new Set(rostered.map((c) => unitOf(c.cardId))).size} players · value ${totalVal}${CAP ? ` / ${CAP} (${CAP - totalVal} spare)` : ""} · ${lambda === SEED_LAMBDA ? "from seed" : lambda === EXACT_LAMBDA ? "exact search" : `λ ${lambda.toFixed(3)}`} · ${rostered.filter((c) => c.variant).length} variants`);
   console.log(`vs RHP lineup: ${lhbStarters} of ${lineupPos.length} bat from the left side (the platoon edge)${pr ? `; this park favours ${solveEnv(era.rates, era.rg, blendPark(pr, 1)).RG > solveEnv(era.rates, era.rg, blendPark(pr, 0)).RG ? "left" : "right"}-handed bats` : ""}`);
   const bats2 = rostered.filter((c) => !c.isPitcher);
   console.log(`\n--- order inputs (rostered bats) ---`);

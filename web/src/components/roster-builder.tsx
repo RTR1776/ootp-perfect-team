@@ -1173,8 +1173,8 @@ export function RosterBuilder({
   });
 
   /**
-   * Optimise ("quick") or Search longer ("deep"): hill-climb from several
-   * starting boards and keep the best, on calibrated runs with gloves priced
+   * Optimise ("quick") or Search longer ("deep"): the exact search (or, when it can't
+   * answer, a hill-climb from several starting boards), on calibrated runs with gloves priced
    * in runs, under every rule and L.J.'s glove floor (lib/roster-search.ts has
    * the starts, the settings and the time budget). The result is one step with
    * a toast of what changed; a board he changed while it ran is not
@@ -1252,7 +1252,10 @@ export function RosterBuilder({
       missed.length ? `Locked ${missed.join(", ")} could not fit under the rules: check the cap, the slot counts and ${missed.length === 1 ? "his positions" : "their positions"}.` : "",
       outsideNote,
     ].filter(Boolean).join(" ");
-    const detail = `Best of ${climbs}${cut ? " (the time limit stopped it)" : ""}, from ${best.from}, ${plural(best.moves, "move")}. Calibrated runs, both lineups at ${Math.round((1 - lhpShare) * 100)}/${Math.round(lhpShare * 100)} vs RHP/LHP, gloves priced in runs, positions solved exactly${locks.size || bans.size ? `; ${locks.size} locked, ${bans.size} banned` : ""}.`;
+    const exact = best.from === "exact";
+    const how = exact ? (cut ? "The best roster found before the time limit; a better one may exist." : "Every legal roster was checked: no better one exists at these prices and rules.")
+      : `Best of ${climbs}${cut ? " (the time limit stopped it)" : ""}, from ${best.from}, ${plural(best.moves, "move")}.`;
+    const detail = `${how} Calibrated runs, both lineups at ${Math.round((1 - lhpShare) * 100)}/${Math.round(lhpShare * 100)} vs RHP/LHP, gloves priced in runs, positions solved exactly${locks.size || bans.size ? `; ${locks.size} locked, ${bans.size} banned` : ""}.`;
     const label = mode === "quick" ? "Optimise" : "Search longer";
     const found = objective.objective(best.slots);
     // He changed the board, the locks or the bans while it ran: his changes stay. The result is
@@ -1287,7 +1290,7 @@ export function RosterBuilder({
     }
     // A board that breaks a rule is replaced even by a lower-scoring legal one.
     if (!breaks && best.score <= beforeSearch + 1e-9) {
-      toast({ message: `No better board found (${climbs}${cut ? ", stopped at the time limit" : ""}). Yours stays at ${signed(before)} runs.${outsideNote ? ` ${outsideNote}` : ""}` });
+      toast({ message: `${exact && !cut ? "Yours is already the best roster there is" : `No better board found (${climbs}${cut ? ", stopped at the time limit" : ""})`}. Yours stays at ${signed(before)} runs.${outsideNote ? ` ${outsideNote}` : ""}` });
       return;
     }
     // Rotation and pen best-first: SP1 starts the most, CL closes (roster-audit orderStaff).
@@ -2144,10 +2147,10 @@ export function RosterBuilder({
                     <Button size="sm" variant="outline" onClick={autoFill} disabled={optimizing != null} title="Load the recommended roster: Claude's newest pick for this event, or with none saved the greedy fill (locked cards kept, banned ones skipped)">Reset to recommended</Button>
                     {optimizing === "quick"
                       ? <Button size="sm" onClick={stopSearch} title="Stop, and keep the best board found so far">Stop</Button>
-                      : <Button size="sm" onClick={() => void optimize("quick")} disabled={optimizing != null || !objective} title={objective ? "Hill-climb from this board and a few other starts on calibrated runs, gloves priced in runs, under every rule and the glove floor, then polish the best two over every card you own. About a minute; Stop keeps the best so far." : "No run environment on file for this event"}>Optimise</Button>}
+                      : <Button size="sm" onClick={() => void optimize("quick")} disabled={optimizing != null || !objective} title={objective ? "Find the best roster your cards can make here: every legal one is checked on calibrated runs, gloves priced in runs, under every rule and the glove floor. Usually under half a minute." : "No run environment on file for this event"}>Optimise</Button>}
                     {optimizing === "deep"
                       ? <Button size="sm" variant="outline" onClick={stopSearch} title="Stop, and keep the best board found so far">Stop</Button>
-                      : <Button size="sm" variant="outline" onClick={() => void optimize("deep")} disabled={optimizing != null || !objective} title="More starts, each climbed with Optimise's settings and a wider search, then the best three polished over every card you own. Several minutes; Stop keeps the best board so far.">Search longer</Button>}
+                      : <Button size="sm" variant="outline" onClick={() => void optimize("deep")} disabled={optimizing != null || !objective} title="The same search with up to five minutes, for the rare event where Optimise says it ran out of time.">Search longer</Button>}
                     <Button
                       size="sm" variant="outline" disabled={optimizing != null}
                       onClick={() => bulk({ type: "set", next: { slots: {} }, label: "Clear the board" }, { say: ({ diff }) => `Cleared the board (${plural(diff.removed.length, "player")} off).`, same: "The board is already empty." })}

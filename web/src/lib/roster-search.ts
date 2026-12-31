@@ -1,4 +1,7 @@
 /**
+ * Since 2026-12-31 both buttons try the exact search first (runExact, roster-exact.ts), and the
+ * climb described below is the fallback.
+ *
  * The board search behind /build's Optimise and Search longer. It runs in a
  * Web Worker (optimize.worker.ts), so neither freezes the page and Stop works
  * in both: Optimise used to climb on the main thread, blocking it in 4–5 s
@@ -40,6 +43,10 @@
  */
 import { BENCH_TIDY, optimizeRoster } from "./roster-optimize";
 import { rosterObjective } from "./roster-objective";
+import { solveRoster, type Highs } from "./roster-exact";
+import { starterStaminaFloor, STAMINA_SLACK } from "./roster-audit";
+import { bothRoles } from "./two-way";
+import { EXACT_STEP } from "./search-step";
 import { LJ_FLOOR } from "./pos-floor";
 import { fillOnce, fillRoster, isComplete, type FillCard, type FillResult, type FillShape, type FitMaps } from "./roster-fill";
 import type { RosterRules } from "./roster-rules";
@@ -81,14 +88,22 @@ export const fromPlainFits = (p: PlainFits): FitMaps => ({
 });
 
 /**
- * Only what the fills, the rules and the climb read: the owned copies, the
- * value, year and set, the role, and the position ratings. The page's cards
+ * The ratings the objective reads besides the positions: stamina, the catcher's framing, the range
+ * behind the staff's batted balls (challenger-v4 rangeRuns, contactProfile). Until 2026-12-31 only
+ * Stamina crossed, so Optimise searched with every catcher's framing and every glove's range at 0
+ * while the page scored its answer with them.
+ */
+const SCORED = new Set(["Stamina", "CatcherFrame", "Infield Range", "OF Range", "GB", "Stuff", "Stuff vL", "Stuff vR"]);
+
+/**
+ * Only what the fills, the rules and the search read: the owned copies, the
+ * value, year and set, the role, and the ratings above. The page's cards
  * carry every rating and the projections; this keeps the copy to the worker
  * small (2,080 cards on Daily Open Slots).
  */
 export function searchCard(c: FillCard): FillCard {
   const ratings: Record<string, number> = {};
-  for (const k in c.ratings) if (k.startsWith("Pos Rating ") || k === "Stamina") ratings[k] = c.ratings[k];
+  for (const k in c.ratings) if (k.startsWith("Pos Rating ") || SCORED.has(k)) ratings[k] = c.ratings[k];
   return {
     cardId: c.cardId, name: c.name, val: c.val, year: c.year, isPitcher: c.isPitcher, role: c.role, cardType: c.cardType ?? null,
     ratings, baseOwned: c.baseOwned, variantOwned: c.variantOwned, variant: c.variant, player: c.player ?? null,
@@ -149,6 +164,8 @@ export interface SearchMessage {
   current?: string | null;
   /** Quick mode stopped starting climbs at its time budget. */
   cut?: boolean;
+  /** The exact search proved `best` the best roster for these prices and rules. */
+  proven?: boolean;
 }
 
 const shapeKeys = (s: FillShape) => [
@@ -182,7 +199,41 @@ export function searchStarts(d: SearchRequest): { label: string; slots: FillResu
   return starts;
 }
 
-/** Run the whole search, posting progress before each climb and "done" at the end. */
+const objectiveOf = (d: SearchRequest, locks: ReadonlySet<number>, shape = d.shape) => rosterObjective(d.pool, {
+  challengerV4: d.challengerV4, format: d.format, eraYear: d.eraYear, shape, runsR: new Map(d.runsR), runsL: new Map(d.runsL), lhpShare: d.lhpShare,
+  spWeight: d.spWeight, rpWeight: d.rpWeight, fieldSp: d.fieldSp, fieldRp: d.fieldRp, gloveScale: d.gloveScale, framingWeight: d.framingWeight, staminaTerm: d.staminaTerm, penLeverage: d.penLeverage,
+  mustIds: locks.size ? locks : undefined,
+});
+
+/** Seconds a solve may take before the best board found so far is handed back. */
+export const EXACT_SECONDS = { quick: 45, deep: 300 };
+
+/**
+ * The exact search (roster-exact.ts), tried before any climb: the best board there is, usually in
+ * under half a minute. False when it can't answer (a board already using two two-way cards in both
+ * roles, or rules no roster in the pool meets), and the climb below runs instead.
+ */
+export function runExact(d: SearchRequest, solver: Highs, post: (m: SearchMessage) => void): boolean {
+  const locks = new Set(d.locks);
+  const both = bothRoles(d.board);
+  if (both.length > 1) return false;
+  post({ type: "progress", done: 0, total: 1, best: null, current: EXACT_STEP });
+  const obj = objectiveOf(d, locks);
+  const common = { minDefShare: 0.6, posFloor: LJ_FLOOR, minCatchers: d.minCatchers, minShortstops: d.minShortstops ?? 0, minLongMen: d.minLongMen ?? 0, backups: d.backups ?? false };
+  const r = solveRoster(solver, d.pool, d.rules, d.shape, obj, {
+    ...common, keep: locks, dual: both[0], timeLimit: EXACT_SECONDS[d.mode],
+    starterStamina: d.eraYear != null ? starterStaminaFloor(d.eraYear) - STAMINA_SLACK : undefined,
+  });
+  if (!r) return false;
+  let best: SearchBest = { slots: r.slots, score: r.score, moves: 0, from: "exact" };
+  const t = optimizeRoster(r.slots, d.pool, d.rules, d.shape, { objective: obj.objective, slotValue: obj.slotValue, ...common, keep: locks, maxPasses: 0, benchTidy: BENCH_TIDY });
+  if (!t.startLegal) return false;
+  if (t.legal && t.moves) best = { ...best, slots: t.slots, score: t.score, moves: t.moves };
+  post({ type: "done", done: 1, total: 1, best, cut: !r.proven, proven: r.proven });
+  return true;
+}
+
+/** Run the whole climb, posting progress before each start and "done" at the end. */
 
 export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, now: () => number = () => performance.now()): void {
   const t0 = now();
@@ -191,11 +242,7 @@ export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, no
   const budget = quick ? d.budgetMs ?? QUICK.budgetMs : Infinity;
   const locks = new Set(d.locks);
   const starts = searchStarts(d);
-  const obj = rosterObjective(d.pool, {
-    challengerV4: d.challengerV4, format: d.format, eraYear: d.eraYear, shape: d.shape, runsR: new Map(d.runsR), runsL: new Map(d.runsL), lhpShare: d.lhpShare,
-    spWeight: d.spWeight, rpWeight: d.rpWeight, fieldSp: d.fieldSp, fieldRp: d.fieldRp, gloveScale: d.gloveScale, framingWeight: d.framingWeight, staminaTerm: d.staminaTerm, penLeverage: d.penLeverage,
-    mustIds: locks.size ? locks : undefined,
-  });
+  const obj = objectiveOf(d, locks);
   const plan = quick ? QUICK : DEEP;
   const total = starts.length * settings.length + plan.polish;
   let best: SearchBest | null = null;

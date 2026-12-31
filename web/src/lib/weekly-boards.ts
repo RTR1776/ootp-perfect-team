@@ -2,9 +2,11 @@ import { eq,desc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { rosters, rosterSlots } from "@/db/schema";
 import { fitWorld, legalIn, scoreFitEvent, fitRules } from "@/lib/card-fit-load";
-import { cardIdOf,formIdForSlot,playersOn } from "@/lib/two-way";
+import { bothRoles,cardIdOf,formIdForSlot,playersOn } from "@/lib/two-way";
 import { rosterObjective,staffStaminaRuns,RP_WEIGHT_DEFAULT } from "@/lib/roster-objective";
-import { optimizeRoster } from "@/lib/roster-optimize";
+import { BENCH_TIDY,optimizeRoster } from "@/lib/roster-optimize";
+import { solveRoster } from "@/lib/roster-exact";
+import { highs } from "@/lib/highs-load";
 import { starterStaminaFloor,orderStaff } from "@/lib/roster-audit";
 import { HIT_POS, type FillCard } from "@/lib/roster-fill";
 import { rosterSize, type RosterSlot,validateRoster } from "@/lib/roster-rules";
@@ -78,8 +80,13 @@ export async function propose(ids:number[],end:string,seeds:ModelPack["seeds"],s
       if(original){state.before=before;state.score=before;}
       const sameShape=keys.length===Object.keys(alternate).length&&keys.every(k=>alternate[k]);
       const start=original&&sameShape&&eligible(alternate)&&obj.objective(alternate)>before?alternate:board;
-      const improved=optimizeRoster(start,pool,rules,shape,{objective:obj.objective,slotValue:obj.slotValue,minDefShare:.6,posFloor:parsePosFloor(claudePickFloors(t.id))!,
-        maxPasses:12,candidateLimit:15, pairMoves:{aTop:4,bCheapest:4,rank:obj.rank},minCatchers:2,minShortstops:2,minLongMen:2,backups:true});
+const posFloor=parsePosFloor(claudePickFloors(t.id))!;
+      const need={minDefShare:.6,posFloor,minCatchers:2,minShortstops:2,minLongMen:2,backups:true};
+      // The exact search (roster-exact.ts) from the pool itself; the climb from the saved board only when it has no answer.
+      const both=bothRoles(start);
+      const exact=both.length>1?null:solveRoster(await highs(),pool,rules,shape,obj,{...need,dual:both[0],starterStamina:starterStaminaFloor(envYear),timeLimit:Math.max(6,45/ids.length)});
+      const improved=optimizeRoster(exact?.slots??start,pool,rules,shape,{objective:obj.objective,slotValue:obj.slotValue,...need,
+        ...(exact?{maxPasses:0,benchTidy:BENCH_TIDY}:{maxPasses:12,candidateLimit:15}),pairMoves:{aTop:4,bCheapest:4,rank:obj.rank}});
       const ordered=orderStaff(improved.slots,id=>runsR.get(id)??0,id=>(runsR.get(id)??0)-staffStaminaRuns(byId.get(id)));
       const score=obj.objective(ordered);
       const candidate=checks(ordered);

@@ -848,6 +848,12 @@ def finish_imports() -> str:
         _log(f"model-calibrate: {'ok' if ok else 'FAILED'} - {tail.splitlines()[-1] if tail else ''}")
         lines.append(("  ✓ model recalibrated (web/src/data/model-calibration.json) - tell Claude to commit it" if ok
                       else "  ✗ model calibration failed - see Archive/import-log.txt"))
+        # Every card's results against its price, in every event (the builder and the draft helper both read it).
+        # After the calibration: the record is measured from the calibrated price.
+        ok, tail = _run_tsx(["scripts/card-record.mts"], timeout=600)
+        _log(f"card-record: {'ok' if ok else 'FAILED'} - {tail.splitlines()[-1] if tail else ''}")
+        lines.append(("  ✓ card results updated (web/src/data/card-record.json) - tell Claude to commit it" if ok
+                      else "  ✗ card results not updated - see Archive/import-log.txt"))
     else:
         lines.append("  refit skipped because an import failed - fix that first (re-running the filer is safe)")
     return "\n".join(lines)

@@ -11,6 +11,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { signed } from "@/lib/format";
+import { EXACT_STEP } from "@/lib/search-step";
 
 export interface SearchProgress {
   mode: "quick" | "deep";
@@ -41,7 +42,8 @@ export function SearchProgressBar() {
   if (!p) return null;
   const name = p.mode === "quick" ? "Optimise" : "Search longer";
   const step = p.mode === "quick" ? "start" : "climb";
-  const text = p.total === 0
+  const text = p.current === EXACT_STEP ? `${name}: ${EXACT_STEP}…`
+    : p.total === 0
     ? `${name}: building the starting boards…`
     : `${name}: ${step} ${Math.min(p.done + 1, p.total)} of ${p.total}${p.current ? ` (${p.current})` : ""}${p.best != null ? ` · best so far ${signed(p.best)} runs` : ""}`;
   return (
