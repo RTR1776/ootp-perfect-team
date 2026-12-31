@@ -82,11 +82,23 @@ each event with and without him, with Speaker and Marte owned, gives about +58 f
 about a third of the price. In the league: +9.5 and +7.9. Any buy over about 100k should be priced by a full rebuild
 (`pnpm upgrade:confirm --events … --owned … --have …`), now that a rebuild takes seconds.
 
-## 6. Every live roster, rebuilt but not saved
+## 6. What an independent check found (12-31), and the fixes
 
-All 74 current events were rebuilt with Speaker and Marte owned. All 74 are legal, all 74 carry the solver's proof, and
-all 74 score above the saved roster on today's prices. The gain is partly the new prices and partly the search, and it is
-in the app's own runs, not results. Nothing is saved until L.J. says so.
+A second reader rebuilt the evidence for the five biggest gains and swept all 74. All 74 rosters are legal and owned. Four faults:
+
+1. **The gains were overstated.** Six saved rosters have a different staff shape from the rebuild, and `env-roster` refilled them before
+   scoring, so the "saved" score was the refill's. Negro Leagues Slots showed +89.0 where the truth is +22.5; 100 Cap +71.0 where it is
+   +25.4. Fixed: the saved roster is now scored exactly as saved, and every rebuild prints a `saved:` and a `gain:` line.
+2. **Part of a gain can be order alone.** The same 26 in their best order is now its own number. Saturday Diamond Variety's +35 is +28.6
+   order and +6.5 new players; Low Gold Only's +56.6 is +33.1 and +23.5.
+3. **Nightmare Cap (569) kept "No LE" from its old format.** 50 Limited Edition cards have played there since 12-11. Lifted in the catalogue
+   with `catalogue:set --le-ok`. `pnpm rules:check` now compares every event's rules with the cards teams really fielded; File OOTP Exports runs it
+   and prints any stale rule. 569 was the only one.
+4. **"The best roster there is" was wrong for Negro Leagues Slots,** by up to 5 runs. With no DH, a two-way starter's days off his
+   position were not in the solver's program. They are now, checked against every legal roster by hand, and a board that scores short of the
+   program is no longer called proven.
+
+## 7. Every live roster, rebuilt but not saved
 
 ## Still open
 

@@ -282,6 +282,9 @@ export interface ObjectiveTerms {
   staffMix: (key: string, id: number) => { inf: number; out: number };
   rangeAt: (pos: string, id: number) => number;
   rangeScale: number;
+  /** A two-way starter off his spot on the days he pitches (dualCorrection): a rotation slot's share of the starts, and whether the pitcher bats. */
+  starts: (key: string) => number;
+  noDh: boolean;
 }
 
 export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions): RosterObjective {
@@ -531,6 +534,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
   const armWeight = (key: string) => (spSet.has(key) ? spW * (spTilt.get(key) ?? 1) : rpW * (tilt.get(key) ?? 1));
   for (const k of staff) staffWeight += armWeight(k);
   const terms: ObjectiveTerms = {
+    starts: (key) => (spTilt.get(key) ?? 1) / Math.max(shape.spKeys.length, 1), noDh,
     lhp, restShare: shape.lineupPos.includes("C") ? Math.max(0, restShare) : 0, rest: restCard, coverPos, coverShare, cover: coverOf,
     staffMix: (key, id) => {
       const f = profiles.get(id), w = staffWeight ? armWeight(key) / staffWeight : 0;

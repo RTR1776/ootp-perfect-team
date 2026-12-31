@@ -52,7 +52,7 @@ export interface ExactResult {
   slots: FillResult;
   /** The climb's own score: the objective less BACKUP_PENALTY for each missing backup and long man. */
   score: number;
-  /** Solved to `gap`; false when the time ran out first. */
+  /** Solved to `gap`, and the board scores what the program said; false when the time ran out or it fell short. */
   proven: boolean;
   solves: number;
   ms: number;
@@ -60,6 +60,10 @@ export interface ExactResult {
 
 /** Runs a card may cost, by the fractional solution's prices, and still be tried in the first whole solve. */
 const REACH = 4;
+/** How far under him the bench can be and still be told apart as a two-way starter's stand-in, in slot runs. */
+const SUB_REACH = 80;
+/** Runs the program may overstate the board it chose by and still count as proven (the range fit's straight lines). */
+const PROGRAM_SLACK = 0.5;
 /** The most the range fit is taken to move a board between one tangent and the next. */
 const RANGE_SLACK = 2;
 /** Where no card clears a position's floor, how far under the best glove there the search may go. */
@@ -256,12 +260,14 @@ export function solveRoster(
     for (const b of hitters) {
       const id = b.card.cardId, e = terms.rest(id);
       if (!e) continue;
-      if (!e.ok) { none = Math.min(none, e[h]); continue; }
+      none = Math.min(none, e[h]);
+      if (!e.ok) continue;
       const y = cont(terms.restShare * e[h]);
       row([[1, y], ...on(id, -1), ...inField(h, id, 1, true)], "<=", 0);
       xs.push([1, y]);
     }
-    // Nobody who can catch is off the lineup: priced at the worst man there, so the search never plans on it.
+    // Nobody who can catch is off the lineup: priced at the worst man there, catchers included, so the search never
+    // plans on it and never takes it over a poor backup catcher he does carry.
     if (Number.isFinite(none)) xs.push([1, cont(terms.restShare * none)]);
     row(xs, "=", 1);
   }
@@ -284,6 +290,41 @@ export function solveRoster(
       row(xs, "<=", 1);
       if (Number.isFinite(worst)) constant += w * worst;
     });
+  }
+  /*
+   * With no DH, a two-way starter is off his spot on the days he pitches (roster-objective dualCorrection):
+   * his starts' share of that slot goes from him to the best man on the bench. Slots that start equally often
+   * are taken together. With a DH he bats for himself and the cost is small: left out here, and caught below,
+   * where a board that scores short of the program isn't called proven.
+   */
+  if (o.dual != null && dualArm != null && terms.noDh) {
+    const byShare = new Map<number, [number, string][]>();
+    for (const k of shape.spKeys) {
+      const x = at(k, dualArm), share = terms.starts(k);
+      if (x == null) continue;
+      const l = byShare.get(share);
+      if (l) l.push([1, x]); else byShare.set(share, [[1, x]]);
+    }
+    for (const h of ["R", "L"] as const) for (const p of shape.lineupPos) {
+      const key = `${h}:${p}`, his = at(key, o.dual);
+      if (his == null) continue;
+      const mine = slotValue(key, o.dual);
+      const subs = hitters.filter((b) => b.card.cardId !== o.dual).map((b) => ({ x: at(BENCH, b.card.cardId), v: slotValue(key, b.card.cardId) })).filter((b): b is { x: string; v: number } => b.x != null && Number.isFinite(b.v) && b.v > mine - SUB_REACH);
+      for (const [share, starts] of byShare) {
+        const both = cont(-share * mine);
+        row([[1, both], ...starts.map(([a, x]) => [-a, x] as [number, string])], "<=", 0);
+        row([[1, both], [-1, his]], "<=", 0);
+        row([[-1, both], ...starts, [1, his]], "<=", 1);
+        // A bench with nobody near him is priced at the edge of the reach.
+        const fill: [number, string][] = shape.benchKeys.length ? [[1, cont(share * (mine - SUB_REACH))]] : [];
+        for (const s of subs) {
+          const y = cont(share * s.v);
+          row([[1, y], [-1, s.x]], "<=", 0);
+          fill.push([1, y]);
+        }
+        if (fill.length) row([...fill, [-1, both]], "=", 0);
+      }
+    }
   }
   if (!feasible) return null;
   o.log?.(`exact: ${bats.length} of ${allBats} bats and ${arms.length} of ${allArms} arms in play, ${coef.size} variables, ${rows.length} rules`);
@@ -371,9 +412,12 @@ export function solveRoster(
     const score = scoreOf(slots, penalty);
     const at2 = read(slots);
     o.log?.(`exact: pass ${pass + 1} ${res.Status} in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${score.toFixed(2)} runs (program ${(res.ObjectiveValue + shift).toFixed(2)}, bound ${(run.bound + shift).toFixed(2)}, ${run.kept} variables)`);
-    const proven = run.proven;
+    // The program must also be right about the board it chose: anything it left out shows as a shortfall here.
+    const proven = run.proven && res.ObjectiveValue + shift - score <= gap + PROGRAM_SLACK;
     const was = best?.score ?? -Infinity;
     if (!best || score > best.score) best = { slots, score, proven, solves, ms: 0 };
+    // The first pass has no range fit yet, so a later one that lands on the same score is the proof.
+    else if (proven && score >= best.score - 1e-6) best.proven = true;
     const key = Object.entries(slots).map(([k, id]) => (groupOf(k) === "R" && k.startsWith("BN") ? "" : `${k}${id}`)).sort().join(",");
     if (!terms.rangeScale || tried.has(key) || score < was + 0.05 || score < (o.beat ?? -Infinity) - RANGE_SLACK) break;
     tried.add(key);

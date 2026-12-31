@@ -854,6 +854,13 @@ def finish_imports() -> str:
         _log(f"card-record: {'ok' if ok else 'FAILED'} - {tail.splitlines()[-1] if tail else ''}")
         lines.append(("  ✓ card results updated (web/src/data/card-record.json) - tell Claude to commit it" if ok
                       else "  ✗ card results not updated - see Archive/import-log.txt"))
+        # A rule on file that the cards teams really used break (Friday Nightmare Cap kept "No LE" from its old format).
+        ok, tail = _run_tsx(["scripts/rules-check.mts"], timeout=300)
+        _log(f"rules-check: {'ok' if ok else 'FAILED'}")
+        stale = [l for l in (tail or "").splitlines() if l.startswith("STALE RULE?")]
+        lines += [f"  ! {l} - tell Claude" for l in stale]
+        if not ok:
+            lines.append("  ✗ event rules not checked - see Archive/import-log.txt")
     else:
         lines.append("  refit skipped because an import failed - fix that first (re-running the filer is safe)")
     return "\n".join(lines)

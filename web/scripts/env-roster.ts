@@ -632,6 +632,28 @@ async function main() {
   void defAt;
 
   /**
+   * The --seed roster exactly as he saved it: its own slots on its own staff shape. A roster saved with a
+   * seven-man pen and rebuilt on six used to be refilled first (seedStart) and that refill's score read as
+   * his: Saturday Negro Leagues Slots showed 264.5 where the saved roster scores 331.0, so its rebuild
+   * claimed +89 for +22 (12-31). Null when a card has left the pool or a slot can't be read.
+   */
+  function savedBoard(path: string): { slots: Record<string, number>; shape: FillShape } | null {
+    const byIdSaved = new Map(pool.map((c) => [c.cardId, c]));
+    const slots: Record<string, number> = {};
+    for (const l of readFileSync(path, "utf8").split("\n")) {
+      const m = /^(\S+)\s.*#(\d+)\s*$/.exec(l.trim());
+      if (!m || m[1]!.startsWith("#")) continue;
+      const id = formIdForSlot(Number(m[2]), m[1]!, (x) => byIdSaved.get(x));
+      if (!byIdSaved.has(id)) return null;
+      slots[m[1]!] = id;
+    }
+    const keys = (re: RegExp) => Object.keys(slots).filter((k) => re.test(k)).sort((a, b) => (a === "CL" ? -1 : b === "CL" ? 1 : Number(/\d+/.exec(a)?.[0]) - Number(/\d+/.exec(b)?.[0])));
+    const benchKeys = keys(/^BN\d+$/);
+    const own: FillShape = { ...shape, spKeys: keys(/^SP\d+$/), rpKeys: keys(/^(RP\d+|CL)$/), benchKeys, bats: shape.lineupPos.length + benchKeys.length };
+    return isComplete(slots, own) && Object.keys(slots).length === shapeKeys(own).length ? { slots, shape: own } : null;
+  }
+
+  /**
    * The --seed roster as a hill-climb start: its own slots when every card is
    * still in the pool and every slot of this shape is filled, else a fill that
    * must carry the seed's surviving cards (the climb then sorts out where they
@@ -762,8 +784,6 @@ async function main() {
       const seed = seedStart(SEED);
       if (seed) {
         starts.set("seed", { slots: seed, lambda: SEED_LAMBDA });
-        // The saved roster's own score (on its own shape: a dual pick's BN7 counts), so a card-change rebuild shows what it gained.
-        console.log(`seed: scores ${objFor(boardShape(shape, seed)).objective(seed).toFixed(1)} before the climb`);
       }
     }
 
@@ -800,7 +820,7 @@ async function main() {
     if (SEARCH !== "climb" && !COMPARE_ONLY && !POOL_IDS.length) {
       exact = solveRoster(await highs(), pool, rules, shape, baseObj, exactOpts);
       if (exact) {
-        console.log(`exact: ${exact.score.toFixed(1)} runs, ${exact.proven ? "the best roster there is for these prices and rules" : "best found when the time ran out"} (${exact.solves} solves, ${(exact.ms / 1000).toFixed(0)} s)`);
+        console.log(`exact: ${exact.score.toFixed(1)} runs, ${exact.proven ? "the best roster there is for these prices and rules" : "the best found, not proven to be the best there is"} (${exact.solves} solves, ${(exact.ms / 1000).toFixed(0)} s)`);
         best = { slots: exact.slots, score: exact.score, from: EXACT_LAMBDA, moves: 0, shape, obj: baseObj };
       } else { console.log("exact: no answer; climbing instead"); if (SEARCH === "exact") addLambdaStarts(); }
     } else if (SEARCH === "exact") addLambdaStarts();
@@ -915,7 +935,7 @@ async function main() {
         const dtake = new Map<number, { slots: Record<string, number>; score: number; who: string }>();
         if (exact) for (const c of cands) {
           const r = solveRoster(await highs(), pool, rules, dshape, dobj, { ...exactOpts, dual: c.cardId, beat: Math.max(best.score, dbest?.score ?? -Infinity) });
-          console.log(`dual: ${c.name} in both roles${r ? `, ${r.score.toFixed(1)} runs${r.proven ? "" : " (time ran out)"}` : ": nothing that beats the board above"}`);
+          console.log(`dual: ${c.name} in both roles${r ? `, ${r.score.toFixed(1)} runs${r.proven ? "" : " (not proven)"}` : ": nothing that beats the board above"}`);
           if (!r || playersOn(r.slots) !== SIZE) continue;
           const got = { slots: r.slots, score: r.score, who: c.name };
           if (!dbest || r.score > dbest.score) dbest = got;
@@ -1224,6 +1244,21 @@ async function main() {
 
   const spend = rostered.filter((c) => (prices.get(cardIdOf(c.cardId)) ?? 0) > 0).length;
   if (spend) console.log(`(${spend} of ${rostered.length} have a live ask in the last shop snapshot)`);
+  if (SEED) {
+    // What the rebuild is worth, split: his saved roster as saved, the same men in their best order, and the new men.
+    const was = savedBoard(SEED), now = objective(slots), one = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(1)}`;
+    if (!was) console.log("saved: a card on it is no longer in the pool, or a slot can't be read; not scored");
+    else {
+      const its = objFor(was.shape), scored = its.objective(was.slots), staff = `${was.shape.bats} bats / ${was.shape.spKeys.length} SP / ${was.shape.rpKeys.length} RP`;
+      const units = new Set(Object.values(was.slots).map(unitOf)), men = pool.filter((c) => units.has(unitOf(c.cardId)));
+      const inStaff = new Set([...was.shape.spKeys, ...was.shape.rpKeys].map((k) => was.slots[k]!));
+      const both = men.find((c) => !c.isPitcher && inStaff.has(otherFormId(c.cardId)) && Object.values(was.slots).includes(c.cardId))?.cardId;
+      const same = solveRoster(await highs(), men, rules, was.shape, its, { minDefShare: 0, posFloor: MIN_POS, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS, dual: both, gap: 0.05, timeLimit: 30 });
+      const best26 = same ? Math.max(scored, its.objective(same.slots)) : scored;
+      console.log(`saved: ${scored.toFixed(1)} as saved (${staff}) · ${same ? `${best26.toFixed(1)} the same players in their best order` : "the same players can't be arranged under today's rules"}`);
+      console.log(`gain: ${one(now - scored)} on the saved roster: ${one(best26 - scored)} from order alone, ${one(now - best26)} from new players`);
+    }
+  }
   console.log(`objective: ${objective(slots).toFixed(1)} weighted runs (bats ${Math.round((1-LHP_SHARE)*100)}/${Math.round(LHP_SHARE*100)} R/L, SP ${SP_WEIGHT}, RP ${RP_WEIGHT}, bench ${BENCH_WEIGHT}, C rest ${C_REST})`);
   const group = (keys: string[]) => keys.map((k) => poolById.get(slots[k])).filter(Boolean).reduce((n, c) => n + (c!.val ?? 0), 0);
   const lineupIds = new Set(lineupPos.flatMap((p) => [slots[`R:${p}`], slots[`L:${p}`]]).filter((x) => x != null));

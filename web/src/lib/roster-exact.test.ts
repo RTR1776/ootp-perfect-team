@@ -118,6 +118,46 @@ test("a two-way card in both roles pays for one roster spot", async () => {
   assert.equal(new Set(Object.values(got.slots).map((id) => id % TWO_WAY_OFFSET)).size, 8);
 });
 
+test("with no DH, a two-way starter's days off his position are in the answer", async () => {
+  const solver = await highs(), two: FillShape = { lineupPos: POS, spKeys: ["SP1", "SP2"], rpKeys: ["CL"], benchKeys: ["BN1", "BN2"], bats: 5 };
+  const rules: RosterRules = { ...base, dh: false, restrictions: { cards: 7 } };
+  let checked = 0, bit = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    const { pool, R, L } = world(seed * 104729, 7, 4);
+    const bat = pool.find((c) => c.cardId === 1)!, arm: FillCard = { ...bat, cardId: 1 + TWO_WAY_OFFSET, isPitcher: true, role: "SP", player: "two", ratings: { Stamina: 90, GB: 2, Stuff: 100 } };
+    bat.player = "two"; bat.ratings["Pos Rating 1B"] = 100;
+    for (const m of [R, L]) { m.set(1, 45); m.set(arm.cardId, 30); }
+    const all = [...pool, arm], byId = new Map(all.map((c) => [c.cardId, c]));
+    const obj = rosterObjective(all, { shape: two, runsR: R, runsL: L, lhpShare: 0.3, eraYear: 1929, catcherRest: 0 });
+    const can = Object.fromEntries([...POS.map((x) => `R:${x}`), "SP1", "SP2", "CL"].map((k) => [k, candidatesFor(k, all, rules, 0).map((c) => c.cardId)]));
+    const bats = pool.filter((c) => !c.isPitcher && c.cardId !== 1).map((c) => c.cardId);
+    const pick = (from: number[], k: number): number[][] => (k === 0 ? [[]] : from.flatMap((x, i) => pick(from.slice(i + 1), k - 1).map((r) => [x, ...r])));
+    let truth = -Infinity;
+    for (const four of pick(bats, 4)) {
+      const five = [1, ...four], boards: number[][] = [];
+      for (const c of can["R:C"]) for (const f of can["R:1B"]) for (const ss of can["R:SS"]) if (new Set([c, f, ss]).size === 3 && [c, f, ss].every((x) => five.includes(x))) boards.push([c, f, ss]);
+      for (const s1 of can.SP1) for (const s2 of can.SP2) for (const cl of can.CL) {
+        if (new Set([s1, s2, cl]).size < 3 || ![s1, s2].includes(arm.cardId) || cl === arm.cardId) continue;
+        const named = [...five, s1, s2, cl].filter((x) => x !== arm.cardId).map((x) => byId.get(x)!.player).filter(Boolean);
+        if (new Set(named).size < named.length) continue;
+        for (const a of boards) for (const b of boards) {
+          const x: FillResult = { SP1: s1, SP2: s2, CL: cl };
+          POS.forEach((q, i) => { x[`R:${q}`] = a[i]; x[`L:${q}`] = b[i]; });
+          five.filter((id) => !a.includes(id)).forEach((id, i) => { x[`BN${i + 1}`] = id; });
+          truth = Math.max(truth, obj.objective(x));
+        }
+      }
+    }
+    const got = solveRoster(solver, all, rules, two, obj, { dual: 1, gap: 0.0001 });
+    if (!Number.isFinite(truth)) { assert.equal(got, null, `seed ${seed}: no legal roster`); continue; }
+    checked++;
+    assert.ok(got?.proven, `seed ${seed}: a proven answer`);
+    if (POS.some((q) => got.slots[`R:${q}`] === 1 || got.slots[`L:${q}`] === 1)) bit++;
+    assert.ok(Math.abs(got.score - truth) < 0.0011, `seed ${seed}: ${got.score.toFixed(3)} against ${truth.toFixed(3)}`);
+  }
+  assert.ok(checked >= 3 && bit >= 1, `${checked} worlds checked, ${bit} with him in the field`);
+});
+
 test("no legal roster, no answer; a kept card stays", async () => {
   const { pool, R, L } = world(23, 9, 5);
   const obj = rosterObjective(pool, { shape, runsR: R, runsL: L });

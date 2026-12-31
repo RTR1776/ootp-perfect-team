@@ -69,6 +69,7 @@
     "observed:validate": "node --env-file=.env.local --import tsx scripts/observed-validate.ts",
     "arm:roles": "node --env-file=.env.local --import tsx scripts/arm-roles.ts",
     "rules:infer": "node --env-file=.env.local --import tsx scripts/rules-infer.ts",
+    "rules:check": "node --env-file=.env.local --import tsx scripts/rules-check.mts",
     "catalogue:sync": "node --env-file=.env.local --import tsx scripts/catalogue-sync.ts",
     "positions:apply": "node --env-file=.env.local --import tsx scripts/positions-apply.ts",
     "fielding:fit": "node --import tsx scripts/fielding-fit.ts",

@@ -326,7 +326,7 @@ async function main() {
   }
 
   mkdirSync(OUT, { recursive: true });
-  const results: { job: Job; status: string; objective: number | null; file: string | null }[] = [];
+  const results: { job: Job; status: string; objective: number | null; file: string | null; gain: { total: number; order: number; cards: number } | null }[] = [];
   // The manifest is rewritten after every build, so a batch cut short keeps what it built.
   // A second batch the same day adds to the day's manifest; an event built again replaces its line.
   const writeManifest = (built: { job: Job; file: string | null }[]) => {
@@ -374,9 +374,12 @@ async function main() {
           if (why && prev?.size && sameCards(readFileSync(join(ROOT, "Inbox/rosters", file), "utf8"), prev)) { status = "same cards as the saved roster"; file = null; }
         } catch (e) { status = `no load file: ${e instanceof Error ? e.message : e}`; }
       } else if (code !== 0) status = `failed: ${(text.split("\n").find((l) => l.startsWith("!!")) ?? text.trim().split("\n").at(-1) ?? "").slice(0, 160)}`;
-      results.push({ job, status, objective: Number.isFinite(objective) ? objective : null, file });
+      // What it gains on the roster he has, split into order and new players (env-roster's "gain:" line).
+      const g = /^gain: ([-+0-9.]+) on the saved roster: ([-+0-9.]+) from order alone, ([-+0-9.]+) from new players/m.exec(text);
+      const gain = g ? { total: Number(g[1]), order: Number(g[2]), cards: Number(g[3]) } : null;
+      results.push({ job, status, objective: Number.isFinite(objective) ? objective : null, file, gain });
       if (file) writeManifest([{ job, file }]);
-      console.log(`  [${results.length}/${jobs.length}] ${job.id} ${job.name}: ${status}${Number.isFinite(objective) ? ` · ${objective}` : ""}`);
+      console.log(`  [${results.length}/${jobs.length}] ${job.id} ${job.name}: ${status}${Number.isFinite(objective) ? ` · ${objective}` : ""}${g ? ` · ${g[1]} on the saved roster (${g[3]} from new players)` : ""}`);
       resolve();
     });
   });
@@ -384,7 +387,7 @@ async function main() {
 
   const built = results.filter((r) => r.file);
   const manifest = writeManifest(built);
-  writeFileSync(join(OUT, "summary.json"), JSON.stringify(results.map((r) => ({ id: r.job.id, name: r.job.name, status: r.status, objective: r.objective, file: r.file, why: r.job.why, notes: r.job.notes, args: r.job.args })), null, 2));
+  writeFileSync(join(OUT, "summary.json"), JSON.stringify(results.map((r) => ({ id: r.job.id, name: r.job.name, status: r.status, objective: r.objective, gain: r.gain, file: r.file, why: r.job.why, notes: r.job.notes, args: r.job.args })), null, 2));
   console.log(`\n${built.length} of ${jobs.length} built and legal; manifest ${manifest}`);
   for (const r of results.filter((x) => x.status === "same cards as the saved roster")) console.log(`  UNCHANGED ${r.job.id} ${r.job.name}: the rebuild keeps the saved roster's cards`);
   for (const r of results.filter((x) => !x.file && x.status !== "same cards as the saved roster")) console.log(`  NOT BUILT ${r.job.id} ${r.job.name}: ${r.status}`);
