@@ -98,7 +98,7 @@ A second reader rebuilt the evidence for the five biggest gains and swept all 74
    position were not in the solver's program. They are now, checked against every legal roster by hand, and a board that scores short of the
    program is no longer called proven.
 
-## 7. Every live roster, rebuilt but not saved
+## 7. Every live roster, rebuilt
 
 All 74 current events were rebuilt on the final code with Speaker and Marte owned. All 74 are legal and proven. Against the saved rosters,
 scored exactly as saved: +4 to +83 runs, median +23. From new players alone the median is +19; the rest is the same men in a better order.
@@ -106,7 +106,7 @@ Largest from new players: Nightmare Cap +80, Low Gold Cap +44, Star-Spangled Neg
 All-Stars +38. Under 5, so ties: Tuesday Live, Live Iron, Low Bronze Only, Rookie Hardware, Live Silver.
 
 These are the app's own runs, part of them from the new prices, and not results. Nightmare Cap is the warning: its 12-17 rebuild also claimed
-about +86 and then went out early on 12-18. Nothing is saved until L.J. says so.
+about +86 and then went out early on 12-18. L.J. had the 69 above 5 runs from new players saved on 12-31; the five ties were left.
 
 ## Still open
 
