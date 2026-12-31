@@ -1,0 +1,36 @@
+# Daily Iron Cap — Claude pick 2026-12-31 fresh, rebuilt from the catalogue's rules by current-rosters (--format Bo5 Finals Bo7 --year 1950 --park Rickwood Field --park-year 1949 --dh --min 40 --max 59 --cap 1250 --variant-cap 9 --size 26 --series ironcapdaily --sp 4 --rp 4 --bats 18)
+R:C Cal Raleigh #87281
+R:1B Nap Lajoie (VAR) #86581
+R:2B Danny Espinosa (VAR) #87519
+R:3B Bill Hall #87200
+R:SS Walt Weiss (VAR) #87770
+R:LF Scott Podsednik #86102
+R:CF Chandler Simpson #87690
+R:RF Roberto Clemente #86645
+R:DH Ken Griffey Jr. #87291
+L:C Cal Raleigh #87281
+L:1B Ray Knight #87452
+L:2B Danny Espinosa (VAR) #87519
+L:3B Bill Hall #87200
+L:SS Walt Weiss (VAR) #87770
+L:LF Sammy Sosa (VAR) #85691
+L:CF Chandler Simpson #87690
+L:RF Roberto Clemente #86645
+L:DH J.D. Martinez #87259
+SP1 Jose Quintana #87548
+SP2 Mike Mussina #87612
+SP3 Dallas Keuchel #87450
+SP4 James McDonald (VAR) #86384
+CL Randy Choate #87026
+RP1 Richard Bleier (VAR) #87516
+RP2 R.T. Walker (VAR) #86952
+RP3 Charlie Morton #87586
+BN1 Jerome Walton (VAR) #86945
+BN2 Alfredo Amezaga #87188
+BN3 Sammy Sosa (VAR) #85691
+BN4 Ray Knight #87452
+BN5 Jay Partridge #87764
+BN6 Bob Uecker #87379
+BN7 Count Sensenderfer (VAR) #87322
+BN8 J.D. Martinez #87259
+BN9 Charlie Eden #82834
