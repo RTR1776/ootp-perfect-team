@@ -4,13 +4,16 @@
  * --seen is the draft screen's "Positions Seen" count INCLUDING this pack. Every pair is scored when the round keeps two; a round that
  * keeps more is filled greedily and then improved by swaps. With --board and no pack: the round's best cards.
  */
-import { loadDraft } from "@/lib/draft/load";
+import { loadDraftFormat } from "@/lib/draft/load";
 import { dealer, dealsLeft, finishOn, makeEngine, PACK_MIX, poolOf, seeded, spotOf, takenOf, teamPlan, type PlayOptions } from "@/lib/draft/engine";
-import { allRounds, replay, screenAt, type DraftGroup } from "@/lib/draft/formats";
+import { allRounds, formatFor, replay, screenAt, type DraftGroup } from "@/lib/draft/formats";
 const val = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const list = (s?: string) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9#]/g, "");
-const d = (await loadDraft(val("format")!))!, f = d.format, E = makeEngine(d.cards, d.ctx);
+// --stadium "1915 Harrison Park": today's park when the catalogue still has last week's. --keep N: cards kept a screen, for a format whose screens aren't on file.
+const onFile = formatFor(val("format")), keepN = +(val("keep") ?? 0);
+const asked = onFile && { ...onFile, ...(val("stadium") ? { eventId: 0, stadium: val("stadium") } : {}), ...(keepN && onFile.rounds.length === 1 ? { keep: keepN, screens: Array.from({ length: onFile.rounds[0].count / keepN }, () => ({ round: onFile.rounds[0].key, keep: keepN })) } : {}) };
+const d = (await loadDraftFormat(asked!))!, f = d.format, E = makeEngine(d.cards, d.ctx);
 const find = (q: string, pool: number[]) => {
   const v = q.match(/^(.*\D)\s+(\d{2,3})$/), nm = norm(v ? v[1] : q);
   const h = q.startsWith("#") ? [E.byId.get(+q.slice(1))!] : pool.filter((i) => norm(E.cards[i].name) === nm && (!v || E.cards[i].val === +v[2]));
