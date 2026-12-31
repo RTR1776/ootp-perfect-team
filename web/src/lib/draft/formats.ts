@@ -622,16 +622,17 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     rounds: [
       { key: "B", label: "Bronze", tier: "Bronze", groups: ALL_GROUPS, count: 26, pack: "mixed" },
     ],
+    screens: screensOf(...Array.from({ length: 13 }, (): [string, number] => ["B", 2])),
     packSize: 12,
+    keep: 2,
     confirmed: [
       "Event screen 12-31 (starts 1-1): 1989, DH, 1915 Harrison Park (1927 Yankee Stadium on 12-17), 256 teams, Bo7, Bronze cards only in every round.",
       "26 Bronze on all 86 full teams of run 38 (12-11 export); positions free (teams carry 1-4 catchers, 1-4 at each spot).",
       "1989 run environment (L.J.'s run-38 game save); DH on (pitchers took 0.4% of plate appearances).",
+      "13 rounds of 12 mixed cards, keep 2 (L.J.'s 12-31 draft). The whole draft shows 12 of each hitting position, 28 SP and 32 RP, and the screen counts them, so the last packs' make-up is known.",
       "Live cards are in (319 of 401 Bronze Live drafted).",
     ],
-    assumed: [
-      "Packs of 12, mixed positions, one pick a round (the screen says Bronze every round, not how many kept).",
-    ],
+    assumed: [],
   },
 };
 

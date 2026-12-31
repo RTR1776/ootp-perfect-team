@@ -209,7 +209,15 @@ export default async function BuildPage({
           .from(collectionCards)
           .where(eq(collectionCards.uploadId, latestCollection.id))
       : [];
-    const ownedIds = [...new Set(owned.map((o) => o.cardId).filter((x): x is number => x != null))];
+    /* A draft is played with the cards drafted, owned or not, as base cards. So a drafted roster saved
+       here puts its cards in the pool (or opening it would drop the ones he doesn't own), and the
+       collection's variants stay out. */
+    const drafted = full.isDraft
+      ? (await db.selectDistinct({ cardId: rosterSlots.cardId }).from(rosterSlots)
+          .innerJoin(rosters, eq(rosterSlots.rosterId, rosters.id)).where(eq(rosters.tournamentId, picked.id)))
+          .map((r) => r.cardId)
+      : [];
+    const ownedIds = [...new Set([...owned.map((o) => o.cardId), ...drafted].filter((x): x is number => x != null))];
 
     const cardRows = ownedIds.length
       ? await db
@@ -234,8 +242,8 @@ export default async function BuildPage({
       : [];
 
     const activeSet = new Set(owned.filter((o) => o.isActive).map((o) => o.cardId));
-    const variantSet = new Set(owned.filter((o) => o.isVariant).map((o) => o.cardId));
-    const baseSet = new Set(owned.filter(o=>!o.isVariant).map(o=>o.cardId));
+    const variantSet = new Set(owned.filter((o) => o.isVariant && !full.isDraft).map((o) => o.cardId));
+    const baseSet = new Set([...owned.filter((o) => !o.isVariant).map((o) => o.cardId), ...drafted]);
     const variants = new Map(owned.filter(o=>o.isVariant).map(o=>[o.cardId,o.ratings]));
 
     // Observed: this tournament's series only — career mixes parks and eras.
