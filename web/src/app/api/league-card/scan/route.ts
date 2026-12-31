@@ -26,6 +26,7 @@ import { keptLocks, leagueLineups, solveAround, type Lineup, type Locks } from "
 import { eraFor, parkFor } from "@/lib/analytics/tournament-env";
 import { loadHitterUniverse, normName, resolveRoster } from "@/lib/league-hitters";
 import { addArm, staffSolve } from "@/lib/league-arms";
+import { isBlocked } from "@/lib/blocked-cards";
 import { bestLeagueTeam } from "@/lib/league-best";
 import { highs } from "@/lib/highs-load";
 import { leagueArmLines, leagueIpPerSlot, resolveArms, scoreArms, toStaffArm } from "@/lib/league-staff";
@@ -126,7 +127,7 @@ export async function POST(request: NextRequest) {
   const allPicks = [...staffPicks, ...candPicks];
   const lockedBats = BOARDS.flatMap((b) => Object.values(locks[b]).filter((x): x is number => x != null));
   const top = bestLeagueTeam(await highs(), {
-    bats: all.map((h) => ({ id: h.id, player: playerOf(h.cardId), ratings: h.ratings })), lineups: m, batCount: team.length, keepBats: new Set(lockedBats),
+    bats: all.filter((h) => !isBlocked(h.cardId) || lockedBats.includes(h.id)).map((h) => ({ id: h.id, player: playerOf(h.cardId), ratings: h.ratings })), lineups: m, batCount: team.length, keepBats: new Set(lockedBats),
     arms: allPicks.map((a) => ({ player: a.cardId == null ? a.entry : playerOf(a.cardId), arm: toStaffArm(a, scores.get(a.entry)!) })), armCount: staffArms.length, ip, armLocks,
   });
   const batsNow = season(now.vR, now.vL);

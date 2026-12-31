@@ -51,6 +51,7 @@ import { staffPerTeam, topShape, type SeriesBuild } from "@/lib/field-constructi
 import { setRuleGuard } from "@/lib/set-evidence";
 import { cardTypeNames } from "@/lib/card-sets";
 import { loadSetEvidence } from "@/lib/set-evidence-server";
+import { isBlocked } from "@/lib/blocked-cards";
 import { bothRoles, cardIdOf, formIdForSlot, isTwoWayForm, otherFormId, playersOn, twoWayForm, unitOf } from "@/lib/two-way";
 import { boardRow } from "@/lib/load-file";
 import { fitsPosition, slotCapacityIssues, slotOverflow, tierCode, TIER_ORDER } from "@/lib/roster-rules";
@@ -426,6 +427,13 @@ async function main() {
     if (CARD_TYPES.size && !CARD_TYPES.has(Number(c.cardType))) continue;
     if (cardEligibility(card, rules).errors.length) continue;
     pool.push(card);
+  }
+  // The cards L.J. never wants (lib/blocked-cards.ts), unless --must names one. A fixed or drafted pool plays as dealt.
+  if (!POOL_IDS.length && !POOL_CSV) {
+    const asked = new Set(MUST.map((n) => n.toLowerCase()));
+    const gone = pool.filter((c) => isBlocked(c.cardId) && !asked.has(c.name.toLowerCase()) && !asked.has(`#${Math.abs(c.cardId)}`));
+    for (const c of gone) pool.splice(pool.indexOf(c), 1);
+    if (gone.length) console.log(`blocked from every build: ${gone.map((c) => `${c.name} ${c.val}`).join(", ")}`);
   }
   if (BAN.length) {
     const before = pool.length;

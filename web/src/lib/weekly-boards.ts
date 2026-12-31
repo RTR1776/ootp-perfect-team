@@ -2,6 +2,7 @@ import { eq,desc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { rosters, rosterSlots } from "@/db/schema";
 import { fitWorld, legalIn, scoreFitEvent, fitRules } from "@/lib/card-fit-load";
+import { isBlocked } from "@/lib/blocked-cards";
 import { bothRoles,cardIdOf,formIdForSlot,playersOn } from "@/lib/two-way";
 import { rosterObjective,staffStaminaRuns,RP_WEIGHT_DEFAULT } from "@/lib/roster-objective";
 import { BENCH_TIDY,optimizeRoster } from "@/lib/roster-optimize";
@@ -84,8 +85,10 @@ const posFloor=parsePosFloor(claudePickFloors(t.id))!;
       const need={minDefShare:.6,posFloor,minCatchers:2,minShortstops:2,minLongMen:2,backups:true};
       // The exact search (roster-exact.ts) from the pool itself; the climb from the saved board only when it has no answer.
       const both=bothRoles(start);
-      const exact=both.length>1?null:solveRoster(await highs(),pool,rules,shape,obj,{...need,dual:both[0],starterStamina:starterStaminaFloor(envYear),timeLimit:Math.max(6,45/ids.length)});
-      const improved=optimizeRoster(exact?.slots??start,pool,rules,shape,{objective:obj.objective,slotValue:obj.slotValue,...need,
+      // A card L.J. blocked (lib/blocked-cards.ts) is never picked; the climb may only drop one its start already carries.
+      const allowed=(c:FillCard)=>!isBlocked(c.cardId), carried=new Set(Object.values(start));
+      const exact=both.length>1?null:solveRoster(await highs(),pool.filter(allowed),rules,shape,obj,{...need,dual:both[0],starterStamina:starterStaminaFloor(envYear),timeLimit:Math.max(6,45/ids.length)});
+      const improved=optimizeRoster(exact?.slots??start,pool.filter(c=>allowed(c)||carried.has(c.cardId)),rules,shape,{objective:obj.objective,slotValue:obj.slotValue,...need,
         ...(exact?{maxPasses:0,benchTidy:BENCH_TIDY}:{maxPasses:12,candidateLimit:15}),pairMoves:{aTop:4,bCheapest:4,rank:obj.rank}});
       const ordered=orderStaff(improved.slots,id=>runsR.get(id)??0,id=>(runsR.get(id)??0)-staffStaminaRuns(byId.get(id)));
       const score=obj.objective(ordered);

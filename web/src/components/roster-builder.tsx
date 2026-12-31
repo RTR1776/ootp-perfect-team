@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { mergeFilter, rosterFilter } from "@/lib/ootp-filter";
 import { Input } from "@/components/ui/input";
 import { cardArtUrl } from "@/lib/card-art";
+import { blockedIn, isBlocked } from "@/lib/blocked-cards";
 import { cardIdOf, otherFormId, sharedShapeSlots, unitOf } from "@/lib/two-way";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
 import { cn } from "@/lib/utils";
@@ -562,6 +563,8 @@ export function RosterBuilder({
   };
   const inSets = (list: number[], t: number | null) => list.length === 0 || (t != null && list.includes(t));
   const pool = useMemo(() => (sets.length ? formPool.filter((c) => inSets(sets, c.cardType)) : formPool), [formPool, sets]);
+  /** Cards no fill or search may use: his bans for this event, and the ones he never wants (lib/blocked-cards.ts) unless locked. */
+  const barred = useMemo(() => new Set([...bans, ...blockedIn(formPool.map((c) => c.cardId), locks)]), [bans, formPool, locks]);
   const setCounts = useMemo(() => {
     const n: Record<number, number> = {};
     for (const c of formPool) if (c.cardType != null) n[c.cardType] = (n[c.cardType] ?? 0) + 1;
@@ -968,7 +971,8 @@ export function RosterBuilder({
    */
   const computeFill = (use?: { locks: number[]; bans: number[]; sets: number[] }) => {
     const lockIds = use ? new Set(use.locks) : locks, banIds = use ? new Set(use.bans) : bans, setList = use ? use.sets : sets;
-    const candidates = formPool.filter((c) => inSets(setList, c.cardType) && !banIds.has(c.cardId));
+    const never = new Set(blockedIn(formPool.map((c) => c.cardId), lockIds));
+    const candidates = formPool.filter((c) => inSets(setList, c.cardType) && !banIds.has(c.cardId) && !never.has(c.cardId));
     const inPool = new Set(candidates.map((c) => c.cardId));
     const must = new Set([...lockIds].filter((id) => inPool.has(id)));
     const { slots: next, lambda } = fillRoster(candidates, tournament!, { lineupPos, spKeys, rpKeys, benchKeys, bats: batsCap }, fits, must);
@@ -1008,7 +1012,7 @@ export function RosterBuilder({
     if (!tournament) return;
     const fill = computeFill({ locks: [...locks], bans: [...bans], sets: next });
     const label = next.length ? next.map((t) => CARD_TYPE_SHORT[t] ?? t).join(" + ") : "every set";
-    const poolSize = formPool.filter((c) => inSets(next, c.cardType) && !bans.has(c.cardId)).length;
+    const poolSize = formPool.filter((c) => inSets(next, c.cardType) && !barred.has(c.cardId)).length;
     const note = lockNote(fill);
     bulk({ type: "set", next: { sets: next, slots: fill.next }, label: `Sets: ${label}` }, poolSize === 0
       ? { tone: "error", say: () => `No cards in your pool from ${label}: the board is empty.` }
@@ -1192,7 +1196,7 @@ export function RosterBuilder({
     const runTid = tournament.id;
     // An open Undo (the Sets toast's among them) would change the board under the search.
     dropNotice();
-    const searchPool = (pool as FillCard[]).filter((c) => !bans.has(c.cardId)).map(searchCard);
+    const searchPool = (pool as FillCard[]).filter((c) => !barred.has(c.cardId)).map(searchCard);
     // Only locks the search can use are kept: one outside the chosen sets is
     // not in the pool, and would cost every board the must-carry penalty.
     const inPool = new Set(searchPool.map((c) => c.cardId));
@@ -1213,7 +1217,7 @@ export function RosterBuilder({
     // A card outside the chosen sets, or one banned since, is a break too: the search replaces it.
     const breaks = validation?.errors.length ? "broke a rule"
       : validation?.incomplete.some((i) => i.code === "outside-sets") ? "had a card outside the chosen sets"
-      : [...onNow].some((id) => bans.has(id)) ? "had a banned card"
+      : [...onNow].some((id) => barred.has(id)) ? "had a banned card"
       : null;
     const started = { board, locks, bans };
     setOptimizing(mode);
@@ -1643,9 +1647,9 @@ export function RosterBuilder({
     const rx = tournament?.restrictions as { teamCap?: number | null; slots?: Record<string, number> | null } | null | undefined;
     const backupFloorCap = rx?.teamCap != null || rx?.slots != null ? CAP_BACKUP_FLOOR : null;
     // A position the pool cannot cover twice at the floor is stated, not failed: the search holds the board to the same list.
-    const coverable = tournament ? new Set(backupPositions((pool as FillCard[]).filter((c) => !bans.has(c.cardId)).map(searchCard), tournament as RosterRules, LJ_FLOOR).map((b) => b.pos)) : null;
+    const coverable = tournament ? new Set(backupPositions((pool as FillCard[]).filter((c) => !barred.has(c.cardId)).map(searchCard), tournament as RosterRules, LJ_FLOOR).map((b) => b.pos)) : null;
     return auditRoster({ slots: filled, cards: byId as unknown as Map<number, { cardId: number; name: string; isPitcher: boolean; ratings: Record<string, number> }>, lineupPos, envYear: tournament?.envYear, posFloor: LJ_FLOOR, field, backupFloorCap, coverable });
-  }, [slots, byId, lineupPos, tournament, pool, bans, meta]);
+  }, [slots, byId, lineupPos, tournament, pool, barred, meta]);
 
   /** Two-way cards holding both roles on this board (lib/two-way dualUseOk): one roster spot, two jobs. */
   const twoWayDuals = useMemo(() => {
@@ -1669,8 +1673,9 @@ export function RosterBuilder({
     if (cap == null || !objective || !tournament) return null;
     const filled = Object.fromEntries(Object.entries(slots).filter((e): e is [string, number] => e[1] != null));
     if (Object.keys(filled).length < 20) return null;
-    return capLedger({ slots: filled, pool: formPool as FillCard[], rules: tournament as RosterRules, objective: objective.objective, posFloor: LJ_FLOOR, minCatchers: twoCatchers ? 2 : 0 });
-  }, [slots, objective, tournament, formPool, twoCatchers]);
+    const held = new Set(Object.values(filled));
+    return capLedger({ slots: filled, pool: (formPool as FillCard[]).filter((c) => !barred.has(c.cardId) || held.has(c.cardId)), rules: tournament as RosterRules, objective: objective.objective, posFloor: LJ_FLOOR, minCatchers: twoCatchers ? 2 : 0 });
+  }, [slots, objective, tournament, formPool, barred, twoCatchers]);
 
   const summary = useMemo(() => {
     const lineupIds = lineupPos.map((p) => slots[`R:${p}`]).filter((v): v is number => v != null);
@@ -1972,7 +1977,7 @@ export function RosterBuilder({
                   lineupPos={lineupPos}
                   slots={slots}
                   byId={byId}
-                  pool={pool.filter((c) => !bans.has(c.cardId))}
+                  pool={pool.filter((c) => !barred.has(c.cardId))}
                   upgrades={shopUpgrades}
                   runsR={envFits?.runsR ?? null}
                   runsL={envFits?.runsL ?? null}
@@ -2063,7 +2068,7 @@ export function RosterBuilder({
                                 {c.variantOwned && <button type="button" className="ml-2 rounded border px-1 text-[10px]" aria-label={`Use ${c.variant ? "base" : "variant"} ${c.name}`} disabled={!c.baseOwned} onClick={e=>{e.stopPropagation();act({ type: "set", next: { forms: { ...forms, [c.cardId]: !c.variant } }, label: `Use the ${c.variant ? "base" : "variant"} ${c.name}` });}}>{c.variant ? "VAR selected" : "Base · VAR owned"}</button>}
                                 {inUse && <span className="ml-1 text-[10px] text-positive">●</span>}
                                 <button type="button" title={locks.has(c.cardId) ? "Locked: Optimise must carry him (click to unlock)" : "Lock: Optimise must carry him"} aria-label={`${locks.has(c.cardId) ? "Unlock" : "Lock"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleLock(c.cardId); }} className={cn("ml-1 rounded px-0.5 text-[11px]", locks.has(c.cardId) ? "bg-positive/20" : "opacity-30 hover:opacity-100")}>🔒</button>
-                                <button type="button" title={bans.has(c.cardId) ? "Banned: Optimise will not use him (click to allow)" : "Ban: Optimise will not use him"} aria-label={`${bans.has(c.cardId) ? "Unban" : "Ban"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleBan(c.cardId); }} className={cn("rounded px-0.5 text-[11px]", bans.has(c.cardId) ? "bg-negative/20" : "opacity-30 hover:opacity-100")}>⛔</button>
+                                <button type="button" title={isBlocked(c.cardId) ? "Blocked from every build (lock him to use him here)" : bans.has(c.cardId) ? "Banned: Optimise will not use him (click to allow)" : "Ban: Optimise will not use him"} aria-label={`${bans.has(c.cardId) ? "Unban" : "Ban"} ${c.name}`} onClick={(e) => { e.stopPropagation(); toggleBan(c.cardId); }} className={cn("rounded px-0.5 text-[11px]", barred.has(c.cardId) ? "bg-negative/20" : "opacity-30 hover:opacity-100")}>⛔</button>
                               </td>
                               <td className="px-1.5">{c.isPitcher ? c.role ?? "P" : c.pos}</td>
                               {projectionDetails && <td className="px-1.5 text-right">{c.val ?? "—"}</td>}
@@ -2292,7 +2297,7 @@ export function RosterBuilder({
                       slots={slots} byId={byId} selected={selected} setSelected={setSelected} assign={assign}
                       dragOverSlot={dragOverSlot} setDragOverSlot={setDragOverSlot}
                       dragActive={dragPayload != null} startDrag={startDrag} dropOnSlot={dropOnSlot}
-                      onPeek={peekSlot} clearPeek={() => setPeek(null)} issuesByCard={issuesByCard} bans={bans}
+                      onPeek={peekSlot} clearPeek={() => setPeek(null)} issuesByCard={issuesByCard} bans={barred}
                     />
                   ))}
                   {env && <BattingOrderList order={battingOrders?.[hand] ?? null} hand={hand} />}
@@ -2307,7 +2312,7 @@ export function RosterBuilder({
                     slots={slots} byId={byId} selected={selected} setSelected={setSelected} assign={assign}
                     dragOverSlot={dragOverSlot} setDragOverSlot={setDragOverSlot}
                     dragActive={dragPayload != null} startDrag={startDrag} dropOnSlot={dropOnSlot}
-                    onPeek={peekSlot} clearPeek={() => setPeek(null)} issuesByCard={issuesByCard} bans={bans}
+                    onPeek={peekSlot} clearPeek={() => setPeek(null)} issuesByCard={issuesByCard} bans={barred}
                   />
                 ))}
               </div>
@@ -2325,7 +2330,7 @@ export function RosterBuilder({
                       slots={slots} byId={byId} selected={selected} setSelected={setSelected} assign={assign}
                       dragOverSlot={dragOverSlot} setDragOverSlot={setDragOverSlot}
                       dragActive={dragPayload != null} startDrag={startDrag} dropOnSlot={dropOnSlot}
-                      onPeek={peekSlot} clearPeek={() => setPeek(null)} issuesByCard={issuesByCard} bans={bans}
+                      onPeek={peekSlot} clearPeek={() => setPeek(null)} issuesByCard={issuesByCard} bans={barred}
                     />
                   ))}
               </div>

@@ -11,6 +11,7 @@
 import { loadHitterUniverse, normName, resolveRoster } from "@/lib/league-hitters";
 import { leagueLineups } from "@/lib/analytics/league-lineup";
 import { bestLeagueBats } from "@/lib/league-exact";
+import { isBlocked } from "@/lib/blocked-cards";
 import { oneCardEach } from "@/lib/league-best";
 import { highs } from "@/lib/highs-load";
 import { parkFor } from "@/lib/analytics/tournament-env";
@@ -32,7 +33,7 @@ const entry = (id: number) => `${u.shopById.get(id)!.name}#${id}`;
 const signed = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(1)}`;
 
 /* hitters */
-const batIds = [...new Set([...mine, ...ADD, ...TRY])].filter((id) => u.shopById.has(id) && !isArm(id));
+const batIds = [...new Set([...mine, ...ADD, ...TRY])].filter((id) => u.shopById.has(id) && !isArm(id) && (!isBlocked(id) || active.has(id)));
 const { hitters } = resolveRoster(batIds.map(entry), u, false);
 const m = leagueLineups(hitters, { family, year, park });
 const label = new Map(hitters.map((h) => [h.id, h.label]));
