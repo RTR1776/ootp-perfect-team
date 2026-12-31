@@ -146,6 +146,14 @@ const SEED = !flag("no-seed");
 const EXTRA = val("extra") ? val("extra")!.split(/\s+/).filter(Boolean) : [];
 /** His floors for this event (event-roster-args claudePickFloors: Daily Dank plays left field at 50), unless --no-floors or --extra names --min-pos. */
 const floorsFor = (eventId: number): string[] => (flag("no-floors") || EXTRA.includes("--min-pos") ? [] : ["--min-pos", claudePickFloors(eventId)]);
+/**
+ * --ban "Name,Name": left out of every build in the run (L.J. 12-31: Jay Partridge).
+ * --must "517:#87243,565:#12345": cards one event's roster has to carry. Both as env-roster reads them.
+ */
+const CHOICES = (id: number): string[] => {
+  const must = (val("must") ?? "").split(",").map((x) => x.trim().split(":")).filter(([e, card]) => Number(e) === id && card).map(([, card]) => card);
+  return [...(val("ban") ? ["--ban", val("ban")!] : []), ...(must.length ? ["--must", must.join(",")] : [])];
+};
 const BUILD = ["--optimize", "--starts", val("starts") ?? (TRIAGE && SEED ? "1" : "16"), "--role-trust", "0.25", ...(argv.includes("--compare-search") ? ["--compare-search"] : []),
   // Cards bought but not yet uploaded (env-roster --assume-owned); load files and --save take them as owned too.
   ...(BOUGHT.length ? ["--assume-owned", BOUGHT.join(",")] : []),
@@ -353,7 +361,7 @@ async function main() {
     const prior = SEED ? savedNow.get(job.id) : undefined;
     const seed = prior?.seed.length ? join(OUT, `${job.id}-seed.txt`) : null;
     if (seed) writeFileSync(seed, `# seed: saved roster ${prior!.id} "${prior!.name}"\n${prior!.seed.join("\n")}\n`);
-    const child = spawn(process.execPath, ["--import", "tsx", "scripts/env-roster.ts", ...job.args, ...BUILD, ...floorsFor(job.id), ...(seed ? ["--seed", seed] : [])], { env: process.env });
+    const child = spawn(process.execPath, ["--import", "tsx", "scripts/env-roster.ts", ...job.args, ...BUILD, ...floorsFor(job.id), ...CHOICES(job.id), ...(seed ? ["--seed", seed] : [])], { env: process.env });
     let text = "";
     child.stdout.on("data", (d) => { text += d; });
     child.stderr.on("data", (d) => { text += d; });
