@@ -149,7 +149,7 @@ export function leagueLineups(hitters: LineupHitter[], opts: { week?: PelWeek; f
     };
     return { vR, vL, dR, dL, season, wins: season / rpw, dhOnly: (1 - lhp) * dhAt("vR") + lhp * dhAt("vL") };
   };
-  return { prices, rg, rpw, lhp, runs, warnings, solve, add };
+  return { prices, rg, rpw, lhp, runs, warnings, solve, add, slots, cell };
 }
 
 /** A hitter's glove rating at each field slot he can play (above 0), for the lock menus. */
