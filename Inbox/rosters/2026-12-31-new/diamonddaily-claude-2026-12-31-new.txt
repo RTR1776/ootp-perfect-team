@@ -1,0 +1,36 @@
+# Daily Diamond — Claude pick 2026-12-31 new, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Oracle Park --park-year 2026 --dh --min 40 --max 99 --size 26 --series diamonddaily --sp 5 --rp 7 --bats 14)
+R:C Rick Wilkins #87432
+R:1B Adrian Gonzalez #85470
+R:2B Joe Gordon #87419
+R:3B Cooper Pratt #87495
+R:SS Josuar Gonzalez #85118
+R:LF Curtis Granderson #86595
+R:CF Carlos Beltran #87066
+R:RF Matt Kemp #87504
+R:DH Abner Dalrymple #87718
+L:C Bob Boone (VAR) #87498
+L:1B Tim Beckham #86563
+L:2B Joe Gordon #87419
+L:3B Josuar Gonzalez #85118
+L:SS Ketel Marte #87791
+L:LF Andy Pages #87595
+L:CF Carlos Beltran #87066
+L:RF Matt Kemp #87504
+L:DH Ryan Braun #87222
+SP1 Zack Greinke #87804
+SP2 Sandy Alcantara #82679
+SP3 Bob Lemon #87693
+SP4 Nip Winters #87776
+SP5 Jerry Koosman #87440
+CL Bobby Jenks #87824
+RP1 Tony Fossas (VAR) #83324
+RP2 Dick Radatz #87860
+RP3 Jake McGee (VAR) #86789
+RP4 Rollie Fingers #87688
+RP5 Gio Gonzalez #87531
+RP6 James Paxton #87545
+BN1 Tim Beckham #86563
+BN2 Andy Pages #87595
+BN3 Ketel Marte #87791
+BN4 Ryan Braun #87222
+BN5 Bob Boone (VAR) #87498

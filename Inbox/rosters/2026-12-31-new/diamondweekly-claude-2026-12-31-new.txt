@@ -1,0 +1,36 @@
+# Wednesday Ice to See You — Claude pick 2026-12-31 new, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1968 --park Connie Mack Stadium --park-year 1968 --dh --min 90 --max 99 --size 26 --series diamondweekly --sp 4 --rp 6 --bats 16)
+R:C Ed Bailey (VAR) #86637
+R:1B Adrian Gonzalez #85470
+R:2B Cooper Pratt #87495
+R:3B Wade Boggs #87619
+R:SS Josuar Gonzalez #85118
+R:LF Mike Greenwell #86909
+R:CF Curtis Granderson #86595
+R:RF Ichiro Suzuki #85079
+R:DH Matt Kemp #87504
+L:C Thurman Munson #82714
+L:1B Tim Beckham #86563
+L:2B Joe Gordon #87419
+L:3B Honus Wagner #85540
+L:SS Josuar Gonzalez #85118
+L:LF Tommy Pham #87802
+L:CF Willie Mays #86634
+L:RF Ichiro Suzuki #85079
+L:DH Matt Kemp #87504
+SP1 Zack Greinke #87804
+SP2 Nip Winters #87776
+SP3 Sandy Alcantara #82679
+SP4 Jerry Koosman #87440
+CL Bobby Jenks #87824
+RP1 J.J. Putz #87289
+RP2 Jake McGee (VAR) #86789
+RP3 Dick Radatz #87860
+RP4 Joel Pineiro (VAR) #87293
+RP5 Tom Glavine #87270
+BN1 Tommy Pham #87802
+BN2 Tim Beckham #86563
+BN3 Willie Mays #86634
+BN4 Honus Wagner #85540
+BN5 Rick Wilkins #87432
+BN6 Joe Gordon #87419
+BN7 Thurman Munson #82714

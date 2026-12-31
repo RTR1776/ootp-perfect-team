@@ -1,0 +1,36 @@
+# Saturday Iron Warriors — Claude pick 2026-12-31 new, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Durham Bulls Athletic Park --park-year 2026 --dh --min 40 --max 59 --size 26 --series ironweekly --sp 5 --rp 7 --bats 14)
+R:C Roger Bresnahan #87426
+R:1B Ty Wigginton (VAR) #86086
+R:2B Nap Lajoie (VAR) #86581
+R:3B Jim Tabor (VAR) #85905
+R:SS Walt Weiss (VAR) #87770
+R:LF Milt Thompson (VAR) #86927
+R:CF Chandler Simpson #87690
+R:RF Felix Pie (VAR) #87554
+R:DH Cole Carrigg #87594
+L:C Cal Raleigh #87281
+L:1B Ray Knight #87452
+L:2B Chris Taylor (VAR) #87243
+L:3B Travis Jackson #87657
+L:SS Walt Weiss (VAR) #87770
+L:LF Sammy Sosa (VAR) #85691
+L:CF Chandler Simpson #87690
+L:RF Felix Pie (VAR) #87554
+L:DH Jim Tabor (VAR) #85905
+SP1 James McDonald (VAR) #86384
+SP2 Jose Quintana #87548
+SP3 Big Jeff Pfeffer #87340
+SP4 Dallas Keuchel #87450
+SP5 Justin Verlander #87014
+CL John Bale (VAR) #87234
+RP1 Jake Bird #87752
+RP2 Hersh Freeman #87816
+RP3 Joe Thatcher #87526
+RP4 Randy Choate #87026
+RP5 Mike Marshall #84720
+RP6 Mike Mussina #87612
+BN1 Chris Taylor (VAR) #87243
+BN2 Ray Knight #87452
+BN3 Travis Jackson #87657
+BN4 Cal Raleigh #87281
+BN5 Sammy Sosa (VAR) #85691

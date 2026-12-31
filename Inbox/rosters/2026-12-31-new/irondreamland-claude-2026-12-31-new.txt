@@ -1,0 +1,35 @@
+# Daily Iron Dreamland — Claude pick 2026-12-31 new, rebuilt from the catalogue's rules by current-rosters (--year 1988 --park Shea Stadium --park-year 1987 --max 59 --size 26 --obs-exclude irondreamland --sp 5 --rp 6 --bats 15)
+R:C Roger Bresnahan #87426
+R:1B Shawn Green #87028
+R:2B Nap Lajoie (VAR) #86581
+R:3B Chris Taylor (VAR) #87243
+R:SS Walt Weiss (VAR) #87770
+R:LF Milt Thompson (VAR) #86927
+R:CF Chandler Simpson #87690
+R:RF Felix Pie (VAR) #87554
+L:C Cal Raleigh #87281
+L:1B Ray Knight #87452
+L:2B Danny Espinosa (VAR) #87519
+L:3B Bill Hall #87200
+L:SS Travis Jackson #87657
+L:LF Chandler Simpson #87690
+L:CF Carlos Beltran (VAR) #86298
+L:RF Sammy Sosa (VAR) #85691
+SP1 Jose Quintana #87548
+SP2 Big Jeff Pfeffer #87340
+SP3 James McDonald (VAR) #86384
+SP4 Justin Verlander #87014
+SP5 Dallas Keuchel #87450
+CL Pat Perry (VAR) #86916
+RP1 John Bale (VAR) #87234
+RP2 Jake Bird #87752
+RP3 Hersh Freeman #87816
+RP4 Mike Marshall #84720
+RP5 Mike Mussina #87612
+BN1 Bill Hall #87200
+BN2 Carlos Beltran (VAR) #86298
+BN3 Danny Espinosa (VAR) #87519
+BN4 Travis Jackson #87657
+BN5 Ray Knight #87452
+BN6 Sammy Sosa (VAR) #85691
+BN7 Cal Raleigh #87281

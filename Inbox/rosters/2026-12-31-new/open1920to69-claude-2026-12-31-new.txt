@@ -1,0 +1,36 @@
+# Daily 1920-69 — Claude pick 2026-12-31 new, rebuilt from the catalogue's rules by current-rosters (--year 1969 --park County Stadium --park-year 1970 --dh --min 40 --max 105 --card-year-min 1920 --card-year-max 1969 --size 26 --series open1920to69 --sp 4 --rp 5 --bats 17)
+R:C Ed Bailey (VAR) #86637
+R:1B Piper Davis #87765
+R:2B Jackie Robinson #84013
+R:3B Pop Lloyd #86896
+R:SS Rogers Hornsby #86436
+R:LF Carl Yastrzemski #87129
+R:CF Goose Goslin #87747
+R:RF Charlie Smith #87439
+R:DH Babe Ruth #87722
+L:C Josh Gibson #86252
+L:1B Piper Davis #87765
+L:2B Joe Gordon #87419
+L:3B Frankie Frisch #85721
+L:SS Bill Riggins #87577
+L:LF Joe Medwick #87620
+L:CF Goose Goslin #87747
+L:RF Charlie Smith #87439
+L:DH Babe Ruth #87722
+SP1 Don Drysdale #87654
+SP2 Ed Rile #87165
+SP3 Harvey Haddix #86623
+SP4 Jim Bunning #86877
+CL Dick Radatz #87860
+RP1 Slim Jones #87578
+RP2 Joe Beggs (VAR) #86762
+RP3 Jerry Koosman #87440
+RP4 Nip Winters #87776
+BN1 Joe Medwick #87620
+BN2 Heinie Manush #86370
+BN3 Josh Gibson #86252
+BN4 Mickey Mantle #82756
+BN5 Bill Riggins #87577
+BN6 Frankie Frisch #85721
+BN7 Pythias Russ (VAR) #87083
+BN8 Joe Gordon #87419

@@ -1,0 +1,35 @@
+# Daily Golden Age — Claude pick 2026-12-31 new, rebuilt from the catalogue's rules by current-rosters (--year 1919 --park Polo Grounds --park-year 1911 --min 40 --max 89 --card-year-min 1800 --card-year-max 1929 --size 26 --obs-exclude goldenage --sp 4 --rp 5 --bats 17)
+R:C Bob O'Farrell #87712
+R:1B Frank Chance #87639
+R:2B Johnny Evers #87617
+R:3B Honus Wagner #87641
+R:SS Pythias Russ (VAR) #87083
+R:LF Hugh Duffy #87648
+R:CF Paul Hines #87716
+R:RF Willie Keeler #85879
+L:C Bob O'Farrell #87712
+L:1B Kitty Bransfield (VAR) #87356
+L:2B Joe Sewell #87640
+L:3B Ossie Bluege (VAR) #84170
+L:SS Joe Tinker #87637
+L:LF Honus Wagner #87641
+L:CF Paul Hines #87716
+L:RF Willie Keeler #85879
+SP1 Old Hoss Radbourn (VAR) #82687
+SP2 Jack Stivetts (VAR) #87357
+SP3 Bob Caruthers #87739
+SP4 Ed Karger #87709
+CL Carl Hubbell (VAR) #86893
+RP1 Count Leblanc (VAR) #86978
+RP2 Wilcy Moore #87734
+RP3 Percy Miller #87437
+RP4 Jimmy Ring #87751
+BN1 King Kelly (VAR) #85061
+BN2 Mike Donlin #87544
+BN3 Lew Fonseca #87428
+BN4 Mack Eggleston (VAR) #86977
+BN5 Kitty Bransfield (VAR) #87356
+BN6 Joe Sewell #87640
+BN7 Ossie Bluege (VAR) #84170
+BN8 Joe Tinker #87637
+BN9 Tillie Walker #86597
