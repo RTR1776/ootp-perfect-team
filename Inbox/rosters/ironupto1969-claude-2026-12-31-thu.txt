@@ -1,0 +1,36 @@
+# Daily Iron Up to 1969 — Claude pick 2026-12-31 thu, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1968 --park KC Municipal Stadium --park-year 1967 --max 59 --card-year-min 1800 --card-year-max 1969 --variant-cap 8 --size 26 --series ironupto1969 --sp 4 --rp 4 --bats 18)
+R:C Roger Bresnahan #87426
+R:1B Deacon White #87609
+R:2B Nap Lajoie (VAR) #86581
+R:3B Jim Tabor (VAR) #85905
+R:SS Specs Clark (VAR) #87308
+R:LF Ham Hyatt #87557
+R:CF Ducky Davenport #87678
+R:RF Roberto Clemente #86645
+L:C Roger Bresnahan #87426
+L:1B Jackie Robinson (VAR) #84390
+L:2B Nap Lajoie (VAR) #86581
+L:3B Travis Jackson #87657
+L:SS Sam Bankhead #87160
+L:LF Jim Thorpe (VAR) #86961
+L:CF Ken Berry #85449
+L:RF Roberto Clemente #86645
+SP1 Big Jeff Pfeffer #87340
+SP2 Satchel Paige #84836
+SP3 Rube Marquard #87629
+SP4 Ossie Orwoll (VAR) #86967
+CL Hersh Freeman #87816
+RP1 Ken Lehman (VAR) #83074
+RP2 Murray Gillispie #87677
+RP3 Ice Box Chamberlain (VAR) #83049
+BN1 Willie Stargell #87643
+BN2 Billy Martin #87027
+BN3 Jim Thorpe (VAR) #86961
+BN4 Jackie Robinson (VAR) #84390
+BN5 Travis Jackson #87657
+BN6 Ken Berry #85449
+BN7 Gus Mancuso #83936
+BN8 Connie Day #86982
+BN9 Sam Bankhead #87160
+BN10 Ossee Schrecongost #87328
+BN11 Ossie Orwoll (VAR) #86967
