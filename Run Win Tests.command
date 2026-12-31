@@ -1,11 +1,12 @@
 #!/bin/bash
-# Run Win Tests — double-click this. Optional; the three builds take several minutes each, the comparison under a minute.
+# Run Win Tests — double-click this. Optional; the four builds take several minutes each, the comparison under a minute.
 #
 # Claude's cloud sessions can only test a pricing change against the 42 exports
-# that are in git. This Mac has the whole archive. This reruns the two tests of
-# 2026-11-13 on every archived export:
+# that are in git. This Mac has the whole archive. This runs three
+# tests on every archived export:
 #   1. arms priced by the hand they throw with (adopted: 37 of 40 on the 42)
-#   2. the curved bat calibration (left off: 24 of 40; it needs 37)
+#   2. the curved bat calibration (on since 11-22)
+#   3. Challenger V5's card prices (on since 12-18, not tested on the archive before 12-31)
 # Nothing in the database or the app changes. The result is a text file in
 # Tourney Data/Win Tests/, which Push to GitHub.command sends up for Claude to read.
 
@@ -25,24 +26,24 @@ if ! python3 -c "import numpy" 2>/dev/null; then
   esac
 fi
 
-# The three builds are kept in the Mac's temporary folder, so a run that was stopped (or a second
+# The four builds are kept in the Mac's temporary folder, so a run that was stopped (or a second
 # look the same evening) does not have to make them again. Builds from an earlier run of this
 # command, including the first version's (it used a folder named tmp.XXXX), are offered for reuse.
 CACHE="${TMPDIR:-/tmp}"; CACHE="${CACHE%/}"
 has_builds() {
-  for mode in flat now straight; do
+  for mode in flat now straight prev5; do
     [ -f "$1/$mode/teams.json" ] && [ -f "$1/$mode/archive-format-v1" ] || return 1
   done
 }
 PREV=""
 for d in "$CACHE/ootp-win-tests" "$CACHE"/tmp.*; do
   has_builds "$d" || continue
-  if [ -z "$PREV" ] || [ "$d/straight/teams.json" -nt "$PREV/straight/teams.json" ]; then PREV="$d"; fi
+  if [ -z "$PREV" ] || [ "$d/prev5/teams.json" -nt "$PREV/prev5/teams.json" ]; then PREV="$d"; fi
 done
 TMP=""
-if [ -n "$PREV" ] && [ -n "$(find "$PREV/straight/teams.json" -mmin -720 2>/dev/null)" ]; then
-  WHEN="$(date -r "$PREV/straight/teams.json" '+%H:%M' 2>/dev/null)" || WHEN="$(stat -f '%Sm' -t '%H:%M' "$PREV/straight/teams.json" 2>/dev/null)"
-  echo "The three builds from an earlier run are still here (finished ${WHEN:-earlier today})."
+if [ -n "$PREV" ] && [ -n "$(find "$PREV/prev5/teams.json" -mmin -720 2>/dev/null)" ]; then
+  WHEN="$(date -r "$PREV/prev5/teams.json" '+%H:%M' 2>/dev/null)" || WHEN="$(stat -f '%Sm' -t '%H:%M' "$PREV/prev5/teams.json" 2>/dev/null)"
+  echo "The four builds from an earlier run are still here (finished ${WHEN:-earlier today})."
   echo "Reuse them unless exports were filed or the pricing changed since."
   read -r -p "Reuse them? [Y/n] " ok
   case "$ok" in n|N|no|NO) ;; *) TMP="$PREV" ;; esac
@@ -59,10 +60,11 @@ if [ -z "$TMP" ]; then
       echo "FAILED. The end of its log:"; tail -15 "$TMP/$1.log"; echo; echo "Copy that to Claude."; close 1
     fi
   }
-  echo "Three builds of the team harness, several minutes each."
-  MV2_PITCH_LHB=flat build flat "1 of 3: arms on one share of left-handed bats (the pricing before 11-13)"
-  build now "2 of 3: as priced now (the bent bat calibration, on since 11-22)"
-  MV2_BEND=0 build straight "3 of 3: bats on the straight slope (the pricing before 11-22)"
+  echo "Four builds of the team harness, several minutes each."
+  MV2_PITCH_LHB=flat build flat "1 of 4: arms on one share of left-handed bats (the pricing before 11-13)"
+  build now "2 of 4: as priced now (the bent bat calibration, on since 11-22)"
+  MV2_BEND=0 build straight "3 of 4: bats on the straight slope (the pricing before 11-22)"
+  NEXT_PUBLIC_OOTP_CHALLENGER_V5=0 build prev5 "4 of 4: without Challenger V5 (the pricing before 12-18)"
 fi
 echo "Comparing them on wins (under a minute)…"
 
@@ -76,7 +78,10 @@ if ! (
   python3 scripts/model-review/wins-ab.py "$TMP/flat" "$TMP/now" || exit 1
   echo
   echo "=== 2. Curved bat calibration: off = the straight slope, on = the bend where the builder allows it. Team-value caps stay straight in both builds."
-  python3 scripts/model-review/wins-ab.py "$TMP/straight" "$TMP/now"
+  python3 scripts/model-review/wins-ab.py "$TMP/straight" "$TMP/now" || exit 1
+  echo
+  echo "=== 3. Challenger V5: off = card prices without it (before 12-18), on = with it. Card prices only: its track-record blend, glove range premium and pen fatigue are not in this test."
+  python3 scripts/model-review/wins-ab.py "$TMP/prev5" "$TMP/now"
 ) > "$OUT" 2>&1; then
   tail -15 "$OUT"
   close 1

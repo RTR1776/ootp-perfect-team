@@ -1,0 +1,35 @@
+# Daily Bronze Heart — 3028 with John Stone (VAR) for Pee Wee Butts, 2026-12-28
+R:C Tim McCarver (VAR) #85833
+R:1B Bill Buckner (VAR) #85858
+R:2B Red Schoendienst #85093
+R:3B George Brett #87646
+R:SS Leo Cardenas #85843
+R:LF John Stone (VAR) #87848
+R:CF Garry Maddox #87814
+R:RF Pete Rose #87466
+L:C Gabby Hartnett #86254
+L:1B Ray Knight #87452
+L:2B Willie Randolph #86933
+L:3B Travis Jackson #87657
+L:SS Leo Cardenas #85843
+L:LF Tommy Davis #83510
+L:CF Garry Maddox #87814
+L:RF Roberto Clemente #86645
+SP1 Larry French #87758
+SP2 Fritz Ostermueller #86357
+SP3 Fernando Valenzuela #87469
+SP4 Stubby Overmire #87780
+CL Hersh Freeman #87816
+RP1 Don Robinson (VAR) #86773
+RP2 Paul Assenmacher #86944
+RP3 Mark Fidrych #85923
+RP4 Red Howard #87156
+RP5 Bob Forsch #87462
+BN1 Gabby Hartnett #86254
+BN2 Chris Cannizzaro (VAR) #85168
+BN3 Milt Thompson (VAR) #86927
+BN4 Travis Jackson #87657
+BN5 Roberto Clemente #86645
+BN6 Willie Randolph #86933
+BN7 Ray Knight #87452
+BN8 Tommy Davis #83510

@@ -1,0 +1,36 @@
+# Daily Dank — Claude pick 2026-12-28 ironfresh, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1991 --park Cleveland Stadium --park-year 1991 --dh --min 40 --max 49 --variant-cap 13 --size 26 --series dankdaily --sp 5 --rp 6 --bats 15)
+R:C Buck Rodgers (VAR) #84312
+R:1B Jeff Kent #86299
+R:2B Javier Baez (VAR) #86417
+R:3B Kid Elberfeld (VAR) #86368
+R:SS Bill Russell (VAR) #87251
+R:LF Scott Podsednik #86102
+R:CF Chandler Simpson #87690
+R:RF Vladimir Guerrero #86474
+R:DH Dave Parker #87611
+L:C Jim Hegan (VAR) #85834
+L:1B Jeff Kent #86299
+L:2B Javier Baez (VAR) #86417
+L:3B Kid Elberfeld (VAR) #86368
+L:SS Bill Russell (VAR) #87251
+L:LF Pete Incaviglia #86943
+L:CF Scott Podsednik #86102
+L:RF Sammy Sosa (VAR) #85691
+L:DH J.D. Martinez #87259
+SP1 Jack Morris (VAR) #87670
+SP2 Tin Can Kincannon #86073
+SP3 Dallas Keuchel #87450
+SP4 Rube Marquard #87629
+SP5 Bob Gibson (VAR) #86658
+CL Todd Jones (VAR) #86434
+RP1 Randy Choate #87026
+RP2 Richard Bleier (VAR) #87516
+RP3 Joe Thatcher #87526
+RP4 Charlie Morton #87586
+RP5 R.T. Walker (VAR) #86952
+BN1 Pete Incaviglia #86943
+BN2 Sammy Sosa (VAR) #85691
+BN3 Alfredo Amezaga #87188
+BN4 J.D. Martinez #87259
+BN5 Jorge Mateo #82701
+BN6 Jim Hegan (VAR) #85834

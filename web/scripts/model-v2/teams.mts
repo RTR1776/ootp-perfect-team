@@ -281,7 +281,8 @@ for (const u of units) {
     tr["starter BF share"] = t.bfSP / t.bf; tr["LHB share"] = t.lhbPA / t.pa; tr["LHP share"] = t.lhpBF / t.bf;
     const ob: Record<string, number> = {};
     if (obs) for (const K of OBS_KS) { ob[`off${K}`] = (t[`off${K}`] ?? 0) / t.G; ob[`pit${K}`] = (t[`pit${K}`] ?? 0) / t.G; }
-    out.push({ unit: t.unit, kind: t.kind, year: t.year, org: t.org, G: t.G, W: t.W, L: t.L, R: t.R, RA: t.RA, off: t.off / t.G, def: t.def / t.G, frm: (t.frm ?? 0) / t.G, pit: t.pit / t.G, pitSP: t.pitSP / t.G, pitRP: t.pitRP / t.G, nSP: t.nSP, nRP: t.nRP, zr: t.zr / t.G, wraa: t.wraa / t.G, tr, ob, dpos: Object.fromEntries(Object.entries(t.dpos ?? {}).map(([k, v]: [string, any]) => [k, { lin: v.lin / t.G, lo: v.lo / t.G, hi: v.hi / t.G, prod: v.prod / t.G }])), dsub: Object.fromEntries(Object.entries(t.dsub ?? {}).map(([k, v]: [string, any]) => [k, { err: v.err / t.G, rng: v.rng / t.G, arm: v.arm / t.G }])), gs });
+    // The rule labels wins-ab.py sorts events by: dropped here from 12-13 to 12-31, so it excluded every export.
+    out.push({ unit: t.unit, kind: t.kind, year: t.year, org: t.org, ...(t.constraintFormat ? { constraintFormat: t.constraintFormat, constraintSource: t.constraintSource, runDay: t.runDay } : {}), G: t.G, W: t.W, L: t.L, R: t.R, RA: t.RA, off: t.off / t.G, def: t.def / t.G, frm: (t.frm ?? 0) / t.G, pit: t.pit / t.G, pitSP: t.pitSP / t.G, pitRP: t.pitRP / t.G, nSP: t.nSP, nRP: t.nRP, zr: t.zr / t.G, wraa: t.wraa / t.G, tr, ob, dpos: Object.fromEntries(Object.entries(t.dpos ?? {}).map(([k, v]: [string, any]) => [k, { lin: v.lin / t.G, lo: v.lo / t.G, hi: v.hi / t.G, prod: v.prod / t.G }])), dsub: Object.fromEntries(Object.entries(t.dsub ?? {}).map(([k, v]: [string, any]) => [k, { err: v.err / t.G, rng: v.rng / t.G, arm: v.arm / t.G }])), gs });
   }
   console.log(`${u.id.padEnd(34)} ${u.year} ${u.stadium ?? "neutral"}  teams ${[...teams.values()].filter((t) => t.G >= 5).length}`);
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { impliedBaseCopies, impliedBaseRow } from "./collection";
+import { impliedBaseCopies, impliedBaseRow, matchCollectionToShop, type CollectionCard } from "./collection";
 
 test("a variant with no base row implies the base copy, except a clubhouse card's", () => {
   const rows = [
@@ -21,4 +21,22 @@ test("the implied row is a base copy marked as implied, with the variant's name 
   assert.equal(r.matchQuality, "implied");
   assert.equal(r.cardId, 7);
   assert.deepEqual(r.ratings, {});
+});
+
+test("a respelled name matches its card on identical ratings, and only then", () => {
+  const shopRatings = { "Stuff vL": 70, "Control vL": 58, "pBABIP vL": 94, "pHR vL": 94, "Stuff vR": 77, "Control vR": 60, "pBABIP vR": 96, "pHR vR": 100 };
+  const shopCard = (cardId: number, name: string, ratings = shopRatings) => ({ cardId, name, cardValue: 55, isPitcher: true, ratings });
+  const mine: CollectionCard = {
+    pos: "SP", name: "Murray Gillispie", bats: "R", throws: "L", cardValue: 55, isVariant: false, isActive: false, released: null, last10: null, buy: null,
+    ratings: { "STU vL": 70, "CON vL": 58, "PBABIP vL": 94, "HRA vL": 94, "STU vR": 77, "CON vR": 60, "PBABIP vR": 96, "HRA vR": 100 },
+  };
+  const match = (shop: ReturnType<typeof shopCard>[], card = mine) => matchCollectionToShop([card], shop as never).matched[0];
+
+  const hit = match([shopCard(87677, "Murray Gillespie")]);
+  assert.equal(hit.cardId, 87677);
+  assert.equal(hit.matchDistance, 0);
+  assert.equal(hit.matchQuality, "exact");
+  assert.equal(match([shopCard(87677, "Murray Gillespie", { ...shopRatings, "Stuff vL": 71 })]).cardId, null, "one rating off");
+  assert.equal(match([shopCard(1, "A"), shopCard(2, "B")]).cardId, null, "two cards alike");
+  assert.equal(match([shopCard(87677, "Murray Gillespie")], { ...mine, isVariant: true }).cardId, null, "a variant");
 });

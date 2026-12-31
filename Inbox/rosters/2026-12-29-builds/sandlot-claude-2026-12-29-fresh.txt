@@ -1,0 +1,36 @@
+# Tuesday Sporer's Sandlot — Claude pick 2026-12-29 fresh, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Comerica Park --park-year 2026 --dh --max 89 --card-year-min 1980 --card-types 3,5,7 --variant-cap 12 --size 26 --series sandlot --sp 5 --rp 7 --bats 14)
+R:C Jonathan Lucroy #87536
+R:1B Pedro Alvarez #87062
+R:2B Placido Polanco #87213
+R:3B Josh Harrison #87535
+R:SS Tim Anderson (VAR) #87523
+R:LF Andy Pages #87595
+R:CF Carlos Gomez #87418
+R:RF Bo Jackson #86966
+R:DH Joey Votto (VAR) #87275
+L:C Mike Zunino (VAR) #86431
+L:1B Joey Votto (VAR) #87275
+L:2B Jose Oquendo #85738
+L:3B Chris Sabo #87059
+L:SS Tim Anderson (VAR) #87523
+L:LF Andy Pages #87595
+L:CF Carlos Gomez #87418
+L:RF Jeff Francoeur (VAR) #86300
+L:DH Ryan Braun #87222
+SP1 Braxton Ashcraft #87597
+SP2 Hyun-jin Ryu #87534
+SP3 Kelvim Escobar #87207
+SP4 Francisco Liriano #87528
+SP5 Matt Cain #87522
+CL James Paxton #87545
+RP1 Dave Righetti #85870
+RP2 Gregg Olson (VAR) #86946
+RP3 J.A. Happ #86352
+RP4 Heath Bell #87209
+RP5 John Lackey #87075
+RP6 Raisel Iglesias #83322
+BN1 Jeff Francoeur (VAR) #86300
+BN2 Ryan Braun #87222
+BN3 Jose Oquendo #85738
+BN4 Chris Sabo #87059
+BN5 Mike Zunino (VAR) #86431

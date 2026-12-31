@@ -459,6 +459,11 @@ export async function POST(request: Request) {
           target: cards.cardId,
           set: {
             title: sql`excluded.title`,
+            // The game respells names too, and the collection is matched on them.
+            name: sql`excluded.name`,
+            firstName: sql`excluded.first_name`,
+            lastName: sql`excluded.last_name`,
+            nickName: sql`excluded.nick_name`,
             cardValue: sql`excluded.card_value`,
             tier: sql`excluded.tier`,
             ratings: sql`excluded.ratings`,

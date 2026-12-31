@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { maxAssignment } from "./assign";
-import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupFloorAt, backupPositions, missingBackups, optimizeRoster } from "./roster-optimize";
+import { BACKUP_PENALTY, BENCH_TIDY, CAP_BACKUP_FLOOR, backupFloorAt, backupPositions, missingBackups, optimizeRoster } from "./roster-optimize";
 import { capLedger } from "./cap-ledger";
 import { rosterObjective } from "./roster-objective";
 import { capStaff, poolShape, type FillCard, type FillShape } from "./roster-fill";
@@ -364,8 +364,8 @@ test("under a cap the search is checked against brute force: never above it, and
     }
     const cap = Math.round(9 * (pool.reduce((n, c) => n + (c.val ?? 0), 0) / pool.length + 3));
     const capped: RosterRules = { ...rules, dh: true, restrictions: { cards: 9, teamCap: cap } };
-    // The brute force below sums slot values, so it checks the search on the separable objective: no catcher rest term.
-    const obj = rosterObjective(pool, { shape: small, runsR, runsL, catcherRest: 0 });
+    // The brute force below sums slot values, so it checks the search on the separable objective: no catcher rest or bench glove term; who sits vs LHP is the L:BN row.
+    const obj = rosterObjective(pool, { shape: small, runsR, runsL, catcherRest: 0, benchField: 0 });
     const elig = (k: string, c: FillCard) => {
       const p = k.includes(":") ? k.split(":")[1] : k;
       if (/^SP/.test(p)) return c.isPitcher && c.role === "SP";
@@ -379,7 +379,7 @@ test("under a cap the search is checked against brute force: never above it, and
       if (!a || a.some((j, i) => !Number.isFinite(m[i][j]))) return null;
       return { total: a.reduce((s, j, i) => s + m[i][j], 0), ids: a.map((j) => cs[j].cardId) };
     };
-    const rRows = [...small.lineupPos.map((p) => `R:${p}`), ...small.benchKeys], lRows = small.lineupPos.map((p) => `L:${p}`), staff = [...small.spKeys, ...small.rpKeys];
+    const rRows = [...small.lineupPos.map((p) => `R:${p}`), ...small.benchKeys], lRows = [...small.lineupPos.map((p) => `L:${p}`), "L:BN"], staff = [...small.spKeys, ...small.rpKeys];
     // The true best, and any legal board to start from.
     let best = -Infinity, start: Record<string, number> | null = null, worst = Infinity;
     const hit = combos(pool.filter((c) => !c.isPitcher), 5).flatMap((H) => {
@@ -396,7 +396,7 @@ test("under a cap the search is checked against brute force: never above it, and
       if (total > best) best = total;
       if (total < worst) {
         worst = total;
-        start = Object.fromEntries([...rRows.map((k, i) => [k, h.r.ids[i]]), ...lRows.map((k, i) => [k, h.l.ids[i]]), ...staff.map((k, i) => [k, a.s.ids[i]])]);
+        start = Object.fromEntries([...rRows.map((k, i) => [k, h.r.ids[i]]), ...lRows.filter((k) => k !== "L:BN").map((k, i) => [k, h.l.ids[i]]), ...staff.map((k, i) => [k, a.s.ids[i]])]);
       }
     }
     if (!start || !Number.isFinite(best)) continue;
@@ -543,4 +543,39 @@ test("a fixed pool's shape is its own: every bat it holds, the staff as far as i
   assert.deepEqual(poolShape(staff, 11, 15, 9), { bats: 11, sp: 5, rp: 7 }, "Pranksgiving: 11 bats, three arms off the board");
   assert.deepEqual(poolShape(staff, 16, 10, 9), { bats: 16, sp: 5, rp: 5 }, "ten arms: the pen takes what the rotation leaves");
   assert.deepEqual(poolShape(staff, 8, 18, 9), { bats: 9, sp: 5, rp: 7 }, "never fewer bats than the lineup");
+});
+
+test("in a cap event a cheap glove outside every bat list can take the last bench seat", () => {
+  // Bats outrank the 41-point shortstop everywhere and a dozen dear shortstops outrank him at short, so with the
+  // lists cut to two only cheapGloves brings him in.
+  const bats = Array.from({ length: 15 }, (_, i) => ({ ...hitter(100 + i, { "1B": 60 }), val: 40 }));
+  const dear = Array.from({ length: 12 }, (_, i) => ({ ...hitter(200 + i, { SS: 62 }), val: 70 }));
+  const pool: FillCard[] = [{ ...hitter(1, { SS: 110 }), val: 60 }, { ...hitter(2, { "1B": 90 }), val: 60 }, { ...hitter(3, { SS: 62 }), val: 42 }, { ...hitter(4, { SS: 125 }), val: 41 }, ...bats, ...dear];
+  const runs = new Map<number, number>([[1, 60], [2, 60], [3, 1], [4, 0], ...bats.map((c, i) => [c.cardId, 5 - i * 0.1] as [number, number]), ...dear.map((c) => [c.cardId, 40] as [number, number])]);
+  const two: FillShape = { lineupPos: ["1B", "SS"], spKeys: [], rpKeys: [], benchKeys: ["BN1", "BN2"], bats: 4 };
+  const capped: RosterRules = { ...rules, restrictions: { cards: 4, teamCap: 202 } };
+  const start = { "R:1B": 2, "R:SS": 1, "L:1B": 2, "L:SS": 1, BN1: 3, BN2: 100 };
+  const obj = rosterObjective(pool, { shape: two, runsR: runs, runsL: runs, posFloor: { default: 60 } });
+  const r = optimizeRoster(start, pool, capped, two, { objective: obj.objective, slotValue: obj.slotValue, pairMoves: { aTop: 2, bCheapest: 2, rank: obj.rank }, candidateLimit: 2, backups: true, posFloor: { default: 60 } });
+  assert.ok(Object.values(r.slots).includes(4), JSON.stringify(r.slots));
+  assert.ok(r.legal);
+});
+
+test("benchTidy: a bench seat inside a run goes to the man worth most as a starter, a cap point moved to pay for him", () => {
+  // 11 is a 40 with a little bat and no glove to speak of; 12 costs 41 and is far the better starter. The seats
+  // price the bat at a tenth, so 11 is up by less than a run, and only a cheaper man in the other seat pays for 12.
+  const pool: FillCard[] = [{ ...hitter(1, { SS: 110 }), val: 60 }, { ...hitter(2, { "1B": 90 }), val: 60 }, { ...hitter(11, { "1B": 60 }), val: 40 },
+    { ...hitter(12, { SS: 125 }), val: 41 }, { ...hitter(13, { "1B": 61 }), val: 41 }, { ...hitter(14, { "1B": 62 }), val: 40 }];
+  const runs = new Map<number, number>([[1, 60], [2, 60], [11, -20], [12, -25], [13, -21], [14, -22]]);
+  const two: FillShape = { lineupPos: ["1B", "SS"], spKeys: [], rpKeys: [], benchKeys: ["BN1", "BN2"], bats: 4 };
+  const capped: RosterRules = { ...rules, restrictions: { cards: 4, teamCap: 201 } };
+  const start = { "R:1B": 2, "R:SS": 1, "L:1B": 2, "L:SS": 1, BN1: 11, BN2: 13 };
+  const obj = rosterObjective(pool, { shape: two, runsR: runs, runsL: runs, posFloor: { default: 60 }, benchField: 0 });
+  const go = (benchTidy?: number) => optimizeRoster(start, pool, capped, two, { objective: obj.objective, slotValue: obj.slotValue, maxPasses: 0, benchTidy, posFloor: { default: 60 } });
+  const off = go(), on = go(BENCH_TIDY * 2), tight = go(0.01);
+  assert.ok(!Object.values(off.slots).includes(12), "off: the bench is left alone");
+  assert.ok(Object.values(on.slots).includes(12), JSON.stringify(on.slots));
+  assert.ok(on.legal && on.score >= off.score - BENCH_TIDY * 2 - 1e-9, `${on.score} against ${off.score}`);
+  assert.ok(!Object.values(tight.slots).includes(12), "no room to give up runs: nothing moves that costs more");
+  assert.deepEqual([on.slots["R:SS"], on.slots["R:1B"]], [1, 2], "the lineup is untouched");
 });

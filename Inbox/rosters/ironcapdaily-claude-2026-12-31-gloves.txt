@@ -1,0 +1,36 @@
+# ironcapdaily, bench gloves for Partridge, 2026-12-31: a hand edit of the saved roster, proposed to L.J., not saved
+R:C Ossee Schrecongost #87328
+R:1B Nap Lajoie (VAR) #86581
+R:2B Danny Espinosa (VAR) #87519
+R:3B Chris Taylor (VAR) #87243
+R:SS Walt Weiss (VAR) #87770
+R:LF Chandler Simpson #87690
+R:CF Carlos Beltran (VAR) #86298
+R:RF Roberto Clemente #86645
+R:DH Ken Griffey Jr. #87291
+L:C Bob Uecker #87379
+L:1B Ray Knight #87452
+L:2B Danny Espinosa (VAR) #87519
+L:3B Chris Taylor (VAR) #87243
+L:SS Walt Weiss (VAR) #87770
+L:LF Sammy Sosa (VAR) #85691
+L:CF Carlos Beltran (VAR) #86298
+L:RF Roberto Clemente #86645
+L:DH J.D. Martinez #87259
+SP1 Jose Quintana #87548
+SP2 Mike Mussina #87612
+SP3 Dallas Keuchel #87450
+SP4 James McDonald (VAR) #86384
+CL Randy Choate #87026
+RP1 Joe Thatcher #87526
+RP2 R.T. Walker (VAR) #86952
+RP3 Charlie Morton #87586
+BN1 Taylor Walls #87768
+BN2 Rougned Odor #87524
+BN3 Tony Scott #84103
+BN4 Sammy Sosa (VAR) #85691
+BN5 Ray Knight #87452
+BN6 Bobby Wine #87593
+BN7 Jim Maloney #85498
+BN8 Bob Uecker #87379
+BN9 J.D. Martinez #87259

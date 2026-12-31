@@ -15,6 +15,8 @@ import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cards, cardSnapshots, collectionCards, uploads } from "@/db/schema";
 import { formRatings } from "@/lib/card-forms";
+import { FACE_KEYS } from "@/lib/league-hitters";
+import { ARM_FACE_KEYS } from "@/lib/league-staff";
 import {
   HIT_POS, boardShape, fillOnce, fillRoster, fitMaps, isComplete, nextBenchKey, offShapeKeys, poolShape, rosterShape, shapeKeys, type FillCard, type FillShape,
 } from "@/lib/roster-fill";
@@ -31,7 +33,7 @@ import { OBS_K_OWN_SERIES, OBS_HALF_LIFE_DAYS, type ObsK } from "@/lib/analytics
 import { eraTable, parkRow } from "@/lib/analytics/runenv-view";
 import { eraFor, PT_DEFAULT_ENV_YEAR } from "@/lib/analytics/tournament-env";
 import { hitterRates, marginalRatings, pitcherRates, rangeFlags } from "@/lib/analytics/card-value";
-import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupPositions, optimizeRoster } from "@/lib/roster-optimize";
+import { BACKUP_PENALTY, CAP_BACKUP_FLOOR, backupPositions, BENCH_TIDY, optimizeRoster } from "@/lib/roster-optimize";
 import { capLedger, isLeak } from "@/lib/cap-ledger";
 import { runSearch, toPlainFits, type SearchBest } from "@/lib/roster-search";
 import { rateLine, solveEnv, blendPark, applyPark } from "@/lib/analytics/run-env";
@@ -347,8 +349,11 @@ async function main() {
    * splits; hitters' BA, GAP, POW, EYE and K likewise). Never for a save: the copy isn't owned.
    */
   for (const id of ASSUME_VARIANT) {
-    const base = owned.find((o) => o.cardId === id && !o.isVariant)?.ratings as Record<string, number> | undefined;
-    if (!base) { console.log(`!! --assume-variant ${id}: no base copy in the collection to scale`); continue; }
+    // A variant he'd buy outright, with no base of his to scale: the shop card's own splits, in the export's words.
+    const shopCard = byId.get(id), r0 = (shopCard?.ratings ?? {}) as Record<string, number>;
+    const base = (owned.find((o) => o.cardId === id && !o.isVariant)?.ratings as Record<string, number> | undefined)
+      ?? (shopCard ? Object.fromEntries((shopCard.isPitcher ? ARM_FACE_KEYS : FACE_KEYS).filter(([face, k]) => / v[LR]$/.test(face) && r0[k] != null).map(([face, k]) => [face, r0[k]])) : undefined);
+    if (!base) { console.log(`!! --assume-variant ${id}: no such card`); continue; }
     const scaled: Record<string, number> = { ...base };
     for (const [k, v] of Object.entries(base)) if (typeof v === "number" && /^(STU|CON|HRA|PBABIP|BA|GAP|POW|EYE|K) v[LR]$/.test(k)) scaled[k] = Math.round(v * 1.08);
     variants.set(id, scaled);
@@ -364,7 +369,7 @@ async function main() {
     for (const id of POOL_IDS) if (byId.has(id)) baseSet.add(id); else console.log(`!! --pool-ids ${id}: no such card`);
     console.log(`pool: exactly ${baseSet.size} listed cards (--pool-ids), base copies`);
   }
-  const ownedIds = POOL_IDS.length ? [...baseSet] : [...new Set([...owned.map((o) => o.cardId!), ...ASSUME_OWNED.filter((id) => byId.has(id))])];
+  const ownedIds = POOL_IDS.length ? [...baseSet] : [...new Set([...owned.map((o) => o.cardId!), ...[...ASSUME_OWNED, ...ASSUME_VARIANT].filter((id) => byId.has(id))])];
   const prices = shop
     ? new Map((await db.select({ cardId: cardSnapshots.cardId, ask: cardSnapshots.sellOrderLow })
         .from(cardSnapshots).where(eq(cardSnapshots.uploadId, shop.id))).map((p) => [p.cardId, p.ask]))
@@ -828,6 +833,15 @@ async function main() {
       if (playersOn(r.slots) !== SIZE) continue;
       polished.push(`${fromLabel(b.from)} ${b.score.toFixed(1)}${r.score > b.score + 1e-9 ? ` -> ${r.score.toFixed(1)} (${r.moves} move${r.moves === 1 ? "" : "s"})` : " (no change)"}`);
       if (r.score > best.score + 1e-9) best = { slots: r.slots, score: r.score, from: b.from, moves: b.moves + r.moves, shape: b.shape, obj: b.obj };
+    }
+    // The last bench seats are ties: settle them on who would do most as a starter (roster-optimize benchTidy).
+    if (!flag("no-bench-tidy") && POOL_IDS.length === 0 && !COMPARE_ONLY) {
+      const r = optimizeRoster(best.slots, pool, rules, best.shape, { ...climbOptsFor(best.obj), maxPasses: 0, benchTidy: BENCH_TIDY });
+      if (r.legal && r.moves && playersOn(r.slots) === SIZE) {
+        const was = new Set(Object.values(best.slots)), now = new Set(Object.values(r.slots)), nm = (id: number) => pool.find((c) => c.cardId === id)?.name ?? `#${id}`;
+        console.log(`bench tidy: ${[...now].filter((i) => !was.has(i)).map(nm).join(", ")} for ${[...was].filter((i) => !now.has(i)).map(nm).join(", ")}, ${best.score.toFixed(1)} -> ${r.score.toFixed(1)} runs`);
+        best = { ...best, slots: r.slots, score: r.score, moves: best.moves + r.moves };
+      }
     }
     if (polished.length) console.log(`staff polish, best ${polished.length} boards: ${polished.join("; ")}`);
     let deepBoard: Record<string, number> | null = null;

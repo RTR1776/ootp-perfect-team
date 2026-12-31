@@ -45,6 +45,21 @@ export const BENCH_WEIGHT_DEFAULT = 0.1;
  */
 export const BENCH_SLOTS = 0.33;
 /**
+ * A reserve who plays is in the field: over 2,820 teams in the 42 tournament
+ * exports (scripts/model-v2/benchfield.py, 12-31) the bench bats who aren't
+ * catchers took 0.276 of a lineup slot's PA a team and 0.262 of a position's
+ * innings. The bench used to be priced on the bat alone once every position
+ * had one backup at the floor, so a last seat went to the best 40-point bat
+ * with no glove (L.J. 12-30: "I keep seeing Jay Partridge show up ... it is a
+ * shit card"). So on each board this share, split evenly over the seven
+ * positions, goes to the best glove off that board's fielders at each
+ * (benchRuns). His bat is already paid by the bench slot; the catcher's
+ * backup is paid by CATCHER_REST_SHARE. Reserves with no glove at 60+ still
+ * bat 0.116 of a slot against 0.147 for the ones who cover three spots, so
+ * the bat's credit stands.
+ */
+export const BENCH_FIELD_SLOTS = 0.262;
+/**
  * Who throws the pen's innings: each reliever's share of the pen's batters
  * faced, best card first, by relievers who pitched (penshare.mts over the
  * tournament exports, 10-11; 127-1,442 teams a row). The tilt to the best arm
@@ -226,6 +241,8 @@ export interface ObjectiveOptions {
   penLeverage?: boolean;
   /** The C slot's share that goes to the backup catcher on rest days (CATCHER_REST_SHARE); 0 turns it off. */
   catcherRest?: number;
+  /** The share of the seven non-catcher positions' innings a bench fields (BENCH_FIELD_SLOTS); 0 turns it off. */
+  benchField?: number;
   /** Who may catch on a rest day: a C rating at this floor (posFloorAt; default LJ_FLOOR, 60). */
   posFloor?: PosFloor | null;
 }
@@ -240,9 +257,9 @@ export interface RosterObjective {
   /**
    * What `objective` adds for this card in this slot, exactly — the lineup
    * slots with their board weight, the pen and bench at theirs. The objective
-   * is the sum of these over the board, plus the must-carry penalty and two
+   * is the sum of these over the board, plus the must-carry penalty and three
    * roster-wide terms (a two-way starter's start days, the catcher's rest
-   * days), which is what lets the optimiser solve a board's positions as an
+   * days, the bench's gloves and its bats against left-handers), which is what lets the optimiser solve a board's positions as an
    * assignment and then score the whole roster.
    */
   slotValue: (key: string, cardId: number) => number;
@@ -295,12 +312,17 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
   const penStamina = (id: number): number => (o.staminaTerm ? staffStaminaRuns(byId.get(id)) : 0);
   const spSet = new Set(shape.spKeys), rpSet = new Set(shape.rpKeys), bnSet = new Set(shape.benchKeys);
   const otherKeys = [...shape.spKeys, ...shape.rpKeys, ...shape.benchKeys];
+  // A bench key holds a man who sits against right-handers, so it pays his bat for that board's games. Who
+  // sits against left-handers is read off the other board and paid as "L:BN" (benchRuns). Until 12-31 the
+  // bench was the vs-RHP bat at full weight, whatever the field threw: left-handed bats with no glove took
+  // the last seats in Iron Cap, where 64% of the PA are against left-handers.
   const slotValue = (key: string, id: number): number => {
+    if (key === "L:BN") return lhp * bnW * (runsL.get(id) ?? 0);
     if (key.startsWith("R:")) return (1 - lhp) * ((runsR.get(id) ?? 0) + defAt(id, key.slice(2)));
     if (key.startsWith("L:")) return lhp * ((runsL.get(id) ?? 0) + defAt(id, key.slice(2)));
     if (spSet.has(key)) return spW * (spTilt.get(key) ?? 1) * (runsR.get(id) ?? 0) + starterBat(key, id);
     if (rpSet.has(key)) return rpW * (tilt.get(key) ?? 1) * ((runsR.get(id) ?? 0) - penStamina(id) - fatigue(key,id));
-    if (bnSet.has(key)) return bnW * (runsR.get(id) ?? 0);
+    if (bnSet.has(key)) return (1 - lhp) * bnW * (runsR.get(id) ?? 0);
     return 0;
   };
 
@@ -386,6 +408,55 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     return out;
   };
 
+  /**
+   * The bench's innings in the field (BENCH_FIELD_SLOTS): on each board, each
+   * non-catcher position's share goes to the best glove there among the
+   * hitters not in the field on that board: the bench, the other hand's
+   * platoon bats and the DH. Glove runs only; the bench slot pays the bat.
+   * With it, the bats of the men who sit against left-handers ("L:BN").
+   */
+  const coverPos = shape.lineupPos.filter((p) => p !== "C" && FIELD_POS.test(p));
+  const nBench = shape.benchKeys.length;
+  // A one- or two-man bench plays its own share, not a whole bench's.
+  const coverShare = nBench && coverPos.length && bnW > 0 ? ((o.benchField ?? BENCH_FIELD_SLOTS) / coverPos.length) * Math.min(1, (bnW * nBench) / BENCH_SLOTS) : 0;
+  const covers = new Map<number, Float64Array | null>();
+  const coverOf = (id: number): Float64Array | null => {
+    let e = covers.get(id);
+    if (e !== undefined) return e;
+    const c = byId.get(id);
+    // fieldingRuns reads a 0 rating as an average glove; a man who can't play there at all is priced at the scale's bottom.
+    e = !c || c.isPitcher ? null : Float64Array.from(coverPos, (p) => ((c.ratings[`Pos Rating ${p}`] ?? 0) > 0 ? defAt(id, p) : (o.gloveScale ?? 1) * fieldingRuns(p, 1)));
+    covers.set(id, e);
+    return e;
+  };
+  const coverKeys = {
+    R: { field: coverPos.concat(shape.lineupPos.includes("C") ? ["C"] : []).map((p) => `R:${p}`), off: [...shape.benchKeys, ...lineKeys.L, "R:DH"], w: 1 - lhp },
+    L: { field: coverPos.concat(shape.lineupPos.includes("C") ? ["C"] : []).map((p) => `L:${p}`), off: [...shape.benchKeys, ...lineKeys.R, "L:DH"], w: lhp },
+  };
+  const sitL = [...shape.benchKeys, ...lineKeys.R];
+  const coverBest = new Float64Array(coverPos.length);
+  const benchRuns = (r: FillResult): number => {
+    if (!nBench || !(bnW > 0)) return 0;
+    let out = 0;
+    const startL = lineKeys.L.map((k) => r[k]);
+    if (startL.some((id) => id != null)) for (const k of sitL) { const id = r[k]; if (id != null && !startL.includes(id)) out += slotValue("L:BN", id); }
+    if (!(coverShare > 0)) return out;
+    for (const h of ["R", "L"] as const) {
+      const { field, off, w } = coverKeys[h];
+      const inField = field.map((k) => r[k]);
+      coverBest.fill(-Infinity);
+      for (const k of off) {
+        const id = r[k];
+        if (id == null || inField.includes(id)) continue;
+        const g = coverOf(id);
+        if (!g) continue;
+        for (let i = 0; i < g.length; i++) if (g[i] > coverBest[i]) coverBest[i] = g[i];
+      }
+      for (const v of coverBest) if (v > -Infinity) out += w * coverShare * v;
+    }
+    return out;
+  };
+
   // Price only the extra range exposure caused by this pitching mix.
   const defenseFit = (r: FillResult) => {
     let inf = 0, out = 0, weight = 0;
@@ -419,7 +490,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
       if (b != null) total += slotValue(`L:${p}`, b);
     }
     for (const k of otherKeys) { const c = r[k]; if (c != null) total += slotValue(k, c); }
-    return total + (joint ? defenseFit(r) : 0) + dualCorrection(r) + catcherRestLoss(r);
+    return total + (joint ? defenseFit(r) : 0) + dualCorrection(r) + catcherRestLoss(r) + benchRuns(r);
   };
 
   /**
@@ -433,6 +504,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     if (rpSet.has(key)) return (runsR.get(c.cardId) ?? -1e6) - penStamina(c.cardId) - fatigue(key,c.cardId);
     const pos = key.includes(":") ? key.split(":")[1] : "";
     const d = FIELD_POS.test(pos) ? defAt(c.cardId, pos) : 0;
+    if (bnSet.has(key)) return (1 - lhp) * (runsR.get(c.cardId) ?? -1e6) + lhp * (runsL.get(c.cardId) ?? -1e6);
     return (key.startsWith("L:") ? (runsL.get(c.cardId) ?? -1e6) : (runsR.get(c.cardId) ?? -1e6)) + d;
   };
 

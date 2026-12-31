@@ -1,0 +1,36 @@
+# Daily Diamond Cap — Claude pick 2026-12-30 capx, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park LA Wrigley Field 1961 --park-year 1961 --dh --min 40 --max 99 --cap 1800 --size 26 --obs-exclude diamondcapdaily --sp 5 --rp 7 --bats 14)
+R:C Bob Boone (VAR) #87032
+R:1B Tim Beckham #86563
+R:2B Marcus Semien (VAR) #86744
+R:3B Kaelen Culpepper (VAR) #85033
+R:SS Trevor Story #87503
+R:LF Bo Jackson #86966
+R:CF Mookie Betts #87271
+R:RF Matt Kemp #87504
+R:DH Abner Dalrymple #87718
+L:C Bob Boone (VAR) #87032
+L:1B Tim Beckham #86563
+L:2B Marcus Semien (VAR) #86744
+L:3B Kaelen Culpepper (VAR) #85033
+L:SS Trevor Story #87503
+L:LF Bo Jackson #86966
+L:CF Mookie Betts #87271
+L:RF Matt Kemp #87504
+L:DH Abner Dalrymple #87718
+SP1 Zack Greinke #87804
+SP2 Sandy Alcantara #82679
+SP3 Gio Gonzalez #87531
+SP4 Bob Lemon #87693
+SP5 Francisco Liriano #87528
+CL John Bale (VAR) #87234
+RP1 James McDonald (VAR) #86384
+RP2 Randy Choate #87026
+RP3 Joe Thatcher #87526
+RP4 Todd Jones (VAR) #86434
+RP5 Bob Gibson (VAR) #86658
+RP6 R.T. Walker (VAR) #86952
+BN1 Jay Partridge #87764
+BN2 Deacon White #87609
+BN3 Alfredo Amezaga #87188
+BN4 Buck Rodgers (VAR) #84312
+BN5 Bob Uecker #87379

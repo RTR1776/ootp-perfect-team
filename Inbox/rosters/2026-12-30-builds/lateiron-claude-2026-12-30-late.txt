@@ -1,0 +1,36 @@
+# Daily Late Iron — Claude pick 2026-12-30 late, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Progressive Field --park-year 2026 --dh --min 40 --max 59 --size 26 --series lateiron --sp 5 --rp 7 --bats 14)
+R:C Cal Raleigh #87281
+R:1B Shawn Green #87028
+R:2B Nap Lajoie (VAR) #86581
+R:3B Chris Taylor (VAR) #87243
+R:SS Walt Weiss (VAR) #87770
+R:LF Milt Thompson (VAR) #86927
+R:CF Chandler Simpson #87690
+R:RF Roberto Clemente #86645
+R:DH Cole Carrigg #87594
+L:C Cal Raleigh #87281
+L:1B Ray Knight #87452
+L:2B Chris Taylor (VAR) #87243
+L:3B Travis Jackson #87657
+L:SS Walt Weiss (VAR) #87770
+L:LF Norris Hopper #87191
+L:CF Chandler Simpson #87690
+L:RF Roberto Clemente #86645
+L:DH Bill Hall #87200
+SP1 Mike Mussina #87612
+SP2 James McDonald (VAR) #86384
+SP3 Satchel Paige #84836
+SP4 Jose Quintana #87548
+SP5 Big Jeff Pfeffer #87340
+CL John Bale (VAR) #87234
+RP1 Jake Bird #87752
+RP2 Carter Capps #87508
+RP3 Joe Thatcher #87526
+RP4 Randy Choate #87026
+RP5 Ossie Orwoll (VAR) #86967
+RP6 Mike Marshall #84720
+BN1 Ray Knight #87452
+BN2 Bill Hall #87200
+BN3 Norris Hopper #87191
+BN4 Rick Wilkins (VAR) #86392
+BN5 Travis Jackson #87657

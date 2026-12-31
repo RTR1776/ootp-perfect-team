@@ -1,0 +1,36 @@
+# Thursday CWhit's Say My Name Cap — Claude pick 2026-12-31 fresh, rebuilt from the catalogue's rules by current-rosters (--year 2017 --park Kauffman Stadium --park-year 2026 --dh --max 94 --card-year-min 2015 --card-year-max 2026 --cap 1716 --variant-cap 10 --size 26 --series c4q1 --sp 5 --rp 7 --bats 14)
+R:C Mike Zunino (VAR) #86431
+R:1B Sebastian Walcott #85136
+R:2B Ketel Marte #87791
+R:3B Kaelen Culpepper (VAR) #85033
+R:SS Trevor Story #87503
+R:LF Tommy Pham #87802
+R:CF Chandler Simpson #87690
+R:RF Andy Pages #87595
+R:DH Jett Williams (VAR) #84763
+L:C Mike Zunino (VAR) #86431
+L:1B Sebastian Walcott #85136
+L:2B Ketel Marte #87791
+L:3B Kaelen Culpepper (VAR) #85033
+L:SS Trevor Story #87503
+L:LF Tommy Pham #87802
+L:CF Chandler Simpson #87690
+L:RF Andy Pages #87595
+L:DH Jett Williams (VAR) #84763
+SP1 James Paxton #87545
+SP2 Hyun-jin Ryu #87534
+SP3 Framber Valdez #87829
+SP4 Braxton Ashcraft #87597
+SP5 Jose Quintana #87548
+CL Edwin Diaz #86422
+RP1 Caden Scarborough (VAR) #84762
+RP2 Jake Bird #87752
+RP3 Reed Garrett #84825
+RP4 Jake Diekman #87501
+RP5 Dallas Keuchel #87450
+RP6 Richard Bleier (VAR) #87516
+BN1 Taylor Walls #87768
+BN2 Rougned Odor #87524
+BN3 Yuli Gurriel #83338
+BN4 Cal Raleigh #87281
+BN5 Josh Rojas #87771
