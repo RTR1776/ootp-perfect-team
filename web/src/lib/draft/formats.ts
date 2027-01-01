@@ -237,6 +237,44 @@ function fishmas(): DraftFormat {
 }
 
 export const DRAFT_FORMATS: Record<string, DraftFormat> = {
+  saturdaycantsleepclownwill: {
+    series: "saturdaycantsleepclownwill",
+    eventId: 0,
+    name: "Saturday Can't Sleep Clown Will Eat Me",
+    short: "Can't Sleep Clown",
+    cards: 26,
+    envYear: 1987,
+    dh: true,
+    teams: 128,
+    mode: "Bo7, sims every 10 minutes",
+    starts: "Sat 2 Jan, 12:59 AM",
+    ordered: true,
+    stadium: "2026 Rio Grande Credit Union Field at Isotopes Park",
+    floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
+    benchBackups: { penalty: 8 },
+    cardTypes: HISTORICAL_SETS,
+    rounds: [
+      { key: "P101", label: "Perfect 101+", tier: "Perfect", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 101 },
+      { key: "P", label: "Perfect 100", tier: "Perfect", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 100, valueMax: 100 },
+      { key: "D", label: "Diamond 90-99", tier: "Diamond", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+      { key: "G", label: "Gold 80-89", tier: "Gold", groups: ALL_GROUPS, count: 4, pack: "mixed" },
+      { key: "S", label: "Silver 70-79", tier: "Silver", groups: ALL_GROUPS, count: 6, pack: "mixed" },
+      { key: "B", label: "Bronze 60-69", tier: "Bronze", groups: ALL_GROUPS, count: 6, pack: "mixed" },
+      { key: "I", label: "Iron 40-59", tier: "Iron", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 40 },
+    ],
+    screens: screensOf(["P101", 2], ["P", 2], ["D", 2], ["D", 2], ["G", 2], ["G", 2], ["S", 2], ["S", 2], ["S", 2], ["B", 2], ["B", 2], ["B", 2], ["I", 2]),
+    packSize: 12,
+    keep: 2,
+    confirmed: [
+      "Event screen for the Sat 1-2 run: 1987 run environment, DH, 2026 Rio Grande Credit Union Field at Isotopes Park (AVG 1.080/1.140 L/R, HR 1.170/1.390, 2B 1.134, 3B 1.534), Bo7, Historical cards only.",
+      "Pick 2 of 12 each round: Perfect 101+, Perfect 100, Diamond x2, Gold x2, Silver x3, Bronze x3, then Iron.",
+    ],
+    assumed: [
+      "The run environment and park change from week to week, so both are set here, not read from the catalogue.",
+      "The screen cuts off at round 13: read as pick 2 of 12 Iron, 26 cards in all.",
+      "Historical = every set but Live. 128 teams, from the prize table. Packs mix positions.",
+    ],
+  },
   "6lpowerplay": {
     series: "6lpowerplay",
     eventId: 555,
