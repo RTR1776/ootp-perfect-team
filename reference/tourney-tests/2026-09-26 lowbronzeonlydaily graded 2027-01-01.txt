@@ -1,0 +1,14 @@
+Daily Low Bronze Only (lowbronzeonlydaily), snapshot 2026-09-26T20:44:01.456Z
+new play: 28574 PA, 23108 BF
+
+BATS — runs above the run's field from wOBA, 11 cards with 100+ PA
+  app model (ratings only)           r 0.354  rho -0.009  slope 1.05  n 11
+  app blend (what /build ranks on)   r 0.325  rho 0.064  slope 0.89  n 11
+
+ARMS — runs saved per 700 BF from FIP, 11 arms with 100+ BF
+  app model (ratings only)           r 0.185  rho 0.064  slope 0.84  n 11
+  app blend (what /build ranks on)   r 0.160  rho 0.164  slope 0.81  n 11
+
+ARMS — runs saved per 700 BF from runs allowed, 11 arms with 100+ BF
+  app model (ratings only)           r 0.343  rho 0.273  slope 3.12  n 11
+  app blend (what /build ranks on)   r 0.318  rho 0.373  slope 3.25  n 11

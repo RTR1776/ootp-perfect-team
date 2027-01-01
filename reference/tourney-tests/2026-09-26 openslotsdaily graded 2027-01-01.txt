@@ -1,0 +1,14 @@
+Daily Open Slots (openslotsdaily), snapshot 2026-09-26T20:44:05.173Z
+new play: 59386 PA, 73222 BF
+
+BATS — runs above the run's field from wOBA, 18 cards with 100+ PA
+  app model (ratings only)           r 0.690  rho 0.523  slope 0.91  n 18
+  app blend (what /build ranks on)   r 0.652  rho 0.445  slope 0.86  n 18
+
+ARMS — runs saved per 700 BF from FIP, 15 arms with 100+ BF
+  app model (ratings only)           r 0.392  rho 0.386  slope 0.68  n 15
+  app blend (what /build ranks on)   r 0.448  rho 0.411  slope 0.71  n 15
+
+ARMS — runs saved per 700 BF from runs allowed, 15 arms with 100+ BF
+  app model (ratings only)           r 0.170  rho 0.168  slope 0.43  n 15
+  app blend (what /build ranks on)   r 0.076  rho 0.018  slope 0.17  n 15

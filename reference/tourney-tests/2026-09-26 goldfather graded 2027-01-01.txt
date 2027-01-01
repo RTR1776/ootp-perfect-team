@@ -1,0 +1,14 @@
+Daily Goldfather II (goldfather), snapshot 2026-09-26T20:44:15.534Z
+new play: 184656 PA, 154668 BF
+
+BATS — runs above the run's field from wOBA, 17 cards with 100+ PA
+  app model (ratings only)           r 0.406  rho 0.500  slope 0.36  n 17
+  app blend (what /build ranks on)   r 0.402  rho 0.498  slope 0.39  n 17
+
+ARMS — runs saved per 700 BF from FIP, 10 arms with 100+ BF
+  app model (ratings only)           r 0.551  rho 0.018  slope 1.49  n 10
+  app blend (what /build ranks on)   r 0.593  rho 0.273  slope 1.49  n 10
+
+ARMS — runs saved per 700 BF from runs allowed, 10 arms with 100+ BF
+  app model (ratings only)           r 0.348  rho -0.382  slope 1.50  n 10
+  app blend (what /build ranks on)   r 0.430  rho -0.152  slope 1.73  n 10

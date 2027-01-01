@@ -1,0 +1,14 @@
+Thursday Night Gold Rush (goldweekly), snapshot 2026-09-26T20:44:08.659Z
+new play: 125378 PA, 134411 BF
+
+BATS — runs above the run's field from wOBA, 15 cards with 100+ PA
+  app model (ratings only)           r 0.294  rho 0.496  slope 0.31  n 15
+  app blend (what /build ranks on)   r 0.383  rho 0.579  slope 0.43  n 15
+
+ARMS — runs saved per 700 BF from FIP, 27 arms with 100+ BF
+  app model (ratings only)           r 0.190  rho 0.118  slope 0.52  n 27
+  app blend (what /build ranks on)   r 0.273  rho 0.076  slope 0.75  n 27
+
+ARMS — runs saved per 700 BF from runs allowed, 27 arms with 100+ BF
+  app model (ratings only)           r 0.380  rho 0.256  slope 1.18  n 27
+  app blend (what /build ranks on)   r 0.385  rho 0.147  slope 1.19  n 27

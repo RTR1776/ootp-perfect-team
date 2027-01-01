@@ -1,0 +1,14 @@
+Daily Live Plus (liveplus), snapshot 2026-09-26T20:43:55.913Z
+new play: 267812 PA, 280825 BF
+
+BATS — runs above the run's field from wOBA, 78 cards with 100+ PA
+  app model (ratings only)           r 0.838  rho 0.540  slope 1.16  n 78
+  app blend (what /build ranks on)   r 0.852  rho 0.557  slope 1.05  n 78
+
+ARMS — runs saved per 700 BF from FIP, 70 arms with 100+ BF
+  app model (ratings only)           r 0.613  rho 0.499  slope 1.23  n 70
+  app blend (what /build ranks on)   r 0.713  rho 0.544  slope 0.98  n 70
+
+ARMS — runs saved per 700 BF from runs allowed, 70 arms with 100+ BF
+  app model (ratings only)           r 0.640  rho 0.507  slope 1.49  n 70
+  app blend (what /build ranks on)   r 0.516  rho 0.428  slope 0.83  n 70

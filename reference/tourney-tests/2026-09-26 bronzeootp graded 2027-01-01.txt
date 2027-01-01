@@ -1,0 +1,14 @@
+Daily Bronze OOTP Era (bronzeootp), snapshot 2026-09-26T20:43:58.956Z
+new play: 872971 PA, 811485 BF
+
+BATS — runs above the run's field from wOBA, 135 cards with 100+ PA
+  app model (ratings only)           r 0.749  rho 0.590  slope 2.03  n 135
+  app blend (what /build ranks on)   r 0.829  rho 0.606  slope 1.29  n 135
+
+ARMS — runs saved per 700 BF from FIP, 173 arms with 100+ BF
+  app model (ratings only)           r 0.349  rho 0.330  slope 0.85  n 173
+  app blend (what /build ranks on)   r 0.494  rho 0.394  slope 1.02  n 173
+
+ARMS — runs saved per 700 BF from runs allowed, 173 arms with 100+ BF
+  app model (ratings only)           r 0.285  rho 0.217  slope 0.84  n 173
+  app blend (what /build ranks on)   r 0.324  rho 0.231  slope 0.81  n 173
