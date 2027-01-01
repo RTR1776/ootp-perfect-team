@@ -1,0 +1,36 @@
+# Daily Open Slots — Claude pick 2027-01-01 best, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1929 --park Forbes Field --park-year 1940 --slots P6,D4,G4,S4,B4,I4 --size 26 --series openslotsdaily --sp 4 --rp 5 --bats 17)
+R:C Rick Wilkins #87432
+R:1B Pedro Alvarez #87062
+R:2B Chase Utley #87068
+R:3B Alex Rodriguez #87219
+R:SS Trevor Story #87503
+R:LF Babe Ruth #87722
+R:CF Ken Griffey Jr. #87290
+R:RF Matt Kemp #87504
+L:C Mike Zunino (VAR) #86431
+L:1B Sebastian Walcott (VAR) #85136
+L:2B Chase Utley #87068
+L:3B Alex Rodriguez #87219
+L:SS Trevor Story #87503
+L:LF Babe Ruth #87722
+L:CF Ken Griffey Jr. #87290
+L:RF Matt Kemp #87504
+SP1 Walter Johnson #87738
+SP2 Madison Bumgarner #87024
+SP3 Frank Killen #87717
+SP4 Catfish Hunter (VAR) #86878
+CL Troy Percival (VAR) #85371
+RP1 Joe Hoerner (VAR) #87733
+RP2 Steven Okert (VAR) #87600
+RP3 Dick Hall #87556
+RP4 Milkman Jim Turner #87762
+BN1 Sebastian Walcott (VAR) #85136
+BN2 Cole Carrigg #87594
+BN3 Frank Killen #87717
+BN4 Willie Stargell #87643
+BN5 Jonny Gomes #87258
+BN6 Jonathan Lucroy #87536
+BN7 Bill Hall #87200
+BN8 Shane Victorino #87235
+BN9 Mike Zunino (VAR) #86431
+BN10 Brett Lawrie #87730
