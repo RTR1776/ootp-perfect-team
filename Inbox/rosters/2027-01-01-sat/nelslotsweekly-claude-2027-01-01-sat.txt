@@ -1,0 +1,36 @@
+# Saturday Negro Leagues Slots — Claude pick 2027-01-01-sat, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1944 --park Ruppert Stadium --park-year 1946 --card-year-min 1896 --card-year-max 1964 --card-types 2 --slots P4,D4,G4,S4,B5,I5 --size 26 --series nelslotsweekly --sp 4 --rp 5 --bats 17)
+R:C Louis Santop #87775
+R:1B Ed Rile #87165
+R:2B John Henry Russell (VAR) #87438
+R:3B Pop Lloyd #86896
+R:SS Bill Riggins #87577
+R:LF Jimmie Lyons (VAR) #87309
+R:CF Turkey Stearnes (VAR) #87683
+R:RF Charlie Smith #87439
+L:C Pythias Russ (VAR) #87083
+L:1B Ed Rile #87165
+L:2B John Henry Russell (VAR) #87438
+L:3B Pop Lloyd #86896
+L:SS Bill Riggins #87577
+L:LF Jimmie Lyons (VAR) #87309
+L:CF Turkey Stearnes (VAR) #87683
+L:RF Charlie Smith #87439
+SP1 Ed Rile #87165
+SP2 Nip Winters #87776
+SP3 Slim Jones #87578
+SP4 Count Leblanc (VAR) #86978
+CL Percy Miller #87437
+RP1 Hubert Lockhart (VAR) #87082
+RP2 Nelson Dean #87434
+RP3 Eddie Dixon #87157
+RP4 Satchel Paige #84836
+BN1 Branch Russell #87172
+BN2 Buddy Burbage #87675
+BN3 Pythias Russ (VAR) #87083
+BN4 Luther Farrell #86899
+BN5 Henry Blackmon #87574
+BN6 Art Pennington #87442
+BN7 Esteban Montalvo #87081
+BN8 Doc Dennis #87679
+BN9 Specs Clark (VAR) #87308
+BN10 Ducky Davenport #87678
