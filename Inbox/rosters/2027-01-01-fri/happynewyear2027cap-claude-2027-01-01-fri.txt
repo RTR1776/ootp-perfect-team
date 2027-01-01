@@ -1,0 +1,36 @@
+# Happy New Year 2027 Cap Pop-up — Claude pick 2027-01-01 fri, rebuilt from the catalogue's rules by current-rosters (--format Quadruple round robin, 16-team pools, top 8 to a best-of-9 bracket --year 2010 --park Wrigley Field --park-year 2026 --dh --min 65 --max 99 --cap 2027 --size 26 --series happynewyear2027cap --sp 5 --rp 7 --bats 14)
+R:C Bob Boone (VAR) #87032
+R:1B Sebastian Walcott (VAR) #85136
+R:2B Marcus Semien (VAR) #86744
+R:3B Josuar Gonzalez #85118
+R:SS Ketel Marte #87791
+R:LF Pete Rose #87466
+R:CF Curtis Granderson #86595
+R:RF Matt Kemp #87504
+R:DH Abner Dalrymple #87718
+L:C Mike Zunino (VAR) #86431
+L:1B Sebastian Walcott (VAR) #85136
+L:2B Ketel Marte #87791
+L:3B Chris Sabo #87059
+L:SS Josuar Gonzalez #85118
+L:LF Abner Dalrymple #87718
+L:CF Shane Victorino #87235
+L:RF Matt Kemp #87504
+L:DH Ryan Braun #87222
+SP1 Zack Greinke #87804
+SP2 Bob Lemon #87693
+SP3 Framber Valdez #87829
+SP4 Greg Maddux #87615
+SP5 Fernando Valenzuela #87469
+CL Mike Matthews (VAR) #87296
+RP1 Randy Myers #87467
+RP2 Stubby Overmire #87780
+RP3 Kerry Wood #86987
+RP4 Edwin Diaz #86422
+RP5 Tarik Skubal #87731
+RP6 Don Robinson (VAR) #86773
+BN1 Ryan Braun #87222
+BN2 Chris Sabo #87059
+BN3 Shane Victorino #87235
+BN4 Jefferson Rojas (VAR) #84751
+BN5 Mike Zunino (VAR) #86431

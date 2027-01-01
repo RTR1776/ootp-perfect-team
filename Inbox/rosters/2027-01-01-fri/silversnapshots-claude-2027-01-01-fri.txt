@@ -1,0 +1,37 @@
+# Daily Silver Snapshots — Claude pick 2027-01-01 fri, rebuilt from the catalogue's rules by current-rosters (--year 2000 --park Turner Field --park-year 2016 --dh --max 79 --card-types 7 --size 26 --series silversnapshots --sp 5 --rp 7 --bats 14)
+R:C Bob O'Farrell #87712
+R:1B Alec Burleson #87393
+R:2B John Ward (VAR) #87645
+R:3B Corey Koskie (VAR) #86449
+R:SS Dave Brain (VAR) #85934
+R:LF Hugh Duffy #87648
+R:CF Carlos Gomez #87418
+R:RF Colby Rasmus (VAR) #87144
+R:DH Carlos Delgado #86998
+L:C Bob O'Farrell #87712
+L:1B Allen Craig (VAR) #87139
+L:2B Brandon Phillips #87202
+L:3B Dave Brain (VAR) #85934
+L:SS Khalil Greene (VAR) #87203
+L:LF Colby Rasmus (VAR) #87144
+L:CF Carlos Gomez #87418
+L:RF Alex Rios #87214
+L:DH Hugh Duffy #87648
+SP1 Framber Valdez #87829
+SP2 Francisco Liriano (VAR) #87528
+SP3 Matt Cain #87522
+SP4 John Smoltz #87635
+SP5 Bob Caruthers #87739
+CL Mike Matthews (VAR) #87296
+RP1 Billy Swift #87292
+RP2 Dennis Cook (VAR) #83261
+RP3 Kelvim Escobar #87207
+RP4 Alex Claudio (VAR) #86447
+RP5 Mark Littell (VAR) #83263
+RP6 Michael King (VAR) #83248
+BN1 Bob Caruthers #87739
+BN2 Allen Craig (VAR) #87139
+BN3 Alex Rios #87214
+BN4 Khalil Greene (VAR) #87203
+BN5 Brandon Phillips #87202
+BN6 Ed Bailey (VAR) #86616
