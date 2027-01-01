@@ -1,0 +1,36 @@
+# Daily Diamond 1970-99 — Claude pick 2027-01-01, rebuilt from the catalogue's rules by current-rosters (--year 1998 --park Wrigley Field --park-year 1998 --dh --max 99 --card-year-min 1970 --card-year-max 1999 --size 26 --series diamond1970to99 --sp 5 --rp 7 --bats 14)
+R:C Rick Wilkins #87432
+R:1B Jeff Bagwell #87413
+R:2B Ryne Sandberg #85042
+R:3B Mike Schmidt #86286
+R:SS Cal Ripken Jr. #87051
+R:LF Mike Greenwell #86909
+R:CF Bo Jackson #86966
+R:RF Andy Van Slyke (VAR) #86936
+R:DH Kirk Gibson (VAR) #87255
+L:C Thurman Munson #82714
+L:1B Jeff Bagwell #87413
+L:2B Ryne Sandberg #85042
+L:3B Chris Sabo #87059
+L:SS Mike Schmidt #86286
+L:LF Kirk Gibson (VAR) #87255
+L:CF Willie McGee (VAR) #85753
+L:RF Bo Jackson #86966
+L:DH Jay Buhner #86406
+SP1 Tom Glavine #87270
+SP2 Catfish Hunter (VAR) #86878
+SP3 Andy Benes #87869
+SP4 Mark Langston #86956
+SP5 Greg Maddux #87615
+CL Rollie Fingers (VAR) #87663
+RP1 Tony Fossas (VAR) #83324
+RP2 Joe Sambito #84075
+RP3 Steve Howe #87478
+RP4 Matt Anderson (VAR) #86557
+RP5 Gregg Olson (VAR) #86946
+RP6 Dave Righetti #85870
+BN1 Jay Buhner #86406
+BN2 Chris Sabo #87059
+BN3 Willie McGee (VAR) #85753
+BN4 Thurman Munson #82714
+BN5 Jose Oquendo #85738

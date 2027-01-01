@@ -1,0 +1,36 @@
+# Sunday Silver and Gold Cap — Claude pick 2027-01-01, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Innovative Field --park-year 2026 --dh --min 70 --max 89 --card-types 7,8 --cap 2027 --variant-cap 13 --size 26 --series highironfloorgoldceilingweekly --sp 5 --rp 7 --bats 14)
+R:C Bob Boone (VAR) #87032
+R:1B Alec Burleson #87393
+R:2B Ketel Marte #87791
+R:3B Honus Wagner #87641
+R:SS Joe Tinker #87637
+R:LF Hugh Duffy #87648
+R:CF Byron Buxton #87383
+R:RF Socks Seybold #87427
+R:DH Kal Daniels #84163
+L:C Bob Boone (VAR) #87032
+L:1B Allen Craig (VAR) #87139
+L:2B Ketel Marte #87791
+L:3B Honus Wagner #87641
+L:SS Joe Tinker #87637
+L:LF Hugh Duffy #87648
+L:CF Byron Buxton #87383
+L:RF Alex Rios #87214
+L:DH Socks Seybold #87427
+SP1 Bob Lemon #87693
+SP2 Andy Benes #87869
+SP3 Framber Valdez #87829
+SP4 Kelvim Escobar #87207
+SP5 Francisco Liriano (VAR) #87528
+CL Mike Matthews (VAR) #87296
+RP1 Billy Swift #87292
+RP2 Dennis Cook (VAR) #83261
+RP3 Chad Bradford #86341
+RP4 Bruce Ruffin #86777
+RP5 Alex Claudio (VAR) #86447
+RP6 Brandon McCarthy #87511
+BN1 Allen Craig (VAR) #87139
+BN2 Alex Rios #87214
+BN3 Pop Corkhill #86582
+BN4 Jose Oquendo #85738
+BN5 Bob O'Farrell #87712

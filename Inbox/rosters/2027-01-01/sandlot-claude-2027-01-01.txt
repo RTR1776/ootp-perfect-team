@@ -1,0 +1,36 @@
+# Tuesday Sporer's Sandlot — Claude pick 2027-01-01, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Comerica Park --park-year 2026 --dh --max 89 --card-year-min 1980 --card-types 3,5,7 --variant-cap 12 --size 26 --series sandlot --sp 5 --rp 7 --bats 14)
+R:C Dillon Dingler #87396
+R:1B Joey Votto (VAR) #87275
+R:2B Ketel Marte #87791
+R:3B Nolan Arenado #86792
+R:SS Tim Anderson (VAR) #87523
+R:LF Andy Pages #87595
+R:CF Byron Buxton #87383
+R:RF Bo Jackson #86966
+R:DH Kal Daniels #84163
+L:C Mike Zunino (VAR) #86431
+L:1B Joey Votto (VAR) #87275
+L:2B Ketel Marte #87791
+L:3B Chris Sabo #87059
+L:SS Tim Anderson (VAR) #87523
+L:LF Andy Pages #87595
+L:CF Byron Buxton #87383
+L:RF Bo Jackson #86966
+L:DH Ryan Braun #87222
+SP1 Andy Benes #87869
+SP2 James Paxton #87545
+SP3 Hyun-jin Ryu #87534
+SP4 Jered Weaver #87169
+SP5 Framber Valdez #87829
+CL Mike Matthews (VAR) #87296
+RP1 Dave Righetti #85870
+RP2 Gregg Olson (VAR) #86946
+RP3 Heath Bell #87209
+RP4 Billy Swift #87292
+RP5 Dennis Cook (VAR) #83261
+RP6 J.A. Happ #86352
+BN1 Chris Sabo #87059
+BN2 Ryan Braun #87222
+BN3 Jonathan Lucroy #87536
+BN4 Jose Oquendo #85738
+BN5 Mike Zunino (VAR) #86431

@@ -1,0 +1,36 @@
+# Daily Gold Slots — Claude pick 2027-01-01, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Busch Stadium --park-year 2026 --dh --min 40 --max 89 --card-year-min 2015 --card-year-max 2026 --slots G15,S6,B5 --variant-cap 13 --size 26 --series goldslotsdaily --sp 5 --rp 7 --bats 14)
+R:C Dillon Dingler #87396
+R:1B Sebastian Walcott (VAR) #85136
+R:2B Marcus Semien (VAR) #86744
+R:3B Kaelen Culpepper (VAR) #85033
+R:SS Trevor Story #87503
+R:LF Andy Pages #87595
+R:CF Byron Buxton #87383
+R:RF Mookie Betts #87271
+R:DH Tim Anderson (VAR) #87523
+L:C Mike Zunino (VAR) #86431
+L:1B Sebastian Walcott (VAR) #85136
+L:2B Ketel Marte #87791
+L:3B Kaelen Culpepper (VAR) #85033
+L:SS Trevor Story #87503
+L:LF Andy Pages #87595
+L:CF Byron Buxton #87383
+L:RF Mookie Betts #87271
+L:DH Tim Anderson (VAR) #87523
+SP1 James Paxton #87545
+SP2 Hyun-jin Ryu #87534
+SP3 Framber Valdez #87829
+SP4 J.A. Happ #86352
+SP5 Jordan Montgomery #86354
+CL Abner Uribe #87596
+RP1 Tony Watson (VAR) #85457
+RP2 Jack Wenninger #85125
+RP3 Michael King (VAR) #83248
+RP4 Steven Okert (VAR) #87600
+RP5 Edwin Diaz #86422
+RP6 Tarik Skubal #87731
+BN1 Ernie Clement #87244
+BN2 Ketel Marte #87791
+BN3 Aiva Arquette (VAR) #84768
+BN4 Jett Williams (VAR) #84763
+BN5 Mike Zunino (VAR) #86431
