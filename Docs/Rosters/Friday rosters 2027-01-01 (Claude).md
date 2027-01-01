@@ -1,6 +1,6 @@
 # Friday 2027-01-01: New Year Cap Pop-up, Silver Snapshots, Goldfather II (Claude)
 
-Collection 568, shop 566. Exact builder, all legal, every card owned. Load files in `Inbox/rosters/2027-01-01-fri/`. Not saved on /build.
+Collection 568, shop 566. Exact builder, all legal, every card owned. Load files in `Inbox/rosters/2027-01-01-fri/`. Saved on /build as "Claude pick 2027-01-01" (3164 New Year, 3165 Silver Snapshots, 3166 Goldfather II).
 
 | Event | Saved | New | Change |
 |---|---|---|---|
