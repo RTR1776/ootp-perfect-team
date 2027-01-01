@@ -1,0 +1,36 @@
+# Daily Wide Open — Claude pick 2027-01-01, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2010 --park Baker Bowl --park-year 1933 --dh --min 40 --max 105 --size 26 --obs-exclude wideopen --sp 5 --rp 7 --bats 14)
+R:C Ed Bailey (VAR) #86637
+R:1B Miguel Cabrera #87825
+R:2B Eddie Collins (VAR) #87705
+R:3B Alex Rodriguez #87219
+R:SS Kevin McGonigle #87494
+R:LF Goose Goslin #87747
+R:CF Ken Griffey Jr. #87290
+R:RF Babe Ruth #87722
+R:DH Yordan Alvarez #87686
+L:C William Contreras #87380
+L:1B Miguel Cabrera #87825
+L:2B Chase Utley #87068
+L:3B Honus Wagner #87655
+L:SS Kevin McGonigle #87494
+L:LF Goose Goslin #87747
+L:CF Ken Griffey Jr. #87290
+L:RF Babe Ruth #87722
+L:DH Yordan Alvarez #87686
+SP1 Walter Johnson #87738
+SP2 Madison Bumgarner #87024
+SP3 Jacob Misiorowski #87608
+SP4 Mordecai Brown #87370
+SP5 Don Drysdale #87654
+CL Mason Miller #87587
+RP1 Andrew Miller #87138
+RP2 Willie Hernandez #86914
+RP3 B.J. Ryan #87218
+RP4 Josh Hader #87401
+RP5 Grant Taylor #87592
+RP6 Zack Britton #86426
+BN1 Curtis Granderson #86595
+BN2 Chase Utley #87068
+BN3 Honus Wagner #87655
+BN4 William Contreras #87380
+BN5 Josh Gibson #86252
