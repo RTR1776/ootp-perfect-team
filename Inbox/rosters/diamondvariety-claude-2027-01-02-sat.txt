@@ -1,0 +1,35 @@
+# Saturday Diamond Variety — Claude pick 2027-01-02 sat, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 1940 --park Polo Grounds --park-year 1939 --min 40 --max 99 --card-year-min 1800 --card-year-max 1945 --size 26 --series diamondvariety --sp 4 --rp 5 --bats 17)
+R:C Louis Santop #87775
+R:1B George Sisler #87362
+R:2B Charlie Gehringer #87431
+R:3B Arky Vaughan #84006
+R:SS Bill Riggins #87577
+R:LF Abner Dalrymple #87718
+R:CF Turkey Stearnes (VAR) #87683
+R:RF Charlie Blackwell #87268
+L:C Jack Meyers #87358
+L:1B Honus Wagner #87641
+L:2B Fred Pfeffer #87363
+L:3B Bill Riggins #87577
+L:SS Joe Tinker #87637
+L:LF Mike Donlin #87544
+L:CF Turkey Stearnes (VAR) #87683
+L:RF Birdie Cree #87753
+SP1 Frank Killen #87717
+SP2 John Clarkson #87741
+SP3 Nip Winters #87776
+SP4 Lady Baldwin #87750
+CL Carl Hubbell (VAR) #86893
+RP1 Joe Beggs (VAR) #86762
+RP2 Noodles Hahn #87361
+RP3 Ed Reulbach #87376
+RP4 Cy Young #86996
+BN1 Chick Stahl #86583
+BN2 Jimmie Lyons (VAR) #87309
+BN3 Birdie Cree #87753
+BN4 Mike Donlin #87544
+BN5 Fred Pfeffer #87363
+BN6 Pythias Russ (VAR) #87083
+BN7 Honus Wagner #87641
+BN8 Jack Meyers #87358
+BN9 Joe Tinker #87637

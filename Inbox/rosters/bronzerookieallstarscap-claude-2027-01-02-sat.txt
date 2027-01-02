@@ -1,0 +1,36 @@
+# Saturday Bronze Rookie All-Stars Heroes Cap — Claude pick 2027-01-02 sat, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2022 --park Coors Field --park-year 2026 --dh --max 69 --card-types 3,5,9 --cap 1386 --size 26 --series bronzerookieallstarscap --sp 5 --rp 7 --bats 14)
+R:C Tim McCarver (VAR) #85833
+R:1B Ray Knight #87452
+R:2B Willie Randolph #86933
+R:3B Chris Sabo #87059
+R:SS Ozzie Smith #86972
+R:LF Nelson Cruz #87551
+R:CF Ken Griffey Jr. #87291
+R:RF Pete Rose #87466
+R:DH Cole Carrigg #87594
+L:C Tim McCarver (VAR) #85833
+L:1B Ray Knight #87452
+L:2B Willie Randolph #86933
+L:3B Chris Sabo #87059
+L:SS Ozzie Smith #86972
+L:LF Nelson Cruz #87551
+L:CF Ken Griffey Jr. #87291
+L:RF Pete Rose #87466
+L:DH Cole Carrigg #87594
+SP1 Fernando Valenzuela #87469
+SP2 Gene Krapp #87374
+SP3 Jose Quintana #87548
+SP4 Dallas Keuchel #87450
+SP5 Kevin Brown #85817
+CL Randy Myers #87467
+RP1 Alex Reyes #86229
+RP2 Todd Jones (VAR) #86434
+RP3 Francisco Rodriguez (VAR) #86722
+RP4 Jack Morris (VAR) #87670
+RP5 Bob Gibson (VAR) #86658
+RP6 Jerry Augustine (VAR) #86424
+BN1 Buck Rodgers (VAR) #84312
+BN2 Count Sensenderfer (VAR) #87322
+BN3 Keith Drumright #87761
+BN4 Jay Faatz #84324
+BN5 Ed Gremminger #84308
