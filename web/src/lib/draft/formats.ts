@@ -537,7 +537,6 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     starts: "Sun 3 Jan, 11:59 AM",
     ordered: true,
     stadium: "2026 Daegu Samsung Lions Park",
-    cardTypes: HISTORICAL_SETS,
     flexRp: { longStamina: 45, longMen: 2 },
     floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
     benchBackups: { penalty: 8 },
@@ -551,10 +550,10 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     confirmed: [
       "Event screen 2027-01-02: DH, 2026 Daegu Samsung Lions Park (AVG .987/.992, HR 1.111/1.112, 2B 1.008, 3B .886), Bo7, sims every 10 minutes, starts Sun 3 Jan 11:59 AM. Only cards rated 100 and higher.",
       "13 rounds of 12, every one keep 2: R1 Perfect 101+, R2 \"Perfect 101\", R3-13 Perfect. 26 cards. R2 deals 101 and up too (101 to 104 in L.J.'s pack).",
+      "Every set is in, Live included (Max Fried and Brice Turang in round 4).",
     ],
     assumed: [
       "2010 run environment: the screen says default settings and names no year.",
-      "No Live cards: the few in the exports are from run 24, the old ladder format.",
       "Each pack mixes positions. Glove floors, bench-backup rule and the optional 7th reliever carried over from L.J.'s other drafts.",
     ],
   },
