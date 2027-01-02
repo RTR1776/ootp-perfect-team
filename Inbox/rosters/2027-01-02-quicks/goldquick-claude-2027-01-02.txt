@@ -1,0 +1,36 @@
+# Gold Quick — Claude pick 2027-01-02, rebuilt from the catalogue's rules by current-rosters (--format Bo5 --year 2010 --dh --min 40 --max 89 --variant-cap 10 --size 26 --sp 5 --rp 7 --bats 14)
+R:C Jonathan Lucroy #87536
+R:1B Sebastian Walcott (VAR) #85136
+R:2B Marcus Semien (VAR) #86744
+R:3B Kaelen Culpepper (VAR) #85033
+R:SS Trevor Story #87503
+R:LF Pete Rose #87466
+R:CF Darin Erstad #87242
+R:RF Bo Jackson #86966
+R:DH Joey Votto (VAR) #87275
+L:C Bob Boone (VAR) #87498
+L:1B Honus Wagner #87641
+L:2B Ketel Marte #87791
+L:3B Kaelen Culpepper (VAR) #85033
+L:SS Trevor Story #87503
+L:LF Darin Erstad #87242
+L:CF Andy Pages #87595
+L:RF Bo Jackson #86966
+L:DH Ryan Braun #87222
+SP1 Bob Lemon #87693
+SP2 Andy Benes #87869
+SP3 James Paxton #87545
+SP4 Bob Feller (VAR) #85650
+SP5 Hyun-jin Ryu #87534
+CL Rollie Fingers #87688
+RP1 Abner Uribe #87596
+RP2 Steve Howe (VAR) #87478
+RP3 Joe Beggs (VAR) #86762
+RP4 Mike Matthews (VAR) #87296
+RP5 Randy Myers #87467
+RP6 Wilcy Moore #87734
+BN1 Andy Pages #87595
+BN2 Ketel Marte #87791
+BN3 Honus Wagner #87641
+BN4 Ryan Braun #87222
+BN5 Bob Boone (VAR) #87498

@@ -1,0 +1,36 @@
+# Bronze Quick — Claude pick 2027-01-02, rebuilt from the catalogue's rules by current-rosters (--format Bo5 --year 2010 --dh --min 40 --max 69 --variant-cap 10 --size 26 --sp 5 --rp 7 --bats 14)
+R:C Tim McCarver (VAR) #85833
+R:1B Ben Zobrist #87245
+R:2B John Ward (VAR) #87645
+R:3B George Brett #87646
+R:SS Jefferson Rojas (VAR) #84751
+R:LF Lloyd Waner #87633
+R:CF Garry Maddox #87814
+R:RF Pete Rose #87466
+R:DH Cole Carrigg #87594
+L:C Tim McCarver (VAR) #85833
+L:1B Ernie Clement #87244
+L:2B Brandon Phillips #87202
+L:3B Jefferson Rojas (VAR) #84751
+L:SS John Ward (VAR) #87645
+L:LF Pete Rose #87466
+L:CF Garry Maddox #87814
+L:RF Shane Victorino #87235
+L:DH Chris Sabo #87059
+SP1 Fernando Valenzuela #87469
+SP2 Fritz Ostermueller #86357
+SP3 Stubby Overmire #87780
+SP4 Erik Hanson #87285
+SP5 Tarik Skubal #87731
+CL Randy Myers #87467
+RP1 John Bale (VAR) #87234
+RP2 Kerry Wood #86987
+RP3 Paul Assenmacher (VAR) #86944
+RP4 Hersh Freeman (VAR) #87816
+RP5 Caden Scarborough (VAR) #84762
+RP6 Herb Pennock #87631
+BN1 Chris Sabo #87059
+BN2 Shane Victorino #87235
+BN3 Ernie Clement #87244
+BN4 Brandon Phillips #87202
+BN5 Bruce Petway #87774
