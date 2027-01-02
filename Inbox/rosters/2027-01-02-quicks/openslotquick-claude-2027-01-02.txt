@@ -1,0 +1,36 @@
+# Open Slot Quick — Claude pick 2027-01-02, rebuilt from the catalogue's rules by current-rosters (--year 2010 --dh --slots P2,D3,G4,S5,B6,I6 --size 26 --sp 5 --rp 7 --bats 14)
+R:C Jonathan Lucroy #87536
+R:1B Sebastian Walcott (VAR) #85136
+R:2B Ketel Marte #87791
+R:3B Josuar Gonzalez #85118
+R:SS Trevor Story #87503
+R:LF Curtis Granderson #86595
+R:CF Ken Griffey Jr. #87290
+R:RF Pete Rose #87466
+R:DH Babe Ruth #87722
+L:C Bob Boone (VAR) #87032
+L:1B Ray Knight #87452
+L:2B Ketel Marte #87791
+L:3B Josuar Gonzalez #85118
+L:SS Trevor Story #87503
+L:LF Babe Ruth #87722
+L:CF Ken Griffey Jr. #87290
+L:RF Sebastian Walcott (VAR) #85136
+L:DH Chris Sabo #87059
+SP1 Zack Greinke #87804
+SP2 Bob Lemon #87693
+SP3 Framber Valdez #87829
+SP4 Greg Maddux #87615
+SP5 Fernando Valenzuela #87469
+CL Mike Matthews (VAR) #87296
+RP1 Randy Myers #87467
+RP2 John Bale (VAR) #87234
+RP3 Stubby Overmire #87780
+RP4 Kerry Wood #86987
+RP5 Hersh Freeman (VAR) #87816
+RP6 James McDonald (VAR) #86384
+BN1 Cole Carrigg #87594
+BN2 Chris Sabo #87059
+BN3 Bob Boone (VAR) #87032
+BN4 Nap Lajoie (VAR) #86581
+BN5 Ray Knight #87452

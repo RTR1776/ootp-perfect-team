@@ -1,0 +1,37 @@
+# Silver Quick — Claude pick 2027-01-02, rebuilt from the catalogue's rules by current-rosters (--format Bo5 --year 2010 --dh --min 40 --max 79 --variant-cap 10 --size 26 --sp 5 --rp 7 --bats 14)
+R:C Jonathan Lucroy #87536
+R:1B Alec Burleson #87393
+R:2B Placido Polanco #87213
+R:3B Henry Blackmon #87574
+R:SS John Ward (VAR) #87645
+R:LF Pete Rose #87466
+R:CF Tony Oliva #87616
+R:RF Andy Van Slyke (VAR) #86936
+R:DH Hugh Duffy #87648
+L:C Bob Boone (VAR) #87032
+L:1B Henry Blackmon #87574
+L:2B Placido Polanco #87213
+L:3B Chris Sabo #87059
+L:SS John Ward (VAR) #87645
+L:LF Hugh Duffy #87648
+L:CF Tony Oliva #87616
+L:RF Alex Rios #87214
+L:DH Ryan Braun #87222
+SP1 Framber Valdez #87829
+SP2 Greg Maddux #87615
+SP3 Francisco Liriano (VAR) #87528
+SP4 Kelvim Escobar #87207
+SP5 Fernando Valenzuela #87469
+CL Mike Matthews (VAR) #87296
+RP1 Randy Myers #87467
+RP2 Billy Swift #87292
+RP3 Eric O'Flaherty #86776
+RP4 Dennis Cook (VAR) #83261
+RP5 Stubby Overmire #87780
+RP6 Yovani Gallardo #87778
+BN1 Chris Sabo #87059
+BN2 Ryan Braun #87222
+BN3 Yovani Gallardo #87778
+BN4 Alex Rios #87214
+BN5 Bob Boone (VAR) #87032
+BN6 Mauricio Dubon #87599

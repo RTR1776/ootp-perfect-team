@@ -1,0 +1,36 @@
+# Low Iron Quick — Claude pick 2027-01-02, rebuilt from the catalogue's rules by current-rosters (--format Bo5 --year 2010 --dh --max 49 --variant-cap 10 --size 26 --sp 5 --rp 7 --bats 14)
+R:C Ossee Schrecongost #87328
+R:1B Jeff Kent #86299
+R:2B Javier Baez (VAR) #86417
+R:3B Deacon White #87609
+R:SS Bill Russell (VAR) #87251
+R:LF Chandler Simpson #87690
+R:CF Ken Griffey Jr. #87291
+R:RF Felix Pie (VAR) #87554
+R:DH Dave Parker #87611
+L:C Ossee Schrecongost #87328
+L:1B Jeff Kent #86299
+L:2B Javier Baez (VAR) #86417
+L:3B Deacon White #87609
+L:SS Bill Russell (VAR) #87251
+L:LF Sammy Sosa (VAR) #85691
+L:CF Chandler Simpson #87690
+L:RF Felix Pie (VAR) #87554
+L:DH J.D. Martinez #87259
+SP1 Dallas Keuchel #87450
+SP2 Kevin Brown #85817
+SP3 Rube Marquard #87629
+SP4 Jack Morris (VAR) #87670
+SP5 Bob Gibson (VAR) #86658
+CL Joe Thatcher #87526
+RP1 Randy Choate #87026
+RP2 Todd Jones (VAR) #86434
+RP3 Reed Garrett #84825
+RP4 Richard Bleier (VAR) #87516
+RP5 R.T. Walker (VAR) #86952
+RP6 Charlie Morton #87586
+BN1 Alfredo Amezaga #87188
+BN2 Buck Rodgers (VAR) #84312
+BN3 Sammy Sosa (VAR) #85691
+BN4 J.D. Martinez #87259
+BN5 Nico Hoerner #85088
