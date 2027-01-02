@@ -46,7 +46,7 @@ import { parseDump } from "../src/lib/analytics/dumps";
 import { newestDumpFile } from "../src/lib/analytics/dump-files";
 import { chicagoDay } from "../src/lib/format";
 import { formatSplitSeries } from "../src/lib/format-split";
-import { duplicateExports, exportSlug } from "../src/lib/ingest/duplicate-exports";
+import { duplicateExports, exportSlug, withCopySeries } from "../src/lib/ingest/duplicate-exports";
 import { isMyOrg } from "../src/lib/my-team";
 
 const ROOT = process.env.OOTP_DATA_ROOT ?? "..";
@@ -185,27 +185,26 @@ async function main() {
     : process.argv.includes("--series") && onlyArg
       ? new Set(onlyArg.split(",").map((x) => x.trim()).filter(Boolean))
       : null;
-  const files = readdirSync(DIR).filter((f) => f.endsWith(".csv") && (!only || only.has(f.replace(/_\d+\.csv$/i, ""))));
-  if (only && !files.length) { console.error(`no files in ${DIR} for series ${[...only].join(", ")}`); process.exit(1); }
+  const inFolder = readdirSync(DIR).filter((f) => f.endsWith(".csv"));
   /*
    * The same run filed twice is read once (ingest/duplicate-exports). Only files of the same size can be copies, so only those
-   * are hashed; a --series import looks for copies across the whole folder.
+   * are hashed. The whole folder is looked at, also for a --series import.
    */
-  const copies = new Map<string, string>();
-  {
-    const bySize = new Map<number, string[]>(), inSlug = new Map<string, number>(), scope = new Set(files);
-    for (const f of readdirSync(DIR).filter((x) => /_\d+\.csv$/i.test(x))) {
-      const n = statSync(join(DIR, f)).size;
-      bySize.set(n, [...(bySize.get(n) ?? []), f]);
-      inSlug.set(exportSlug(f), (inSlug.get(exportSlug(f)) ?? 0) + 1);
-    }
-    const suspects = [...bySize.values()].filter((v) => v.length > 1 && v.some((f) => scope.has(f))).flat()
-      .map((name) => ({ name, sha256: createHash("sha256").update(readFileSync(join(DIR, name))).digest("hex") }));
-    const events = new Set(dated.flatMap((t) => (t.series ? [t.series] : [])));
-    for (const [f, kept] of duplicateExports(suspects, events, (s) => inSlug.get(s) ?? 0)) if (scope.has(f)) copies.set(f, kept);
-    for (const [f, kept] of copies) console.log(`copy, not counted: ${f} is ${kept}${exportSlug(f) === exportSlug(kept) ? " - one of these runs was never exported; export it again" : ""}`);
-    if (files.length && copies.size === files.length) { console.log("every file here is a copy of one filed under another name: nothing to import"); process.exit(0); }
+  const bySize = new Map<number, string[]>(), inSlug = new Map<string, number>();
+  for (const f of inFolder.filter((x) => /_\d+\.csv$/i.test(x))) {
+    const n = statSync(join(DIR, f)).size;
+    bySize.set(n, [...(bySize.get(n) ?? []), f]);
+    inSlug.set(exportSlug(f), (inSlug.get(exportSlug(f)) ?? 0) + 1);
   }
+  const suspects = [...bySize.values()].filter((v) => v.length > 1).flat()
+    .map((name) => ({ name, sha256: createHash("sha256").update(readFileSync(join(DIR, name))).digest("hex") }));
+  const scope = only ? withCopySeries(only, suspects) : null;
+  const files = inFolder.filter((f) => !scope || scope.has(exportSlug(f)));
+  if (only && !inFolder.some((f) => only.has(exportSlug(f)))) { console.error(`no files in ${DIR} for series ${[...only].join(", ")}`); process.exit(1); }
+  if (only && scope!.size > only.size) console.log(`also read, because they share a run: ${[...scope!].filter((x) => !only.has(x)).join(", ")}`);
+  const copies = new Map<string, string>(), reading = new Set(files);
+  for (const [f, kept] of duplicateExports(suspects, new Set(dated.flatMap((t) => (t.series ? [t.series] : []))), (x) => inSlug.get(x) ?? 0)) if (reading.has(f)) copies.set(f, kept);
+  for (const [f, kept] of copies) console.log(`copy, not counted: ${f} is ${kept}${exportSlug(f) === exportSlug(kept) ? " - one of these runs was never exported; export it again" : ""}`);
   const aggs = new Map<string, Agg>();
   const metas = new Map<string, Meta>();
   const fileMeta: Array<ImportFile & { series?: string; runOn?: string; mine?: Array<{ cid: number; name: string; pos: string; variant: boolean; pa: number; ip: number; war: number }>; dropped?: Array<{ org: string; games: number; rs: number; ra: number }> }> = [];
@@ -228,7 +227,7 @@ async function main() {
     if (!looksLikeLeagueExport(headerLine)) { skipped++; continue; }
     const copyOf = copies.get(f);
     if (copyOf) {
-      fileMeta.push({ name: f, bytes: raw.byteLength, sha256: createHash("sha256").update(raw).digest("hex"), ...(series !== slug ? { series } : {}), copyOf });
+      fileMeta.push({ name: f, bytes: raw.byteLength, sha256: createHash("sha256").update(raw).digest("hex"), ...(series !== slug ? { series } : {}), ...(runOn ? { runOn } : {}), copyOf });
       continue;
     }
     const { stints: allStints } = parseLeagueExport(text, f);

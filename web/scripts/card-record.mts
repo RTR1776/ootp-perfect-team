@@ -22,6 +22,15 @@ import { formRatings } from "@/lib/card-forms";
 const VS_LHP: Record<string, number> = { R: 0.5, L: 0.14, S: 0.32 };
 /** Runs per 700 batters an arm saves by working in relief, over the same arm starting (fitted 2026-12-31: +4.0 ± .2). */
 const RELIEF = 4;
+/**
+ * Old formats the catalogue no longer holds: a later correction to the event's rules was saved over previousFormat, which now
+ * repeats the current format. From refresh-2026-09.json, the 2026-09 coverage doc and the 12-06 Sunday Open Slots build.
+ */
+const OLD_FORMATS: Record<string, { y: number; stadium: string; capped: boolean }> = {
+  "nightmarecap-pre20261211": { y: 1971, stadium: "1970 Milwaukee County Stadium", capped: true },
+  "openslotsweekly-pre20261213": { y: 1969, stadium: "1964 Shea Stadium", capped: false },
+  "1950tonow-pre20260930": { y: 2010, stadium: "1979 Three Rivers Stadium", capped: false },
+};
 const MIN = 20, WOBA_SCALE = 1.25;
 const rowsOf = (r: any): any[] => (Array.isArray(r) ? r : r.rows ?? []);
 const outAt = process.argv.indexOf("--out"), OUT = outAt > 0 ? process.argv[outAt + 1] : "src/data/card-record.json";
@@ -39,7 +48,12 @@ for (const { series: name } of rowsOf(playedR)) {
   const pre = /^(.*)-pre(\d{4})(\d\d)(\d\d)$/.exec(name), slug = pre ? pre[1] : name, ts = tours.filter((t) => t.series === slug);
   if (new Set(ts.map((t) => `${t.y}|${t.stadium}`)).size !== 1) { left.push(name); continue; }
   const t = ts[0]; let y = t.y, stadium = t.stadium, cap = t.rx?.teamCap;
-  if (pre) { if (!t.prev || t.since !== `${pre[2]}-${pre[3]}-${pre[4]}`) { left.push(name); continue; } y = t.prev.envYear ?? null; stadium = t.prev.stadium ?? null; cap = t.prev.teamCap ?? null; }
+  if (pre) {
+    const since = `${pre[2]}-${pre[3]}-${pre[4]}`, old = OLD_FORMATS[name], kept = t.prev?.restrictions?.formatSince;
+    // Rules that began on the split date or later are the current format's, not the one this play was under.
+    if (!old && (!t.prev || t.since !== since || (kept && kept >= since))) { left.push(name); continue; }
+    y = old ? old.y : t.prev.envYear ?? null; stadium = old ? old.stadium : t.prev.stadium ?? null; cap = old ? (old.capped ? 1 : null) : t.prev.restrictions?.teamCap ?? null;
+  }
   series.push({ name, y: Number(y ?? 2010), stadium: stadium ?? null, lhb: Number((meta.get(name) ?? meta.get(slug))?.lhb ?? 0.35), capped: cap != null });
 }
 const lines = new Map<number, [number, number, number][]>();

@@ -46,20 +46,25 @@ Notes:
 
 Switching 2 or 3 on for good means changing its default and rerunning `pnpm model:record`; a test fails until both are done, because a record measured without the term would pay for it twice. `Run Win Tests.command` now makes those two builds and compares them (tests 5 and 6).
 
+**Second read (`checker`, 2027-01-02).** With both terms off, 290,112 prices came out identical to the old code. It also found:
+- **Two old formats priced in the wrong year**, now fixed in the record: Nightmare Cap before 12-11 (1971, was read as 2010) and Sunday Open Slots before 12-13 (1969, was read as 1987; already wrong in the 12-31 record). A later correction to the event's rules had been saved over its old format in the catalogue. `card-record.mts` now holds those formats itself and leaves out any other series in that state. The gap between price and results fell in both (7.41 to 7.35, and 7.18 to 6.92 runs). The catalogue rows are still wrong.
+- Old capped formats were read as uncapped in the record. Fixed.
+- A one-series import could have left a copied run under neither name. It now reads both series. Checked on made-up cases only.
+
 ## What it does to rosters
 
 Rebuilt on the finished code, nothing saved. "Worth" is the new pick less the old pick, both on the new prices.
 
 | Event | Fix 1: cards changed | Worth | 2 and 3 on: cards changed | Worth |
 |---|---|---|---|---|
-| Tuesday Live 545 | 3 | **+4.4** | not run | |
+| Tuesday Live 545 | 3 | **+4.5** | not run | |
 | Daily Live Iron 518 | 0 | 0 | not run | |
-| Daily Iron Cap 517 | 0 | 0 | 3 | +1.0 |
-| Daily Low Diamond Only | 0 | 0 | 1 | +0.3 |
+| Daily Iron Cap 517 | 0 | 0 | 3 | +0.9 |
+| Daily Low Diamond Only | 0 | 0 | 1 | +0.2 |
 | Daily Silver Slots 521 | 0 | 0 | 1 | 0.0 |
-| Daily Early Silver 522 | 0 | 0 | 1 | 0.0 |
-| Daily Low Gold Only | 0 | 0 | 0 | +0.1 (order) |
-| Diamond Jumble Slots 531 | 0 | 0 | 0 | 0 |
+| Daily Early Silver 522 | 0 | 0 | 1 | +0.1 |
+| Daily Low Gold Only | 0 | 0 | 0 | 0 |
+| Diamond Jumble Slots 531 | 0 | 0 | 0 | +0.1 (order) |
 
 The first version of this table came from a trial patch that read some base copies as variants (the builder gives a card's other copy a negative id). These numbers replace it.
 

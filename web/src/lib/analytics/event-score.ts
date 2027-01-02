@@ -107,7 +107,7 @@ export async function scoreCatalogForEvent(ev: EventRef | null): Promise<EventSc
   const [shop] = await db.select({ id: uploads.id }).from(uploads).where(eq(uploads.kind, "shop_list")).orderBy(desc(uploads.uploadedAt), desc(uploads.id)).limit(1);
   const [batch] = await db.select({ id: importBatches.id }).from(importBatches).where(eq(importBatches.status, "published")).orderBy(desc(importBatches.id)).limit(1);
   // The event's environment is in the key too: a catalogue edit (a new park or era) must not wait out the hour.
-  const key = ["event-score", V5 ? "record-1231" : "legacy", String(ev?.id ?? 0), `${ev?.envYear ?? ""}|${ev?.stadium ?? ""}|${ev?.series ?? ""}|${tournamentEraYear(ev ?? { envYear: null })}`, String(shop?.id ?? 0), String(batch?.id ?? 0)];
+  const key = ["event-score", V5 ? "record-0102" : "legacy", String(ev?.id ?? 0), `${ev?.envYear ?? ""}|${ev?.stadium ?? ""}|${ev?.series ?? ""}|${tournamentEraYear(ev ?? { envYear: null })}`, String(shop?.id ?? 0), String(batch?.id ?? 0)];
   const packed = await unstable_cache(() => computeEventScores(ev), key, { revalidate: 3600, tags: ["event-score"] })();
   const byId = new Map(packed.rows.map((p) => [p[0], p]));
   return {

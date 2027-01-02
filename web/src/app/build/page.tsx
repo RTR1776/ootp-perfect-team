@@ -29,6 +29,7 @@ import { and, desc, eq, inArray, lt } from "drizzle-orm";
 import { EMPTY_PROJ, projectCard, projectionEnvs, projOf } from "@/lib/analytics/projections";
 import { LHP_SHARE_DEFAULT } from "@/lib/roster-objective";
 import { eraFor, eraTable, parkFor, solveFor } from "@/lib/analytics/tournament-env";
+import { CARD_TERMS } from "@/lib/analytics/card-terms";
 import { envFitMaps, referenceFits } from "@/lib/analytics/env-fit";
 import { V4, rangeRuns } from "@/lib/analytics/challenger-v4";
 import { eventRecord } from "@/lib/analytics/card-record";
@@ -426,7 +427,7 @@ export default async function BuildPage({
           return o;
         };
         const vr = cands.map((c) => ({ c, r: bump(fullById.get(c.cardId) ?? {}, c.isPitcher) }));
-        const vfit = envFitMaps(vr.map(({ c, r }) => ({ cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.role, ratings: r, variant: true })), { era: eraRow.rates, park, roleTrust: 0.25, leagueLhbShare: lhbShare, eraYear: envYear ?? 2010, capped: (tournament?.restrictions as { teamCap?: number | null } | null)?.teamCap != null });
+        const vfit = envFitMaps(vr.map(({ c, r }) => ({ cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.role, ratings: r, variant: true })), { cardTerms: CARD_TERMS, era: eraRow.rates, park, roleTrust: 0.25, leagueLhbShare: lhbShare, eraYear: envYear ?? 2010, capped: (tournament?.restrictions as { teamCap?: number | null } | null)?.teamCap != null });
         for (const { c, r } of vr) {
           const rr = vfit.runsR.get(c.cardId) ?? null, rl = vfit.runsL.get(c.cardId) ?? null;
           if (rr == null) continue;
