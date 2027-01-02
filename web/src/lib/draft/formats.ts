@@ -542,16 +542,15 @@ export const DRAFT_FORMATS: Record<string, DraftFormat> = {
     floor: { default: 60, SS: 85, CF: 90, "2B": 85, RF: 75 },
     benchBackups: { penalty: 8 },
     rounds: [
-      { key: "P101+", label: "Perfect 101+", tier: "Perfect", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 101 },
-      { key: "P101", label: "Perfect 101", tier: "Perfect", groups: ALL_GROUPS, count: 2, pack: "mixed", valueMin: 101, valueMax: 101 },
+      { key: "P101+", label: "Perfect 101+", tier: "Perfect", groups: ALL_GROUPS, count: 4, pack: "mixed", valueMin: 101 },
       { key: "P", label: "Perfect 100+", tier: "Perfect", groups: ALL_GROUPS, count: 22, pack: "mixed", valueMin: 100 },
     ],
-    screens: screensOf(["P101+", 2], ["P101", 2], ...Array.from({ length: 11 }, (): [string, number] => ["P", 2])),
+    screens: screensOf(["P101+", 2], ["P101+", 2], ...Array.from({ length: 11 }, (): [string, number] => ["P", 2])),
     packSize: 12,
     keep: 2,
     confirmed: [
       "Event screen 2027-01-02: DH, 2026 Daegu Samsung Lions Park (AVG .987/.992, HR 1.111/1.112, 2B 1.008, 3B .886), Bo7, sims every 10 minutes, starts Sun 3 Jan 11:59 AM. Only cards rated 100 and higher.",
-      "13 rounds of 12, every one keep 2: R1 Perfect 101+, R2 Perfect 101, R3-13 Perfect. 26 cards.",
+      "13 rounds of 12, every one keep 2: R1 Perfect 101+, R2 \"Perfect 101\", R3-13 Perfect. 26 cards. R2 deals 101 and up too (101 to 104 in L.J.'s pack).",
     ],
     assumed: [
       "2010 run environment: the screen says default settings and names no year.",
