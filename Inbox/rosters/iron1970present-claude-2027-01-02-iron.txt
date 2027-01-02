@@ -1,0 +1,36 @@
+# Daily Iron 1970-Present — Claude pick 2027-01-02 iron, rebuilt from the catalogue's rules by current-rosters (--format Bo7 --year 2019 --park Coors Field --park-year 2026 --dh --max 59 --card-year-min 1970 --size 26 --series iron1970present --sp 5 --rp 7 --bats 14)
+R:C Cal Raleigh #87281
+R:1B Shawn Green #87028
+R:2B Danny Espinosa (VAR) #87519
+R:3B Matt Williams #86984
+R:SS Walt Weiss (VAR) #87770
+R:LF Milt Thompson (VAR) #86927
+R:CF Chandler Simpson #87690
+R:RF Felix Pie (VAR) #87554
+R:DH Cole Carrigg #87594
+L:C Brandon Inge #87863
+L:1B Ray Knight #87452
+L:2B Danny Espinosa (VAR) #87519
+L:3B Matt Williams #86984
+L:SS Walt Weiss (VAR) #87770
+L:LF Sammy Sosa (VAR) #85691
+L:CF Chandler Simpson #87690
+L:RF Felix Pie (VAR) #87554
+L:DH J.D. Martinez #87259
+SP1 Jose Quintana #87548
+SP2 James McDonald (VAR) #86384
+SP3 Dallas Keuchel #87450
+SP4 Justin Verlander #87014
+SP5 Mike Mussina #87612
+CL John Bale (VAR) #87234
+RP1 Pat Perry (VAR) #86916
+RP2 Jake Bird #87752
+RP3 Joe Thatcher #87526
+RP4 Jake Diekman (VAR) #87501
+RP5 Mike Marshall #84720
+RP6 Tyler Chatwood #87515
+BN1 Chris Taylor (VAR) #87243
+BN2 Ray Knight #87452
+BN3 Brandon Inge #87863
+BN4 Sammy Sosa (VAR) #85691
+BN5 J.D. Martinez #87259
