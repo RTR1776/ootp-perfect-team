@@ -439,10 +439,11 @@ export function teamPlan(E: Engine, team: readonly number[]): Plan {
   const uncovered: { R: string[]; L: string[] } = { R: [], L: [] };
   let cover = 0;
   if (ctx.benchBackups) {
+    // A pitcher is not the backup outfielder, whatever glove his bat side lists (Mickey Welch, Sunday Perfecto 2027-01-02).
     for (const board of ["R", "L"] as const) {
       const slots = board === "R" ? R.slots : L.slots;
       const fielding = new Set(slots.filter((i, k) => i >= 0 && E.lineup[k] !== "DH"));
-      const off = bats.filter((i) => !fielding.has(i));
+      const off = bats.filter((i) => !fielding.has(i) && !E.cards[E.primary[i]].isPitcher);
       for (const pos of COVER) if (!off.some((i) => coversAt(E.cards[i], pos, ctx))) uncovered[board].push(pos);
     }
     cover = -ctx.benchBackups.penalty * ((1 - ctx.lhp) * uncovered.R.length + ctx.lhp * uncovered.L.length);
@@ -498,7 +499,7 @@ function roleGain(E: Engine, i: number, plan: Plan): number {
   let g = (1 - ctx.lhp) * bestR + ctx.lhp * bestL;
   if (bestR <= 0) g += ctx.benchW * Math.max(0, E.benchC[i] - (plan.benchFull ? plan.benchMin : 0));
   // Off the field on a board, he backs up every open spot he can play there.
-  if (ctx.benchBackups) {
+  if (ctx.benchBackups && !E.cards[E.primary[i]].isPitcher) {
     if (bestR <= 0) g += ctx.benchBackups.penalty * (1 - ctx.lhp) * plan.uncovered.R.filter((p) => coversAt(c, p, ctx)).length;
     if (bestL <= 0) g += ctx.benchBackups.penalty * ctx.lhp * plan.uncovered.L.filter((p) => coversAt(c, p, ctx)).length;
   }

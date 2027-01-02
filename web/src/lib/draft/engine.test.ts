@@ -321,6 +321,21 @@ test("bench rule: each fielding spot needs a man off the field at its floor; a u
   assert.deepEqual(teamPlan(off, base.map((i) => off.byId.get(E.cards[i].id)!)).uncovered, { R: [], L: [] });
 });
 
+test("bench rule: a reliever whose bat side lists an outfield glove is not the backup outfielder", () => {
+  const bctx: DraftCtx = { ...ctx, sp: 1, rp: 1, bench: 2, floor: { default: 60 }, benchBackups: { penalty: 8 } };
+  const lineup = (["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"] as const).map((p) => bat(`st ${p}`, p, 20, 20, { [p]: 90 }));
+  const plain = arm("long man", "SP", 5);
+  const hits = { ...arm("hitting long man", "SP", 5), other: { ...bat("hitting long man", "LF", -60, -60, { LF: 77, RF: 75 }) } };
+  const cards = pool([...lineup, bat("dh", "DH", 15, 15, {}), arm("ace", "SP", 30), plain, hits]);
+  const E = makeEngine(cards, bctx), at = (n: string) => cards.findIndex((c) => c.name === n);
+  const base = [...lineup.map((c) => c.name), "dh", "ace"].map(at);
+  const a = teamPlan(E, [...base, at("long man")]), b = teamPlan(E, [...base, at("hitting long man")]);
+  assert.ok(b.uncovered.R.includes("LF") && b.uncovered.R.includes("RF"));
+  assert.equal(b.value, a.value, "the two arms are the same pick");
+  const open = teamPlan(E, base);
+  assert.equal(quickGain(E, at("hitting long man"), open), quickGain(E, at("long man"), open));
+});
+
 /* Packs dealt the way the draft screen counts them (12 a fielding spot, 30 SP, 30 RP over 156 cards). */
 const mixed: DraftFormat = {
   ...toy, cards: 4, ordered: true, packSize: 12,
