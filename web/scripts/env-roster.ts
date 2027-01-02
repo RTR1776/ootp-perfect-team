@@ -52,6 +52,7 @@ import { setRuleGuard } from "@/lib/set-evidence";
 import { cardTypeNames } from "@/lib/card-sets";
 import { loadSetEvidence } from "@/lib/set-evidence-server";
 import { isBlocked } from "@/lib/blocked-cards";
+import { otherCopyId, rationsVariants, spendVariants, withOtherCopies } from "@/lib/card-copies";
 import { bothRoles, cardIdOf, formIdForSlot, isTwoWayForm, otherFormId, playersOn, twoWayForm, unitOf } from "@/lib/two-way";
 import { boardRow } from "@/lib/load-file";
 import { fitsPosition, slotCapacityIssues, slotOverflow, tierCode, TIER_ORDER } from "@/lib/roster-rules";
@@ -454,8 +455,22 @@ async function main() {
     pool.push(...forms);
     if (forms.length) console.log(`two-way: ${forms.length} card${forms.length === 1 ? "" : "s"} also in the other role — ${forms.map((f) => `${f.name} as ${f.isPitcher ? "arm" : "bat"}`).join(", ")}`);
   }
-  const bats = pool.filter((c) => !c.isPitcher);
+  const bats = pool.filter((c) => !c.isPitcher), poolSize = pool.length;
   console.log(`\npool: ${pool.length} eligible owned cards — ${bats.length} bats (${bats.filter((c) => c.bats === "L").length}L / ${bats.filter((c) => c.bats === "S").length}S / ${bats.filter((c) => c.bats === "R").length}R), ${pool.length - bats.length} arms`);
+
+  // Under a variant cap each card he owns both ways is a choice of copy (lib/card-copies): the base copies join with
+  // negative ids, and the search spends the cap on the variants worth most. With only the variants here, a full cap
+  // shut out good base copies of cards he owns (Daily Silver Slots, 2027-01-02).
+  {
+    const baseCopy = (c: P): P | null => (isTwoWayForm(c.cardId) ? null : { ...c, variant: false, ratings: (byId.get(c.cardId)?.ratings ?? {}) as Record<string, number> });
+    const { pool: both, added } = POOL_CSV || POOL_IDS.length ? { pool, added: [] as P[] } : withOtherCopies(pool.filter((c) => !isTwoWayForm(c.cardId)), rules, baseCopy);
+    if (added.length) {
+      const arms = pool.filter((c) => isTwoWayForm(c.cardId)), playerOf = new Map(both.map((c) => [c.cardId, c.player]));
+      const forms = added.map((c) => { const f = twoWayForm(c); return f ? { ...f, pos: f.isPitcher ? "P" : "DH" } : null; }).filter((f): f is P => f != null);
+      pool.splice(0, pool.length, ...both, ...arms.map((f) => ({ ...f, player: playerOf.get(cardIdOf(f.cardId)) ?? f.player })), ...forms);
+      console.log(`copies: ${added.length} of them owned as base and variant, either one playable (at most ${VARIANT_CAP} variants)`);
+    }
+  }
 
   /* --------------------------------- the shape ----------------------------- */
   const lineupPos = DH ? [...HIT_POS, "DH"] : [...HIT_POS];
@@ -536,9 +551,11 @@ async function main() {
   /** The card's record: what it did in this event and every other, against its price there (card-record.ts). */
   let observed: ReturnType<typeof eventRecord> | undefined;
   if (OBS_ON) {
-    observed = eventRecord(pool.map((c) => c.cardId), { series: SERIES, year: ERA_YEAR, exclude: OBS_EXCLUDE });
+    observed = eventRecord(pool.filter((c) => c.cardId > 0).map((c) => c.cardId), { series: SERIES, year: ERA_YEAR, exclude: OBS_EXCLUDE });
     const n = [...observed.values()].map((x) => x.faced).sort((x, y) => x - y);
-    console.log(`record: ${n.length} of ${pool.length} pool cards have play on file (median ${n.length ? n[n.length >> 1] : 0} PA/BF, ${[...observed.values()].filter((x) => x.own > 0).length} of them in this event); K = ${OBS_K_LABEL}${OBS_EXCLUDE.length ? `; left out: ${OBS_EXCLUDE.join(", ")}` : ""}`);
+    console.log(`record: ${n.length} of ${poolSize} pool cards have play on file (median ${n.length ? n[n.length >> 1] : 0} PA/BF, ${[...observed.values()].filter((x) => x.own > 0).length} of them in this event); K = ${OBS_K_LABEL}${OBS_EXCLUDE.length ? `; left out: ${OBS_EXCLUDE.join(", ")}` : ""}`);
+    // One record a card, whichever copy plays (observedShift: a variant keeps its boost over the base).
+    for (const c of pool) { const rec = c.cardId < 0 ? observed.get(otherCopyId(c.cardId)) : undefined; if (rec) observed.set(c.cardId, rec); }
   }
   const fits = envFitMaps(pool, { era: scoringRates, park: pr, minPosRating: MIN_POS, roleTrust: ROLE_TRUST, observed, observedK: OBS_K, leagueLhbShare: LHB_SHARE, eraYear: ERA_YEAR, tournamentTerms: true, capped: CAP != null, ...(PITCH_LHB != null ? { pitchLhbShare: PITCH_LHB } : {}) });
   /*
@@ -639,6 +656,9 @@ async function main() {
   const penValueOf = (id: number) => (fits.runsR.get(id) ?? -Infinity) - (PEN_STAMINA ? staffStaminaRuns(poolByIdAll.get(id)) : 0);
   void defAt;
 
+  /** The copy a seed line names: "(VAR)" is the variant, no mark the base, where the pool holds both (lib/card-copies). */
+  const copyOnLine = (id: number, line: string, held: ReadonlyMap<number, P>): number => (held.get(id)?.variant && !/\(VAR\)/.test(line) && held.has(otherCopyId(id)) ? otherCopyId(id) : id);
+
   /**
    * The --seed roster exactly as he saved it: its own slots on its own staff shape. A roster saved with a
    * seven-man pen and rebuilt on six used to be refilled first (seedStart) and that refill's score read as
@@ -651,7 +671,7 @@ async function main() {
     for (const l of readFileSync(path, "utf8").split("\n")) {
       const m = /^(\S+)\s.*#(\d+)\s*$/.exec(l.trim());
       if (!m || m[1]!.startsWith("#")) continue;
-      const id = formIdForSlot(Number(m[2]), m[1]!, (x) => byIdSaved.get(x));
+      const id = copyOnLine(formIdForSlot(Number(m[2]), m[1]!, (x) => byIdSaved.get(x)), l, byIdSaved);
       if (!byIdSaved.has(id)) return null;
       slots[m[1]!] = id;
     }
@@ -671,7 +691,7 @@ async function main() {
     const lines = readFileSync(path, "utf8").split("\n").map((l) => /^(\S+)\s.*#(\d+)\s*$/.exec(l.trim())).filter((m): m is RegExpExecArray => m != null && !m[1]!.startsWith("#"));
     const byIdSeed = new Map(pool.map((c) => [c.cardId, c]));
     // A saved slot holds the card id; a two-way card's arm (or bat) slot means its other form.
-    for (const m of lines) m[2] = String(formIdForSlot(Number(m[2]), m[1]!, (id) => byIdSeed.get(id)));
+    for (const m of lines) m[2] = String(copyOnLine(formIdForSlot(Number(m[2]), m[1]!, (id) => byIdSeed.get(id)), m[0], byIdSeed));
     const kept = lines.filter((m) => byIdSeed.has(Number(m[2])));
     const gone = lines.length - kept.length;
     // A Live card's ratings move: a seed slot the card can no longer play
@@ -880,6 +900,11 @@ async function main() {
         best = { ...best, slots: r.slots, score: r.score, moves: best.moves + r.moves };
       }
     }
+    // Variants the cap still has room for go to the men already on the board.
+    if (rationsVariants(rules) && !COMPARE_ONLY) {
+      const s2 = spendVariants(best.slots, pool, rules, best.obj.objective);
+      if (s2 !== best.slots) best = { ...best, slots: s2, score: best.score + best.obj.objective(s2) - best.obj.objective(best.slots) };
+    }
     if (polished.length) console.log(`staff polish, best ${polished.length} boards: ${polished.join("; ")}`);
     let deepBoard: Record<string, number> | null = null;
     if (COMPARE_SEARCH) {
@@ -966,8 +991,8 @@ async function main() {
           if (!on.has(bat)) seed[nk] = bat;
           else {
             // His bat is already on the roster: the freed spot takes the best unrostered bat that fits the rules.
-            const units = new Set(Object.values(seed).map(unitOf));
-            const fill = pool.filter((h) => !h.isPitcher && !units.has(unitOf(h.cardId)) && (h.variant ? h.variantOwned : h.baseOwned) && !cardEligibility(h, rules).errors.length)
+            const units = new Set(Object.values(seed).map(cardIdOf));
+            const fill = pool.filter((h) => !h.isPitcher && !units.has(cardIdOf(h.cardId)) && (h.variant ? h.variantOwned : h.baseOwned) && !cardEligibility(h, rules).errors.length)
               .sort((a, b) => dobj.slotValue(nk, b.cardId) - dobj.slotValue(nk, a.cardId) || (a.val ?? 0) - (b.val ?? 0));
             const h = fill.find((x) => fitsRules({ ...seed, [nk]: x.cardId }));
             if (!h) continue;
@@ -996,8 +1021,8 @@ async function main() {
               for (const [holder] of holders.slice(0, 4)) {
                 const keys = Object.keys(seed).filter((k) => unitOf(seed[k]!) === holder);
                 const pitcher = !!byIdD.get(seed[keys[0]!]!)?.isPitcher;
-                const onUnits = new Set(Object.values(seed).map(unitOf));
-                const subs = pool.filter((h) => !!h.isPitcher === pitcher && !onUnits.has(unitOf(h.cardId)) && rank(h.val ?? 0) < TIER_ORDER.indexOf(over.tier)
+                const onUnits = new Set(Object.values(seed).map(cardIdOf));
+                const subs = pool.filter((h) => !!h.isPitcher === pitcher && !onUnits.has(cardIdOf(h.cardId)) && rank(h.val ?? 0) < TIER_ORDER.indexOf(over.tier)
                   && (h.variant ? h.variantOwned : h.baseOwned) && !cardEligibility(h, rules).errors.length)
                   .map((h) => ({ h, v: keys.reduce((a, k) => a + dobj.slotValue(k, h.cardId), 0) }))
                   // Only a card that can play every one of those slots (2026-11-14 sweep: Jake Bauers dropped
@@ -1024,13 +1049,13 @@ async function main() {
           // bats down to the cheapest unrostered bats that fit until it does; the climb takes it from there.
           for (const { seed } of seeds) {
             for (let tries = 0; tries < 8 && !fitsRules(seed); tries++) {
-              const units = new Set(Object.values(seed).map(unitOf));
+              const units = new Set(Object.values(seed).map(cardIdOf));
               // Not a card in both roles: trading his bench bat keeps him through his arm, adds a player and frees nothing.
               const dualUnits = new Set(bothRoles(seed));
               const benchKey = dshape.benchKeys.filter((k) => seed[k] != null && unitOf(seed[k]!) !== unitOf(bat) && !dualUnits.has(unitOf(seed[k]!)))
                 .sort((a, b) => (byIdD.get(seed[b]!)?.val ?? 0) - (byIdD.get(seed[a]!)?.val ?? 0))[0];
               if (!benchKey) break;
-              const cheap = pool.filter((h) => !h.isPitcher && !units.has(unitOf(h.cardId)) && (h.variant ? h.variantOwned : h.baseOwned) && !cardEligibility(h, rules).errors.length)
+              const cheap = pool.filter((h) => !h.isPitcher && !units.has(cardIdOf(h.cardId)) && (h.variant ? h.variantOwned : h.baseOwned) && !cardEligibility(h, rules).errors.length)
                 .sort((a, b) => (a.val ?? 0) - (b.val ?? 0) || dobj.slotValue(benchKey, b.cardId) - dobj.slotValue(benchKey, a.cardId))[0];
               if (!cheap || (cheap.val ?? 0) >= (byIdD.get(seed[benchKey]!)?.val ?? 0)) break;
               seed[benchKey] = cheap.cardId;
@@ -1258,13 +1283,13 @@ async function main() {
     if (!was) console.log("saved: a card on it is no longer in the pool, or a slot can't be read; not scored");
     else {
       const its = objFor(was.shape), scored = its.objective(was.slots), staff = `${was.shape.bats} bats / ${was.shape.spKeys.length} SP / ${was.shape.rpKeys.length} RP`;
-      const units = new Set(Object.values(was.slots).map(unitOf)), men = pool.filter((c) => units.has(unitOf(c.cardId)));
+      const units = new Set(Object.values(was.slots).map(cardIdOf)), men = pool.filter((c) => units.has(cardIdOf(c.cardId)));
       const inStaff = new Set([...was.shape.spKeys, ...was.shape.rpKeys].map((k) => was.slots[k]!));
       const both = men.find((c) => !c.isPitcher && inStaff.has(otherFormId(c.cardId)) && Object.values(was.slots).includes(c.cardId))?.cardId;
       const same = solveRoster(await highs(), men, rules, was.shape, its, { minDefShare: 0, posFloor: MIN_POS, minCatchers: MIN_CATCHERS, minShortstops: MIN_SS, minLongMen: MIN_LONG, backups: BACKUPS, dual: both, gap: 0.05, timeLimit: 30 });
       const best26 = same ? Math.max(scored, its.objective(same.slots)) : scored;
-      console.log(`saved: ${scored.toFixed(1)} as saved (${staff}) · ${same ? `${best26.toFixed(1)} the same players in their best order` : "the same players can't be arranged under today's rules"}`);
-      console.log(`gain: ${one(now - scored)} on the saved roster: ${one(best26 - scored)} from order alone, ${one(now - best26)} from new players`);
+      console.log(`saved: ${scored.toFixed(1)} as saved (${staff}) · ${same ? `${best26.toFixed(1)} the same players in their best order${rationsVariants(rules) ? " and copies" : ""}` : "the same players can't be arranged under today's rules"}`);
+      console.log(`gain: ${one(now - scored)} on the saved roster: ${one(best26 - scored)} from order${rationsVariants(rules) ? " and copies" : ""} alone, ${one(now - best26)} from new players`);
     }
   }
   console.log(`objective: ${objective(slots).toFixed(1)} weighted runs (bats ${Math.round((1-LHP_SHARE)*100)}/${Math.round(LHP_SHARE*100)} R/L, SP ${SP_WEIGHT}, RP ${RP_WEIGHT}, bench ${BENCH_WEIGHT}, C rest ${C_REST})`);

@@ -50,6 +50,7 @@ import type { Confidence } from "@/lib/data-confidence";
 import type { EraRates } from "@/lib/analytics/run-env";
 import type { ParkRow } from "@/lib/analytics/tournament-env";
 import { defaultToVariant, formRatings, hasVariantSplitRatings } from "@/lib/card-forms";
+import { copiesPicked, freeUpgrades, withOtherCopies } from "@/lib/card-copies";
 import { EMPTY_PROJ, projectCard, projectionEnvs, projOf, type Proj } from "@/lib/analytics/projections";
 import { rosterObjective, LHP_SHARE_DEFAULT, RP_WEIGHT_DEFAULT, staffStaminaRuns } from "@/lib/roster-objective";
 import { searchCard, toPlainFits, type SearchBest, type SearchMessage, type SearchRequest } from "@/lib/roster-search";
@@ -525,10 +526,16 @@ export function RosterBuilder({
   const preferVariant = defaultToVariant(tournament);
   /* A saved roster or kept board names the copy he had THEN. Where variants cost nothing, an owned
      variant replaces the base copy it names: Walcott's stayed the base on Goldfather, and Optimise
-     kept it, because the roster was saved before the variant arrived (L.J., 2026-12-31). */
-  const freeVariant = (id: number): boolean => {
-    const c = preferVariant ? basePool.find((x) => x.cardId === id) : undefined;
-    return c != null && c.variantOwned && hasVariantSplitRatings(c.variantRatings, c.isPitcher);
+     kept it, because the roster was saved before the variant arrived (L.J., 2026-12-31). Under a
+     variant cap the same holds while they all fit (lib/card-copies freeUpgrades): Daily Silver Slots
+     opened the base Liriano with two of its eleven variants unspent (L.J., 2027-01-02). */
+  const freeVariantOn = (ids: Iterable<number>, saved: Record<number, boolean>) => {
+    const byBase = new Map(basePool.map((c) => [c.cardId, c]));
+    const up = tournament ? freeUpgrades(ids, saved, tournament as RosterRules, (id) => {
+      const c = byBase.get(id);
+      return c != null && c.variantOwned && hasVariantSplitRatings(c.variantRatings, c.isPitcher);
+    }) : new Set<number>();
+    return (id: number): boolean => up.has(id);
   };
   const lhpShare = env?.lhpShare ?? LHP_SHARE_DEFAULT;
   /* Gloves are worth more where more balls are put in play (fielding.ts gloveScale), and a glove run and a
@@ -536,10 +543,7 @@ export function RosterBuilder({
   const teamW = teamWeights(env?.eraYear ?? tournament?.envYear ?? 2010, { rationed: rationedEvent(tournament?.restrictions as { teamCap?: number | null; slots?: Record<string, number> | null } | null) });
   const glove = (env ? gloveScale(env.rates) : 1) * teamW.def * defense;
   const envs = useMemo(() => (env ? projectionEnvs(env.rates, env.park, env.lhbShare) : null), [env]);
-  const formPool = useMemo(() => basePool.map(c => {
-    const verifiedVar = c.variantOwned && hasVariantSplitRatings(c.variantRatings, c.isPitcher);
-    const want = forms[c.cardId] ?? (!c.baseOwned || (preferVariant && verifiedVar));
-    const variant = want ? c.variantOwned || !c.baseOwned : !c.baseOwned && c.variantOwned;
+  const inForm = useCallback((c: (typeof basePool)[number], variant: boolean) => {
     if (!variant) return { ...c, variant: false };
     const ratings = formRatings(c.ratings, c.variantRatings, c.pos);
     const verified = hasVariantSplitRatings(c.variantRatings, c.isPitcher);
@@ -547,7 +551,12 @@ export function RosterBuilder({
       ? projOf(projectCard({ isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, ratings }, envs, lhpShare))
       : EMPTY_PROJ;
     return { ...c, variant: true, ratings, proj };
-  }), [basePool, forms, preferVariant, envs, lhpShare]);
+  }, [envs, lhpShare]);
+  const formPool = useMemo(() => basePool.map(c => {
+    const verifiedVar = c.variantOwned && hasVariantSplitRatings(c.variantRatings, c.isPitcher);
+    const want = forms[c.cardId] ?? (!c.baseOwned || (preferVariant && verifiedVar));
+    return inForm(c, want ? c.variantOwned || !c.baseOwned : !c.baseOwned && c.variantOwned);
+  }), [basePool, forms, preferVariant, inForm]);
 
   /* Card sets. The event's set rule is enforced on the server (the pool only
      holds legal cards); the Sets chips narrow it further, and are how an event
@@ -674,13 +683,15 @@ export function RosterBuilder({
      environment, park, relief role at a quarter, the 50 position floor,
      observed play blended by precision - and the table's FIT column is its
      percentile. Without one (no era row at all) the rating composite. */
-  const fits = useMemo(() => env
-    ? envFitMaps(formPool, {
+  const fitsOf = useCallback((cards: typeof formPool) => env
+    ? envFitMaps(cards, {
         era: env.rates, park: env.park, roleTrust: 0.25, minPosRating: LJ_FLOOR, leagueLhbShare: env.lhbShare, eraYear: env.eraYear, tournamentTerms: true, observedK: RECORD_K,
         capped: (tournament?.restrictions as { teamCap?: number | null } | null | undefined)?.teamCap != null,
-        observed: new Map(env.observed.map(([id, runs, n, model]) => [id, { runs, n, model }])),
+        // One record a card, whichever copy plays (lib/card-copies: the negative id is his other copy).
+        observed: new Map(env.observed.flatMap(([id, runs, n, model]) => [[id, { runs, n, model }], [-id, { runs, n, model }]] as const)),
       })
-    : fitMaps(formPool), [formPool, env, tournament]);
+    : fitMaps(cards), [env, tournament]);
+  const fits = useMemo(() => fitsOf(formPool), [fitsOf, formPool]);
   const { fitR } = fits;
   /** The scorer's number for a card: calibrated runs per 700 in this event,
    *  observed play blended in, read at the field's pitcher handedness. */
@@ -1044,9 +1055,10 @@ export function RosterBuilder({
   const fieldStaff = staffPerTeam(meta?.construction);
   const fieldSp = meta?.construction?.spWeight != null ? fieldStaff?.sp ?? null : null;
   const fieldRp = meta?.construction?.rpWeight != null ? fieldStaff?.rp ?? null : null;
-  const objective = useMemo(() => envFits
-    ? rosterObjective(formPool as FillCard[], { challengerV4: V4, format: tournament?.mode, eraYear: env?.eraYear ?? tournament?.envYear ?? 2010, shape: fillShape, runsR: envFits.runsR, runsL: envFits.runsL, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true })
-    : null, [envFits, formPool, fillShape, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, glove, teamW.frm, env?.eraYear, tournament?.envYear, tournament?.mode]);
+  const objectiveOf = useCallback((cards: typeof formPool, f: ReturnType<typeof envFitMaps>) =>
+    rosterObjective(cards as FillCard[], { challengerV4: V4, format: tournament?.mode, eraYear: env?.eraYear ?? tournament?.envYear ?? 2010, shape: fillShape, runsR: f.runsR, runsL: f.runsL, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true }),
+    [fillShape, lhpShare, spWeight, rpWeight, fieldSp, fieldRp, glove, teamW.frm, env?.eraYear, tournament?.envYear, tournament?.mode]);
+  const objective = useMemo(() => envFits ? objectiveOf(formPool, envFits) : null, [envFits, formPool, objectiveOf]);
   const boardRuns = (source: Record<SlotKey, number | null>): number | null => {
     if (!objective) return null;
     const complete: Record<string, number> = {};
@@ -1137,7 +1149,7 @@ export function RosterBuilder({
     if (!run || e.detail > 1 || performance.now() - run.startedAt < 500) return;
     run.stop();
   };
-  const startSearch = (req: SearchRequest, runTid: number) => new Promise<SearchOutcome>((resolve) => {
+  const startSearch = (req: SearchRequest, runTid: number, scoreOf: (s: FillResult) => number) => new Promise<SearchOutcome>((resolve) => {
     const failed = (why: string) => toast({ tone: "error", message: `The search ${why}. Your board is unchanged.` });
     let w: Worker;
     try {
@@ -1167,7 +1179,7 @@ export function RosterBuilder({
       if (m.type === "done") { end("done"); return; }
       setSearchProgress({
         mode: req.mode, done: m.done, total: m.total, current: m.current ?? null,
-        best: m.best && objective ? objective.objective(m.best.slots) : null,
+        best: m.best ? scoreOf(m.best.slots) : null,
       });
     };
     w.onerror = (err) => {
@@ -1203,7 +1215,18 @@ export function RosterBuilder({
     const runTid = tournament.id;
     // An open Undo (the Sets toast's among them) would change the board under the search.
     dropNotice();
-    const searchPool = (pool as FillCard[]).filter((c) => !barred.has(c.cardId)).map(searchCard);
+    // Under a variant cap the copy is the search's choice too (lib/card-copies): each card he owns both
+    // ways joins in its other copy as well, and the search spends the cap where it is worth most.
+    const mayUse = pool.filter((c) => !barred.has(c.cardId));
+    const byBase = new Map(basePool.map((c) => [c.cardId, c]));
+    const copies = withOtherCopies(mayUse, tournament as RosterRules, (c) => {
+      const card = byBase.get(c.cardId);
+      return card && hasVariantSplitRatings(card.variantRatings, card.isPitcher) ? inForm(card, !c.variant) : null;
+    });
+    const scoredPool = copies.added.length ? [...formPool, ...copies.added] : formPool;
+    const searchFits = copies.added.length ? fitsOf(scoredPool) as ReturnType<typeof envFitMaps> : envFits;
+    const searchObjective = copies.added.length ? objectiveOf(scoredPool, searchFits) : objective;
+    const searchPool = (copies.pool as FillCard[]).map(searchCard);
     // Only locks the search can use are kept: one outside the chosen sets is
     // not in the pool, and would cost every board the must-carry penalty.
     const inPool = new Set(searchPool.map((c) => c.cardId));
@@ -1234,12 +1257,12 @@ export function RosterBuilder({
       out = await startSearch({
         mode, board: current, pool: searchPool, rules: tournament as RosterRules,
         // The optimizer enforces the physical roster limit independently of the bat limit.
-        shape: { ...fillShape, bats: fillShape.bats + shared }, fits: toPlainFits(fits),
-        challengerV4: V4, format: tournament?.mode, shifts: [...(envFits.shifts ?? [])],
+        shape: { ...fillShape, bats: fillShape.bats + shared }, fits: toPlainFits(searchFits),
+        challengerV4: V4, format: tournament?.mode, shifts: [...(searchFits.shifts ?? [])],
         eraYear: env?.eraYear ?? tournament?.envYear ?? 2010,
-        runsR: [...envFits.runsR], runsL: [...envFits.runsL], lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true,
+        runsR: [...searchFits.runsR], runsL: [...searchFits.runsL], lhpShare, spWeight, rpWeight, fieldSp, fieldRp, gloveScale: glove, framingWeight: teamW.frm, staminaTerm: true,
         locks: keep, minCatchers: twoCatchers ? 2 : 0, minShortstops: twoShortstops ? 2 : 0, minLongMen: twoLong ? 2 : 0, backups,
-      }, runTid);
+      }, runTid, searchObjective.objective);
     } finally {
       setOptimizing(null);
     }
@@ -1257,7 +1280,7 @@ export function RosterBuilder({
       return;
     }
     const onBest = new Set(Object.values(best.slots));
-    const missed = keep.filter((id) => !onBest.has(id)).map(nameOf);
+    const missed = keep.filter((id) => !onBest.has(id) && !onBest.has(-id)).map(nameOf);
     const tail = [
       breaks ? `Your board ${breaks}.` : "",
       missed.length ? `Locked ${missed.join(", ")} could not fit under the rules: check the cap, the slot counts and ${missed.length === 1 ? "his positions" : "their positions"}.` : "",
@@ -1268,14 +1291,24 @@ export function RosterBuilder({
       : `Best of ${climbs}${cut ? " (the time limit stopped it)" : ""}, from ${best.from}, ${plural(best.moves, "move")}.`;
     const detail = `${how} Calibrated runs, both lineups at ${Math.round((1 - lhpShare) * 100)}/${Math.round(lhpShare * 100)} vs RHP/LHP, gloves priced in runs, positions solved exactly${locks.size || bans.size ? `; ${locks.size} locked, ${bans.size} banned` : ""}.`;
     const label = mode === "quick" ? "Optimise" : "Search longer";
-    const found = objective.objective(best.slots);
+    const found = searchObjective.objective(best.slots);
+    // Rotation and pen best-first: SP1 starts the most, CL closes (roster-audit orderStaff). Then back to
+    // the page's own ids, with the copy of each card the search switched.
+    const scoredById = new Map(scoredPool.map((c) => [c.cardId, c]));
+    const staffValue = (id: number) => searchFits.runsR.get(id) ?? -Infinity;
+    const penValue = (id: number) => staffValue(id) - staffStaminaRuns(scoredById.get(id) as FillCard | undefined);
+    const picked = copiesPicked(V4 ? best.slots : orderStaff(best.slots, staffValue, penValue), (id) => scoredById.get(id)?.variant);
+    const result = { slots: picked.slots, forms: { ...board.forms, ...picked.forms } };
+    const onResult = new Set(Object.values(picked.slots));
+    const copyList = (variant: boolean) => Object.entries(picked.forms).filter(([id, v]) => v === variant && onNow.has(Number(id)) && onResult.has(Number(id))).map(([id]) => nameOf(Number(id)));
+    const copyNote = [["variant", copyList(true)], ["base copy", copyList(false)]].filter(([, names]) => names.length).map(([what, names]) => ` Now the ${what}: ${(names as string[]).join(", ")}.`).join("");
     // He changed the board, the locks or the bans while it ran: his changes stay. The result is
     // offered if it beats the board he has now and still fits its slots (a bench or staff count
     // changed means it was built for another board).
     const now = latest.current;
     if (now.board !== started.board || now.locks !== started.locks || now.bans !== started.bans) {
       const nowRuns = now.boardRuns(now.board.slots) ?? 0;
-      const sameShape = Object.keys(best.slots).every((k) => now.slotOrder.includes(k as SlotKey)) && now.slotOrder.length === slotOrder.length;
+      const sameShape = Object.keys(result.slots).every((k) => now.slotOrder.includes(k as SlotKey)) && now.slotOrder.length === slotOrder.length;
       if (!sameShape) {
         toast({ message: `The slot counts changed while the search ran, so its result (${signed(found)} runs) no longer fits your board. Run it again.`, detail });
         return;
@@ -1293,7 +1326,7 @@ export function RosterBuilder({
           label: "Use it",
           onClick: () => {
             if (lastTid.current !== runTid || latest.current.slotOrder.length !== slotOrder.length) return;
-            latest.current.bulk({ type: "set", next: { slots: V4 ? best.slots : orderStaff(best.slots, (id) => envFits.runsR.get(id) ?? -Infinity, (id) => (envFits.runsR.get(id) ?? -Infinity) - staffStaminaRuns(formPool.find((c) => c.cardId === id) as FillCard | undefined)) }, label }, { say: ({ runs, inOut }) => `Search result${runs ? `: ${runs}` : ""}. ${inOut}`, detail });
+            latest.current.bulk({ type: "set", next: { slots: result.slots, forms: { ...latest.current.board.forms, ...picked.forms } }, label }, { say: ({ runs, inOut }) => `Search result${runs ? `: ${runs}` : ""}. ${inOut}${copyNote}`, detail });
           },
         },
       });
@@ -1304,12 +1337,8 @@ export function RosterBuilder({
       toast({ message: `${exact && !cut ? "Yours is already the best roster there is" : `No better board found (${climbs}${cut ? ", stopped at the time limit" : ""})`}. Yours stays at ${signed(before)} runs.${outsideNote ? ` ${outsideNote}` : ""}` });
       return;
     }
-    // Rotation and pen best-first: SP1 starts the most, CL closes (roster-audit orderStaff).
-    const staffValue = (id: number) => envFits.runsR.get(id) ?? -Infinity;
-    const formById = new Map(formPool.map((c) => [c.cardId, c]));
-    const penValue = (id: number) => staffValue(id) - staffStaminaRuns(formById.get(id) as FillCard | undefined);
-    bulk({ type: "set", next: { slots: V4 ? best.slots : orderStaff(best.slots, staffValue, penValue) }, label }, {
-      say: ({ runs, inOut }) => `${breaks ? "Legal board" : "Better board"}${runs ? `: ${runs}` : ""}. ${inOut}${tail ? ` ${tail}` : ""}`,
+    bulk({ type: "set", next: result, label }, {
+      say: ({ runs, inOut }) => `${breaks ? "Legal board" : "Better board"}${runs ? `: ${runs}` : ""}. ${inOut}${copyNote}${tail ? ` ${tail}` : ""}`,
       detail,
     });
   };
@@ -1381,7 +1410,8 @@ export function RosterBuilder({
     if (rec && (!kept || (rec.savedAt ?? 0) > kept.savedAt)) {
       const ids = new Set(basePool.map((c) => c.cardId));
       const names = Object.fromEntries(rec.slots.map((s) => [s.cardId, byId.get(s.cardId)?.name ?? `#${s.cardId}`]));
-      const r = restoreBoard(savedRosterBoard(rec.slots, rec.savedAt ?? 0, names), { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant });
+      const was = savedRosterBoard(rec.slots, rec.savedAt ?? 0, names);
+      const r = restoreBoard(was, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant: freeVariantOn(Object.values(was.slots), was.forms) });
       const next = { tid: id, slots: r.slots, forms: r.forms, adj: r.adj, sets: setList };
       resetBoard(next);
       lastKept.current = JSON.stringify(boardContent(next, slotKeys(lineupPos, r.counts), r.counts));
@@ -1394,7 +1424,7 @@ export function RosterBuilder({
           label: "Use my board",
           onClick: () => {
             if (lastTid.current !== id) return;
-            const mine = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant });
+            const mine = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant: freeVariantOn(Object.values(kept.slots), kept.forms) });
             latest.current.bulk({ type: "set", next: { slots: mine.slots, forms: mine.forms, adj: mine.adj }, label: "Your board" }, {
               say: ({ runs, inOut }) => `Your board from ${stamp(kept.savedAt)}${runs ? `: ${runs}` : ""}. ${inOut}`,
               same: "Your board is already on it.",
@@ -1409,7 +1439,7 @@ export function RosterBuilder({
     }
     if (kept) {
       const ids = new Set(basePool.map((c) => c.cardId));
-      const r = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant });
+      const r = restoreBoard(kept, { inPool: (cid) => ids.has(cid), baseline, lineupPos, freeVariant: freeVariantOn(Object.values(kept.slots), kept.forms) });
       const next = { tid: id, slots: r.slots, forms: r.forms, adj: r.adj, sets: setList };
       resetBoard(next);
       lastKept.current = JSON.stringify(boardContent(next, slotKeys(lineupPos, r.counts), r.counts));
@@ -1505,6 +1535,7 @@ export function RosterBuilder({
     const loaded: Slots = {};
     const savedForms: Record<number, boolean> = {};
     let maxBn = 0, maxSp = 0, maxRp = 0;
+    const freeVariant = freeVariantOn(r.slots.map((s) => s.cardId), Object.fromEntries(r.slots.map((s) => [s.cardId, s.useVariant])));
     for (const s of r.slots) {
       const key = s.versusHand === "R" || s.versusHand === "L" ? `${s.versusHand}:${s.slot}` : s.slot;
       loaded[key] = s.cardId;

@@ -8,6 +8,7 @@ import { rosterObjective, type ObjectiveOptions } from "./roster-objective";
 import { slotCapacityIssues, tierCode, type RosterRules } from "./roster-rules";
 import type { FillCard, FillResult, FillShape } from "./roster-fill";
 import { TWO_WAY_OFFSET } from "./two-way";
+import { withOtherCopies } from "./card-copies";
 
 /** Repeatable random numbers. */
 const dice = (seed: number) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -56,6 +57,7 @@ function bruteForce(pool: FillCard[], rules: RosterRules, o: ExactOptions, objec
       const named = cards.filter((c) => c.player);
       if (new Set(named.map((c) => c.player)).size < named.length) continue;
       if (rules.restrictions?.teamCap != null && cards.reduce((a, c) => a + c.val!, 0) > rules.restrictions.teamCap) continue;
+      if (rules.restrictions?.variantCap != null && cards.filter((c) => c.variant).length > rules.restrictions.variantCap) continue;
       if (rules.restrictions?.slots) {
         const t: Record<string, number> = {};
         for (const c of cards) t[tierCode(c.val!)] = (t[tierCode(c.val!)] ?? 0) + 1;
@@ -166,4 +168,36 @@ test("no legal roster, no answer; a kept card stays", async () => {
   R.set(worst, -200); L.set(worst, -200);
   const kept = solveRoster(await highs(), pool, base, shape, rosterObjective(pool, { shape, runsR: R, runsL: L }), { keep: [worst] });
   assert.ok(kept && Object.values(kept.slots).includes(worst));
+});
+
+test("under a variant cap the exact search picks the copies too", async () => {
+  const solver = await highs();
+  const rules: RosterRules = { ...base, restrictions: { cards: 8, variantCap: 1 } };
+  let baseBesideVariant = 0;
+  for (let seed = 1; seed <= 3; seed++) {
+    const { pool, R, L } = world(seed * 7919, 7, 2);
+    // Every third card is owned both ways; his variant is a few runs better.
+    const r = dice(seed * 31);
+    const held = pool.map((c, i) => (i % 3 ? c : { ...c, variantOwned: true }));
+    const { pool: both, added } = withOtherCopies(held, rules, (c) => ({ ...c, variant: true }));
+    assert.ok(added.length >= 3);
+    for (const c of added) { const up = 1 + 7 * r(); R.set(c.cardId, R.get(-c.cardId)! + up); L.set(c.cardId, L.get(-c.cardId)! + up); }
+    const obj = rosterObjective(both, { shape, runsR: R, runsL: L, lhpShare: 0.3, eraYear: 2010, challengerV4: false, staminaTerm: true, catcherRest: 0 });
+    const truth = bruteForce(both, rules, {}, obj.objective);
+    const got = solveRoster(solver, both, rules, shape, obj, { gap: 0.0001 });
+    assert.equal(got != null, Number.isFinite(truth), `seed ${seed}`);
+    if (!got) continue;
+    assert.ok(Math.abs(truth - got.score) < 0.0011, `seed ${seed}: ${got.score.toFixed(3)} against ${truth.toFixed(3)}`);
+    const on = new Set(Object.values(got.slots));
+    assert.equal([...on].filter((id) => on.has(-id)).length, 0, "one copy of a card");
+    assert.ok([...on].filter((id) => id < 0).length <= 1);
+    if ([...on].some((id) => id > 0 && added.some((c) => c.cardId === -id))) baseBesideVariant++;
+    // A locked card is carried in whichever copy is worth it.
+    const lock = held.find((c) => c.variantOwned && !on.has(c.cardId) && !on.has(-c.cardId));
+    if (lock) {
+      const k = solveRoster(solver, both, rules, shape, obj, { gap: 0.0001, keep: [lock.cardId] });
+      if (k) assert.ok(Object.values(k.slots).some((id) => Math.abs(id) === lock.cardId));
+    }
+  }
+  assert.ok(baseBesideVariant > 0, "a full cap still lets a base copy play");
 });

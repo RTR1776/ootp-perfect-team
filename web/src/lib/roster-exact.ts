@@ -101,7 +101,8 @@ export function solveRoster(
   const noDearer = (a: FillCard, b: FillCard) => (cap == null || (a.val ?? 0) <= (b.val ?? 0))
     && (slotRule == null || tierAt(a) <= tierAt(b)) && (variantLimit == null || !a.variant || !!b.variant);
   const dualArm = o.dual != null ? otherFormId(o.dual) : null;
-  const pinned = (id: number) => keep.has(id) || id === o.dual || id === dualArm;
+  // A kept card may be carried in either copy (card-copies: the negative id is his other one).
+  const pinned = (id: number) => keep.has(id) || keep.has(-id) || id === o.dual || id === dualArm;
 
   /* ------------------------------------------------------------- the arms */
   const staffKeys = [...shape.spKeys, ...shape.rpKeys];
@@ -211,7 +212,7 @@ export function solveRoster(
     const pen = shape.rpKeys.map((k) => at(k, dualArm)).filter((x): x is string => x != null).map((x) => [1, x] as [number, string]);
     for (const h of ["R", "L"] as const) row([...pen, ...inField(h, o.dual, 1, true)], "<=", 1);
   }
-  for (const id of keep) feasible &&= row(on(id), ">=", 1);
+  for (const id of keep) feasible &&= row([...on(id), ...on(-id)], ">=", 1);
   // What a card costs: a two-way card in both roles pays once, for his bat.
   const paying = [...bats, ...arms].filter((x) => x.card.cardId !== dualArm);
   if (cap != null) row(paying.flatMap((x) => on(x.card.cardId, x.card.val ?? 0)), "<=", cap);

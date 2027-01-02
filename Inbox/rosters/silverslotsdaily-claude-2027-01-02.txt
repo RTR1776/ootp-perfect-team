@@ -1,0 +1,36 @@
+# Daily Silver Slots — Claude pick 2027-01-02, rebuilt from the catalogue's rules by current-rosters (--format Bo5 --year 2010 --park Yankee Stadium --park-year 1987 --dh --min 40 --max 79 --card-year-min 1961 --card-year-max 2014 --slots S16,B5,I5 --variant-cap 11 --size 26 --series silverslotsdaily --sp 5 --rp 7 --bats 14)
+R:C Jonathan Lucroy #87536
+R:1B Lee Thomas (VAR) #86145
+R:2B Placido Polanco #87213
+R:3B George Brett #87646
+R:SS Rafael Furcal (VAR) #86308
+R:LF Willie McGee (VAR) #85753
+R:CF Tony Oliva #87616
+R:RF Pete Rose #87466
+R:DH Andy Van Slyke (VAR) #86936
+L:C Bob Boone (VAR) #87032
+L:1B Ray Knight #87452
+L:2B Placido Polanco #87213
+L:3B Jose Oquendo #85738
+L:SS Rafael Furcal (VAR) #86308
+L:LF Willie McGee (VAR) #85753
+L:CF Tony Oliva #87616
+L:RF Alex Rios #87214
+L:DH Ryan Braun #87222
+SP1 Francisco Liriano (VAR) #87528
+SP2 Greg Maddux #87615
+SP3 Fernando Valenzuela #87469
+SP4 Kelvim Escobar #87207
+SP5 Matt Cain #87522
+CL Mike Matthews (VAR) #87296
+RP1 Randy Myers #87467
+RP2 John Bale (VAR) #87234
+RP3 Brian Anderson (VAR) #87070
+RP4 Pat Perry (VAR) #86916
+RP5 Joe Thatcher #87526
+RP6 James McDonald (VAR) #86384
+BN1 Ryan Braun #87222
+BN2 Jose Oquendo #85738
+BN3 Alex Rios #87214
+BN4 Bob Boone (VAR) #87032
+BN5 Ray Knight #87452

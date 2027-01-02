@@ -504,7 +504,7 @@ export function rosterObjective(pool: readonly FillCard[], o: ObjectiveOptions):
     let total = 0;
     if (o.mustIds?.size) {
       const on = new Set(Object.values(r));
-      for (const id of o.mustIds) if (!on.has(id)) total -= 1000;
+      for (const id of o.mustIds) if (!on.has(id) && !on.has(-id)) total -= 1000; // either copy (card-copies)
     }
     for (const p of shape.lineupPos) {
       const a = r[`R:${p}`], b = r[`L:${p}`];

@@ -196,12 +196,12 @@ async function newestSaved() {
   const slots = await db.select({ rosterId: rosterSlots.rosterId, cardId: rosterSlots.cardId, v: rosterSlots.useVariant, slot: rosterSlots.slot, hand: rosterSlots.versusHand })
     .from(rosterSlots).orderBy(rosterSlots.id);
   const cardsOf = new Map<number, Set<string>>();
-  /** The roster as env-roster --seed lines: "R:C … #id", "SP1 … #id", "BN1 … #id". */
+  /** The roster as env-roster --seed lines: "R:C … #id", "SP1 (VAR) #id", "BN1 … #id". */
   const seedOf = new Map<number, string[]>();
   for (const s of slots) {
     let c = cardsOf.get(s.rosterId); if (!c) cardsOf.set(s.rosterId, (c = new Set())); c.add(`${s.cardId}${s.v ? "v" : ""}`);
     let l = seedOf.get(s.rosterId); if (!l) seedOf.set(s.rosterId, (l = []));
-    l.push(`${s.hand === "L" || s.hand === "R" ? `${s.hand}:` : ""}${s.slot} #${s.cardId}`);
+    l.push(`${s.hand === "L" || s.hand === "R" ? `${s.hand}:` : ""}${s.slot}${s.v ? " (VAR)" : ""} #${s.cardId}`);
   }
   return new Map([...by].map(([t, r]) => [t, { id: r.id, name: r.name, at: r.at, collection: savedCollectionId(r.notes), cards: cardsOf.get(r.id) ?? new Set<string>(), seed: seedOf.get(r.id) ?? [] }]));
 }

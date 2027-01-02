@@ -68,7 +68,7 @@ export function capLedger(o: {
   if (fv == null) return null;
   const byId = new Map(o.pool.map((c) => [c.cardId, c]));
   const onRoster = new Set(Object.values(o.slots));
-  const floorCards = o.pool.filter((c) => c.val != null && c.val <= fv && !onRoster.has(c.cardId)
+  const floorCards = o.pool.filter((c) => c.val != null && c.val <= fv && !onRoster.has(c.cardId) && !onRoster.has(-c.cardId)
     && (c.variant ? c.variantOwned : c.baseOwned) && !cardEligibility(c, o.rules).errors.length);
   const base = o.objective(o.slots);
   const backupPos = backupPositions(o.pool, o.rules, o.posFloor);

@@ -21,7 +21,7 @@ import { LONG_MAN_STAMINA } from "./roster-audit";
 import { posFloorAt, type PosFloor } from "@/lib/pos-floor";
 import { isComplete, type FillCard, type FillResult, type FillShape } from "./roster-fill";
 import { maxAssignment } from "./assign";
-import { dualUseOk, unitOf } from "./two-way";
+import { cardIdOf, dualUseOk, unitOf } from "./two-way";
 
 /** Which of the three groups a slot belongs to — a card may hold one of each. */
 export type SlotGroup = "R" | "L" | "P";
@@ -200,7 +200,7 @@ export function backupPositions(pool: readonly FillCard[], rules: RosterRules, p
     const floor = backupFloorAt(rules, posFloor, pos);
     const can = pool.filter((c) => !c.isPitcher && (c.ratings[`Pos Rating ${pos}`] ?? 0) >= floor && usable(c, rules));
     return { pos, floor, can };
-  }).filter((b) => new Set(b.can.map((c) => c.cardId)).size >= 2);
+  }).filter((b) => new Set(b.can.map((c) => cardIdOf(c.cardId))).size >= 2);
 }
 
 /** In a cap event, the value of the cheapest card the pool can field: the floor. Null without a team cap. */
@@ -371,7 +371,7 @@ export function optimizeRoster(
   const full = new Map(keys.map((k) => [k, candidatesFor(k, pool, rules, o.minDefShare ?? 0, o.posFloor)]));
   // Cards pruning must not drop: the user's locks, and — when a catcher count
   // is required — the ten best catchers, whose bats rarely rank anywhere else.
-  const keepIds = new Set(o.keep ?? []);
+  const keepIds = new Set([...(o.keep ?? [])].flatMap((id) => [id, -id])); // either copy (card-copies)
   if ((o.minCatchers ?? 0) > 0 && o.pairMoves) {
     const cf = Math.max(1, posFloorAt(o.posFloor, "C"));
     const rank = o.pairMoves.rank;

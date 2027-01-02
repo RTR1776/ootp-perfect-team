@@ -48,6 +48,7 @@ import { starterStaminaFloor, STAMINA_SLACK } from "./roster-audit";
 import { bothRoles } from "./two-way";
 import { EXACT_STEP } from "./search-step";
 import { LJ_FLOOR } from "./pos-floor";
+import { spendVariants } from "./card-copies";
 import { fillOnce, fillRoster, isComplete, type FillCard, type FillResult, type FillShape, type FitMaps } from "./roster-fill";
 import type { RosterRules } from "./roster-rules";
 
@@ -205,6 +206,12 @@ const objectiveOf = (d: SearchRequest, locks: ReadonlySet<number>, shape = d.sha
   mustIds: locks.size ? locks : undefined,
 });
 
+/** The board with variants in the room the cap still has (card-copies spendVariants): the same cards, so its rules stand. */
+const withSpareVariants = (b: SearchBest, d: SearchRequest, objective: (s: FillResult) => number): SearchBest => {
+  const slots = spendVariants(b.slots, d.pool, d.rules, objective);
+  return slots === b.slots ? b : { ...b, slots, score: b.score + objective(slots) - objective(b.slots) };
+};
+
 /** Seconds a solve may take before the best board found so far is handed back. */
 export const EXACT_SECONDS = { quick: 45, deep: 300 };
 
@@ -229,6 +236,7 @@ export function runExact(d: SearchRequest, solver: Highs, post: (m: SearchMessag
   const t = optimizeRoster(r.slots, d.pool, d.rules, d.shape, { objective: obj.objective, slotValue: obj.slotValue, ...common, keep: locks, maxPasses: 0, benchTidy: BENCH_TIDY });
   if (!t.startLegal) return false;
   if (t.legal && t.moves) best = { ...best, slots: t.slots, score: t.score, moves: t.moves };
+  best = withSpareVariants(best, d, obj.objective);
   post({ type: "done", done: 1, total: 1, best, cut: !r.proven, proven: r.proven });
   return true;
 }
@@ -291,6 +299,7 @@ export function runSearch(d: SearchRequest, post: (m: SearchMessage) => void, no
     });
     if (r.legal && r.moves) best = { ...b, slots: r.slots, score: r.score, moves: b.moves + r.moves };
   }
+  if (best) best = withSpareVariants(best, d, obj.objective);
   // Fewer distinct boards than planned polishes: the count ends where the work did.
   post({ type: "done", done, total: done, best, cut });
 }
