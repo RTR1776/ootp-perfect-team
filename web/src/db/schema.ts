@@ -610,6 +610,8 @@ export interface ImportFile {
    * out this way (10-18, 11-05); the event still needs exporting again.
    */
   noStats?: boolean;
+  /** Byte for byte the file named here, which is read instead (ingest/duplicate-exports). */
+  copyOf?: string;
 }
 
 /**

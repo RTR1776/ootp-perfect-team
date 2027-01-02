@@ -6,11 +6,14 @@
  *   node --env-file=.env.local --import tsx scripts/card-record.mts [--out FILE] [--check]
  *
  * Bats: wOBA runs, each run day against that day's field. Arms: runs allowed against the series, less what relief work is worth.
+ * Each line is priced on the ratings the card had when it played: a Live card's move, and his old results held against today's
+ * ratings read as a slump or a streak (until 2027-01-02 they made Live bats' prices worse than no record at all).
  * A bat's price is what he was used for: the share of left-handers each hand of bat faces, fitted on the same play.
  */
 import { writeFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { CARD_TERMS, termNames } from "@/lib/analytics/card-terms";
 import { referenceFits } from "@/lib/analytics/env-fit";
 import { eraFor, parkFor } from "@/lib/analytics/tournament-env";
 import { formRatings } from "@/lib/card-forms";
@@ -47,7 +50,7 @@ const one = async (s: (typeof series)[number], si: number) => {
     .flatMap((r) => { const card = cards.get(Number(r.id)); return card && !!card.p === !!r.p ? [{ ...r, id: Number(r.id), card, c: r.c ?? {} }] : []; });
   if (g.length < 12) return;
   const base = (r: any) => (r.card.ratings ?? {}) as Record<string, number>;
-  const pool = g.map((r) => ({ cardId: r.v ? -r.id : r.id, isPitcher: !!r.p, bats: r.card.bats, throws: r.card.throws, role: r.card.role, ratings: r.v ? formRatings(base(r), r.r ?? {}, r.card.position) : base(r) }));
+  const pool = g.map((r) => ({ cardId: r.v ? -r.id : r.id, isPitcher: !!r.p, bats: r.card.bats, throws: r.card.throws, role: r.card.role, ratings: r.v || r.r ? formRatings(base(r), r.r ?? {}, r.card.position) : base(r) }));
   const fit = referenceFits(pool as any, { era: era.row.rates, park: parkFor(s.stadium).row, eraYear: s.y, roleTrust: 0.25, leagueLhbShare: s.lhb, capped: s.capped } as any);
   const price = (r: any) => { const id = r.v ? -r.id : r.id, R = fit.runsR.get(id), L = fit.runsL.get(id); if (R == null || L == null) return null; const h = VS_LHP[r.card.bats] ?? 0.32; return r.p ? R : R * (1 - h) + L * h; };
   const put = (id: number, n: number, runs: number) => { if (n < MIN) return; const l = lines.get(id) ?? []; const at = l.find((x) => x[0] === si); if (at) { at[1] += n; at[2] += runs; } else l.push([si, n, runs]); lines.set(id, l); kept++; };
@@ -67,7 +70,7 @@ const one = async (s: (typeof series)[number], si: number) => {
 };
 for (let i = 0; i < series.length; i += 6) await Promise.all(series.slice(i, i + 6).map((s, j) => one(s, i + j)));
 const packed = [...lines].sort((a, b) => a[0] - b[0]).map(([id, l]) => `${id}:${l.sort((a, b) => a[0] - b[0]).map(([s, n, r]) => `${s},${Math.round(n)},${Math.round(r * 10)}`).join(";")}`).join("|");
-const json = JSON.stringify({ fittedAt: new Date().toISOString().slice(0, 10), series: series.map((s) => [s.name, s.y]), cards: packed }) + "\n";
+const json = JSON.stringify({ fittedAt: new Date().toISOString().slice(0, 10), terms: termNames(CARD_TERMS), series: series.map((s) => [s.name, s.y]), cards: packed }) + "\n";
 writeFileSync(OUT, json);
 console.log(`${done} series, ${lines.size} cards, ${kept} lines, ${(json.length / 1e6).toFixed(2)} MB → ${OUT}`);
 if (left.length) console.log(`no rules on file, left out: ${left.join(", ")}`);

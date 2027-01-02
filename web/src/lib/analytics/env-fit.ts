@@ -33,6 +33,7 @@ import { HIT_POS, bestDef, percentileMap, type FitMaps } from "@/lib/roster-fill
 import type { ParkRow } from "@/lib/analytics/tournament-env";
 import { armEraSpread, armRatingFix, calibratedHitRuns, PARK_HAND_TRUST, SPEED_CENTER, SPEED_RUNS_PER_POINT, STAMINA_CENTER, STAMINA_RUNS_PER_POINT, CALIBRATION, calibrationSlope, eraCorrectionPerPoint, ERA_AVERAGE_RATING, ERA_SPLIT_KEY, OBS_K_DEFAULT, powerCurveRuns, type ObsK } from "@/lib/analytics/calibration";
 
+import { CARD_TERMS, NO_TERMS, cardTermRuns, type CardTerms } from "@/lib/analytics/card-terms";
 import { pitchLhbShareFor } from "@/lib/analytics/pitcher-platoon";
 
 export { CALIBRATION };
@@ -47,6 +48,8 @@ export interface EnvFitInput {
   role?: string | null;
   /** "L" or "R". Sets how an arm's vL and vR lines are blended — see pitchLhbShareFor(). */
   throws: string | null;
+  /** These are a variant copy's ratings. Left out, a negative id is the variant — see cardTermRuns(). */
+  variant?: boolean | null;
 }
 
 /** How far an arm's split moves off his both-hands read (see runsOf in envFitMaps). */
@@ -189,6 +192,12 @@ export interface EnvFitOptions {
    */
   tournamentTerms?: boolean;
   /**
+   * The variant and hand terms (card-terms.ts). They go with tournamentTerms, and with referenceFits, whose prices the
+   * record is measured from; set this to choose them outright. Everything else (the league tools, which add their own
+   * hand term) goes without.
+   */
+  cardTerms?: CardTerms;
+  /**
    * NOTE for cap formats: env-roster's --rp-weight (a reliever's innings as a
    * fraction of a starter's) defaults to 0.5. The exports say 0.31 in Gold
    * Floor Cap and 0.24 across all 12,019 team-events with 10+ games played:
@@ -272,7 +281,7 @@ export function tournamentTermRuns(c: Pick<EnvFitInput, "isPitcher" | "ratings">
  * its reference here.
  */
 export function referenceFits(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvFits {
-  return envFitMaps(pool, { ...o, tournamentTerms: false, observed: undefined, runsOnly: true });
+  return envFitMaps(pool, { ...o, tournamentTerms: false, cardTerms: o.cardTerms ?? CARD_TERMS, observed: undefined, runsOnly: true });
 }
 
 export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvFits {
@@ -358,9 +367,10 @@ export function envFitMaps(pool: readonly EnvFitInput[], o: EnvFitOptions): EnvF
     handOff.L = PARK_HAND_TRUST * (at(1) - mix) * 700;
     handOff.R = PARK_HAND_TRUST * (at(0) - mix) * 700;
   }
+  const cardTerms = o.cardTerms ?? (o.tournamentTerms ? CARD_TERMS : NO_TERMS);
   const extra = (c: EnvFitInput, board: "R" | "L"): number => {
     if (o.calibrate === false) return 0;
-    const term = o.tournamentTerms ? tournamentTermRuns(c) : 0;
+    const term = (o.tournamentTerms ? tournamentTermRuns(c) : 0) + cardTermRuns(c, board, cardTerms);
     if (!c.isPitcher) return (batsLeftOn(c.bats, board) ? handOff.L : handOff.R) + term;
     /**
      * An arm works both sides of the park too. His lines are priced in the

@@ -426,7 +426,7 @@ export default async function BuildPage({
           return o;
         };
         const vr = cands.map((c) => ({ c, r: bump(fullById.get(c.cardId) ?? {}, c.isPitcher) }));
-        const vfit = envFitMaps(vr.map(({ c, r }) => ({ cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.role, ratings: r })), { era: eraRow.rates, park, roleTrust: 0.25, leagueLhbShare: lhbShare, eraYear: envYear ?? 2010, capped: (tournament?.restrictions as { teamCap?: number | null } | null)?.teamCap != null });
+        const vfit = envFitMaps(vr.map(({ c, r }) => ({ cardId: c.cardId, isPitcher: c.isPitcher, bats: c.bats, throws: c.throws, role: c.role, ratings: r, variant: true })), { era: eraRow.rates, park, roleTrust: 0.25, leagueLhbShare: lhbShare, eraYear: envYear ?? 2010, capped: (tournament?.restrictions as { teamCap?: number | null } | null)?.teamCap != null });
         for (const { c, r } of vr) {
           const rr = vfit.runsR.get(c.cardId) ?? null, rl = vfit.runsL.get(c.cardId) ?? null;
           if (rr == null) continue;

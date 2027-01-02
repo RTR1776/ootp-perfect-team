@@ -46,6 +46,7 @@ import { parseDump } from "../src/lib/analytics/dumps";
 import { newestDumpFile } from "../src/lib/analytics/dump-files";
 import { chicagoDay } from "../src/lib/format";
 import { formatSplitSeries } from "../src/lib/format-split";
+import { duplicateExports, exportSlug } from "../src/lib/ingest/duplicate-exports";
 import { isMyOrg } from "../src/lib/my-team";
 
 const ROOT = process.env.OOTP_DATA_ROOT ?? "..";
@@ -186,6 +187,25 @@ async function main() {
       : null;
   const files = readdirSync(DIR).filter((f) => f.endsWith(".csv") && (!only || only.has(f.replace(/_\d+\.csv$/i, ""))));
   if (only && !files.length) { console.error(`no files in ${DIR} for series ${[...only].join(", ")}`); process.exit(1); }
+  /*
+   * The same run filed twice is read once (ingest/duplicate-exports). Only files of the same size can be copies, so only those
+   * are hashed; a --series import looks for copies across the whole folder.
+   */
+  const copies = new Map<string, string>();
+  {
+    const bySize = new Map<number, string[]>(), inSlug = new Map<string, number>(), scope = new Set(files);
+    for (const f of readdirSync(DIR).filter((x) => /_\d+\.csv$/i.test(x))) {
+      const n = statSync(join(DIR, f)).size;
+      bySize.set(n, [...(bySize.get(n) ?? []), f]);
+      inSlug.set(exportSlug(f), (inSlug.get(exportSlug(f)) ?? 0) + 1);
+    }
+    const suspects = [...bySize.values()].filter((v) => v.length > 1 && v.some((f) => scope.has(f))).flat()
+      .map((name) => ({ name, sha256: createHash("sha256").update(readFileSync(join(DIR, name))).digest("hex") }));
+    const events = new Set(dated.flatMap((t) => (t.series ? [t.series] : [])));
+    for (const [f, kept] of duplicateExports(suspects, events, (s) => inSlug.get(s) ?? 0)) if (scope.has(f)) copies.set(f, kept);
+    for (const [f, kept] of copies) console.log(`copy, not counted: ${f} is ${kept}${exportSlug(f) === exportSlug(kept) ? " - one of these runs was never exported; export it again" : ""}`);
+    if (files.length && copies.size === files.length) { console.log("every file here is a copy of one filed under another name: nothing to import"); process.exit(0); }
+  }
   const aggs = new Map<string, Agg>();
   const metas = new Map<string, Meta>();
   const fileMeta: Array<ImportFile & { series?: string; runOn?: string; mine?: Array<{ cid: number; name: string; pos: string; variant: boolean; pa: number; ip: number; war: number }>; dropped?: Array<{ org: string; games: number; rs: number; ra: number }> }> = [];
@@ -206,6 +226,11 @@ async function main() {
     const text = raw.toString("utf8");
     const headerLine = text.slice(0, text.indexOf("\n"));
     if (!looksLikeLeagueExport(headerLine)) { skipped++; continue; }
+    const copyOf = copies.get(f);
+    if (copyOf) {
+      fileMeta.push({ name: f, bytes: raw.byteLength, sha256: createHash("sha256").update(raw).digest("hex"), ...(series !== slug ? { series } : {}), copyOf });
+      continue;
+    }
     const { stints: allStints } = parseLeagueExport(text, f);
     parsed++;
     /**
@@ -352,7 +377,8 @@ async function main() {
    * format), and a -pre series whose format date later moved was never
    * cleared. Series in scope with no new rows are emptied.
    */
-  const slugs = [...new Set(seriesList.map((x) => x.replace(/-pre\d{8}$/, "")))];
+  // A name whose every file is a copy has no new rows, so it is named here to be emptied too.
+  const slugs = [...new Set([...seriesList.map((x) => x.replace(/-pre\d{8}$/, "")), ...[...copies.keys()].map(exportSlug)])];
   const priorSeries = !slugs.length ? [] : rowsOf(await db.execute(sql`
     SELECT DISTINCT series FROM observed_card_stats
     WHERE series IN (${sql.join(slugs.map((x) => sql`${x}`), sql`, `)})

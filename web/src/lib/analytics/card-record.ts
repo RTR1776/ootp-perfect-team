@@ -24,7 +24,7 @@ export const RECORD_OTHER = 0.5;
 /** ...and across 1946: a dead-ball line says little about 2010, and the other way round. */
 export const RECORD_ACROSS_1946 = 0.25;
 
-export interface RecordFile { fittedAt: string; /** series name, its environment's year */ series: [string, number][]; /** "id:s,n,g;s,n,g|id:…": s = series index, n = PA or BF, g = runs above price ×10 */ cards: string }
+export interface RecordFile { fittedAt: string; /** the card-terms.ts terms in the prices it was measured from */ terms?: string[]; /** series name, its environment's year */ series: [string, number][]; /** "id:s,n,g;s,n,g|id:…": s = series index, n = PA or BF, g = runs above price ×10 */ cards: string }
 export interface RecordLine { series: number; n: number; runs: number }
 export interface CardRecord { /** effective sample, after the weights */ n: number; /** runs per 700 above the card's price */ runs: number; /** this event's own PA or BF in it */ own: number; /** ...and its runs per 700 above price there (0 with none) */ ownRuns: number; /** the raw PA or BF behind it */ faced: number; series: number }
 

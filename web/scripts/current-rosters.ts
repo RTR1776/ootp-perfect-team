@@ -109,7 +109,7 @@ const TRIAGE = CHANGES || flag("new-cards");
 const STALE = flag("stale");
 const BUILDER_FILES = ["scripts/env-roster.ts", "src/lib/roster-objective.ts", "src/lib/roster-optimize.ts", "src/lib/roster-fill.ts", "src/lib/event-roster-args.ts",
   "src/lib/pos-floor.ts", "src/lib/analytics/env-fit.ts", "src/lib/analytics/calibration.ts", "src/lib/analytics/fielding.ts", "src/lib/analytics/observed-blend.ts",
-  "src/lib/analytics/challenger-v2.ts", "src/lib/analytics/challenger-v3.ts", "src/lib/analytics/challenger-v4.ts", "src/lib/analytics/challenger-v5.ts"];
+  "src/lib/analytics/challenger-v2.ts", "src/lib/analytics/challenger-v3.ts", "src/lib/analytics/challenger-v4.ts", "src/lib/analytics/challenger-v5.ts", "src/lib/analytics/card-terms.ts"];
 function builderChanged(): Date | null {
   try {
     const at = new Date(execFileSync("git", ["log", "-1", "--format=%cI", "--", ...BUILDER_FILES], { encoding: "utf8" }).trim());

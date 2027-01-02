@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cardRecords, eventRecord, parseRecord, recordShift, slugOf, type RecordFile } from "./card-record";
+import data from "@/data/card-record.json";
+import { CARD_TERMS, termNames } from "./card-terms";
 import { observedShift } from "./env-fit";
 import { RECORD_K } from "./calibration";
 import { TWO_WAY_OFFSET } from "@/lib/two-way";
@@ -33,6 +35,10 @@ test("eventRecord: the shift is n/(n+K) of the gap, variants read their card, tw
   assert.equal(observedShift(20, 10, r, RECORD_K, false), 4);
   assert.equal(recordShift(r, false), 4);
   assert.ok(Math.abs(observedShift(20, 10, r, RECORD_K, true) - (3000 / 13000) * 8) < 1e-9);
+});
+
+test("the shipped record was measured from the prices in use", { skip: !!(process.env.NEXT_PUBLIC_OOTP_VARIANT_TERM || process.env.NEXT_PUBLIC_OOTP_HAND_TERM) }, () => {
+  assert.deepEqual((data as unknown as RecordFile).terms, termNames(CARD_TERMS), "a term changed without rerunning pnpm model:record");
 });
 
 test("the shipped file covers the catalogue's play", () => {

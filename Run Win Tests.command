@@ -1,12 +1,13 @@
 #!/bin/bash
-# Run Win Tests — double-click this. Optional; the four builds take several minutes each, the comparison under a minute.
+# Run Win Tests — double-click this. Optional; the six builds take several minutes each, the comparison under a minute.
 #
 # Claude's cloud sessions can only test a pricing change against the 42 exports
-# that are in git. This Mac has the whole archive. This runs three
+# that are in git. This Mac has the whole archive. This runs these
 # tests on every archived export:
 #   1. arms priced by the hand they throw with (adopted: 37 of 40 on the 42)
 #   2. the curved bat calibration (on since 11-22)
 #   3. Challenger V5's card prices (on since 12-18, not tested on the archive before 12-31)
+#   4. the variant term and the hand term (built 2027-01-02, off until this passes them: src/lib/analytics/card-terms.ts)
 # Nothing in the database or the app changes. The result is a text file in
 # Tourney Data/Win Tests/, which Push to GitHub.command sends up for Claude to read.
 
@@ -26,12 +27,12 @@ if ! python3 -c "import numpy" 2>/dev/null; then
   esac
 fi
 
-# The four builds are kept in the Mac's temporary folder, so a run that was stopped (or a second
+# The six builds are kept in the Mac's temporary folder, so a run that was stopped (or a second
 # look the same evening) does not have to make them again. Builds from an earlier run of this
 # command, including the first version's (it used a folder named tmp.XXXX), are offered for reuse.
 CACHE="${TMPDIR:-/tmp}"; CACHE="${CACHE%/}"
 has_builds() {
-  for mode in flat now straight prev5; do
+  for mode in flat now straight prev5 variant hand; do
     [ -f "$1/$mode/teams.json" ] && [ -f "$1/$mode/archive-format-v1" ] || return 1
   done
 }
@@ -43,7 +44,7 @@ done
 TMP=""
 if [ -n "$PREV" ] && [ -n "$(find "$PREV/prev5/teams.json" -mmin -720 2>/dev/null)" ]; then
   WHEN="$(date -r "$PREV/prev5/teams.json" '+%H:%M' 2>/dev/null)" || WHEN="$(stat -f '%Sm' -t '%H:%M' "$PREV/prev5/teams.json" 2>/dev/null)"
-  echo "The four builds from an earlier run are still here (finished ${WHEN:-earlier today})."
+  echo "The six builds from an earlier run are still here (finished ${WHEN:-earlier today})."
   echo "Reuse them unless exports were filed or the pricing changed since."
   read -r -p "Reuse them? [Y/n] " ok
   case "$ok" in n|N|no|NO) ;; *) TMP="$PREV" ;; esac
@@ -60,11 +61,13 @@ if [ -z "$TMP" ]; then
       echo "FAILED. The end of its log:"; tail -15 "$TMP/$1.log"; echo; echo "Copy that to Claude."; close 1
     fi
   }
-  echo "Four builds of the team harness, several minutes each."
-  MV2_PITCH_LHB=flat build flat "1 of 4: arms on one share of left-handed bats (the pricing before 11-13)"
-  build now "2 of 4: as priced now (the bent bat calibration, on since 11-22)"
-  MV2_BEND=0 build straight "3 of 4: bats on the straight slope (the pricing before 11-22)"
-  NEXT_PUBLIC_OOTP_CHALLENGER_V5=0 build prev5 "4 of 4: without Challenger V5 (the pricing before 12-18)"
+  echo "Six builds of the team harness, several minutes each."
+  MV2_PITCH_LHB=flat build flat "1 of 6: arms on one share of left-handed bats (the pricing before 11-13)"
+  build now "2 of 6: as priced now (the bent bat calibration, on since 11-22)"
+  MV2_BEND=0 build straight "3 of 6: bats on the straight slope (the pricing before 11-22)"
+  NEXT_PUBLIC_OOTP_CHALLENGER_V5=0 build prev5 "4 of 6: without Challenger V5 (the pricing before 12-18)"
+  NEXT_PUBLIC_OOTP_VARIANT_TERM=1 build variant "5 of 6: with the variant term"
+  NEXT_PUBLIC_OOTP_HAND_TERM=1 build hand "6 of 6: with the hand term"
 fi
 echo "Comparing them on wins (under a minute)…"
 
@@ -84,7 +87,13 @@ if ! (
   python3 scripts/model-review/wins-ab.py --since=2026-12-18 "$TMP/prev5" "$TMP/now" || exit 1
   echo
   echo "=== 4. Challenger V5 again, on every export, rules known or not. A check on test 3, not the verdict."
-  python3 scripts/model-review/wins-ab.py --since=2026-12-18 --any-rules "$TMP/prev5" "$TMP/now"
+  python3 scripts/model-review/wins-ab.py --since=2026-12-18 --any-rules "$TMP/prev5" "$TMP/now" || exit 1
+  echo
+  echo "=== 5. Variant term: off = as priced now, on = a variant copy worth 1.2 runs more (bats) or 0.9 (arms). Not in use until it passes."
+  python3 scripts/model-review/wins-ab.py "$TMP/now" "$TMP/variant" || exit 1
+  echo
+  echo "=== 6. Hand term: off = as priced now, on = left-side bats up against right-handers and down against left-handers. Not in use until it passes."
+  python3 scripts/model-review/wins-ab.py "$TMP/now" "$TMP/hand"
 ) > "$OUT" 2>&1; then
   tail -15 "$OUT"
   close 1

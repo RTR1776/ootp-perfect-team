@@ -2,7 +2,7 @@
 
 L.J.: "I want a overall review of our projections and want you to see if any areas to improve the projection engine."
 
-**Verdict.** The projections are good and near the limit of what ratings plus results can say. Four real errors turned up, all small. Fixing the two that could be tried on rosters was worth 0.7 runs or less on each of six current events. Nothing in the engine has been changed.
+**Verdict.** The projections are good and near the limit of what ratings plus results can say. Three real errors turned up, all small, and all three are now built (see "Built" below). A fourth finding was wrong: the six files under old event names were copies of files already counted.
 
 Data: every line on file through 12-31, 158 series, 53M PA and 54M BF. Each test holds out the event being predicted; "x/40" is how many of 40 half-samples of events got better (house bar 37). Scripts: `web/scripts/model-review/projection-review/`.
 
@@ -20,33 +20,50 @@ Lines of 300+ PA or BF, compared within each event. The record leaves the event 
 - **The misses don't follow a card around.** With the record on, a card's miss in one event says nothing about its miss in another (r -.03 bats, -.04 arms), so there is no class of cards it keeps getting wrong.
 - A card with little record is priced less well: bats .710, arms .485.
 
-## Four real errors
+## Three real errors, and one that was not
 
 | | What is wrong | Size | Full engine, held out |
 |---|---|---|---|
 | 1. Live cards' record | `card-record.mts` compares old results with today's ratings, not the ratings he had then | Live bats: the record now makes them worse (r .497 to .489); fixed, .502. Live arms .419 to .425 | bats and arms 40/40 |
 | 2. Variants | The calibration shrinks the boost too much. Same card, same event: bats gain 7.9 and are priced at 6.7; arms 5.4 and 4.5 | +1.2 bats, +0.9 arms | bats 38/40, arms 40/40 |
 | 3. Left-side bats | Every bat is priced against the same average arm, but right-handers' Control is 90 against left-side bats and 101 against right-side (Stuff 93 and 102). So they walk about 9% more than priced | vs RHP: +1.8 lefty, +2.0 switch. vs LHP: -1.6, -1.1 | 36/40 (ratings only, 40/40) |
-| 4. Six one-day files under an old event name | 297,000 PA left out of the record: `liveplusdaily` (158k, beside the 420k on file for Daily Live Plus), `bronze10to59`, `lowdiamondonlydaily`, `silveronlycap`, `lowgoldonlydaily`, `diamondjumbleslots` | Under 1% of play | Not tested; a filing fix |
+| 4. ~~Six files under an old event name~~ | **Wrong.** The first version said 297,000 PA never reached the record. The import log's file hashes show every one is byte for byte a file already counted under the event's own name. Joining them would have counted that play twice | none | |
 
 1 to 3 together: bats .7958 to .7971, arms .6015 to .6042, both 40/40.
 
 Notes:
 - **3** uses the sizes already in the league model (`LEAGUE_PLATOON`, 2026-10-14). It was kept out of the tournament model then because platooning could have explained it. It doesn't: switch hitters with no split show it too (+1.3), it is in the league's split exports (walks +9 to +10% vs RHP, nothing vs LHP), and the arms' split ratings give the cause.
-- **4**: `bronze10to59`'s day (10-01) is also on file under `bronze10to50` with different counts for the same cards. Look at both before joining them. The other five days appear nowhere else. The other ten unlinked names (six PTCS 7 brackets, `bronzesequel`, `c4q5`, `openheart`, `ashhslots`) match no event's series.
+- **4**: the dates misled me. Those files carry a fallback date, so they looked like separate days. The same hashes show four more old names (`openheart`, `ashhslots`, `c4q5`, three runs of `silverandfriends`) and Time Travelers #118, a copy of #117. The last two are counted twice in the record today.
+
+## Built, 2027-01-02
+
+| | State | Where |
+|---|---|---|
+| 1. Live cards' record | **On.** `card-record.json` rebuilt, with play through 1-2 | `scripts/card-record.mts` |
+| 2. Variant term | Built, **off** until the Mac win test | `card-terms.ts`, `NEXT_PUBLIC_OOTP_VARIANT_TERM=1` to try it |
+| 3. Hand term | Built, **off** until the Mac win test | `card-terms.ts`, `NEXT_PUBLIC_OOTP_HAND_TERM=1` to try it |
+| 4. Files filed twice | The importer now reads one copy. Takes effect at the next full import on the Mac, which also clears the rows under old names | `scripts/import-observed.ts`, `ingest/duplicate-exports.ts` |
+
+Switching 2 or 3 on for good means changing its default and rerunning `pnpm model:record`; a test fails until both are done, because a record measured without the term would pay for it twice. `Run Win Tests.command` now makes those two builds and compares them (tests 5 and 6).
 
 ## What it does to rosters
 
-Six current events rebuilt with 2 and 3 on, then today's pick scored on the same changed prices:
+Rebuilt on the finished code, nothing saved. "Worth" is the new pick less the old pick, both on the new prices.
 
-| Event | Cards changed | Runs gained |
-|---|---|---|
-| Daily Silver Slots 521 | 0 (one catcher start vs RHP) | 0.1 |
-| Daily Iron Cap 517 | 5 of 26 | 0.7 |
-| Daily Low Diamond Only | 1 | 0.1 |
-| Daily Early Silver 522, Diamond Jumble Slots 531, Low Gold Only | 0 | 0 |
+| Event | Fix 1: cards changed | Worth | 2 and 3 on: cards changed | Worth |
+|---|---|---|---|---|
+| Tuesday Live 545 | 3 | **+4.4** | not run | |
+| Daily Live Iron 518 | 0 | 0 | not run | |
+| Daily Iron Cap 517 | 0 | 0 | 3 | +1.0 |
+| Daily Low Diamond Only | 0 | 0 | 1 | +0.3 |
+| Daily Silver Slots 521 | 0 | 0 | 1 | 0.0 |
+| Daily Early Silver 522 | 0 | 0 | 1 | 0.0 |
+| Daily Low Gold Only | 0 | 0 | 0 | +0.1 (order) |
+| Diamond Jumble Slots 531 | 0 | 0 | 0 | 0 |
 
-**Team wins**, on the exports in git: on the 11 with known rules neither change helps (hand 17/40, variants 6/40). On all 42, rules known or not, variants 40/40 (+.0011) and hand 28/40 (+.0001). 785 team-events is too few to settle it, and teams with many variants may simply be better run. `Run Win Tests.command` on the Mac has the full archive and should decide 2 and 3.
+The first version of this table came from a trial patch that read some base copies as variants (the builder gives a card's other copy a negative id). These numbers replace it.
+
+**Team wins**, on the exports in git: on the 11 with known rules neither change helps (hand 17/40, variants 6/40). On all 42, rules known or not, variants 40/40 (+.0014) and hand 28/40 (+.0001). 785 team-events is too few to settle it, and teams with many variants may simply be better run. `Run Win Tests.command` on the Mac has the full archive and should decide 2 and 3.
 
 ## Tried, no gain
 
@@ -60,5 +77,5 @@ Six current events rebuilt with 2 and 3 on, then today's pick scored on the same
 
 - Managers choose who plays and against whom, so small gaps between kinds of card can be usage.
 - "Most possible" rests on a noise estimate from the lines themselves (292 per root PA for bats, 313 for arms).
-- Roster effect checked on six events, and for 2 and 3 only.
-- No second read by the `checker` yet. Do it with the build.
+- Roster effect checked on eight events.
+- The importer change was tested on made-up cases and one dry case, not a full import: the archive is on the Mac.
